@@ -37,4 +37,13 @@ export function addLane(world: World) {
     addBox(world, lane, across(half, outer), [-pit.depth, -gutter.depth], [laneEnd(), 0]);
     addBox(world, lane, across(outer, outer + pit.wall), [-pit.depth, 0], [laneEnd(), 0]);
   }
+
+  const front = -lane.length + pit.lead;
+  const back = laneEnd() - pit.length;
+  const width: Range = [-outer - pit.wall, outer + pit.wall];
+  for (const x of [width[0], outer]) {
+    addBox(world, pit, [x, x + pit.wall], [-pit.depth, pit.ceiling], [back, front]);
+  }
+  addBox(world, pit, width, [-pit.depth, pit.ceiling], [back - pit.wall, back]);
+  addBox(world, pit, width, [pit.ceiling, pit.ceiling + pit.wall], [back - pit.wall, front]);
 }
