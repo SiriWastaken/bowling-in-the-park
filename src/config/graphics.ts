@@ -2,6 +2,9 @@
 export const graphics = {
   sky: '#8fd6d2',
   grass: '#9ac653',
+  hills: ['#7fb552', '#6aa650'],
+  tree: { trunk: '#9a5b3c', leaves: ['#5fa04e', '#77b255', '#e9a23b'] },
+  cloud: '#fff9ec',
   /** Outlines are a dark plum. Black looks harsh next to the warm colors. */
   ink: '#43233a',
   /** Outline width as a share of the distance to the camera, so it looks even near and far. */
