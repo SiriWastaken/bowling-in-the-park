@@ -33,6 +33,16 @@ through the lint tools. Neither ends up in the game.
   stays up is still standing, as in real bowling.
 - **A throw is over when everything still in play has been quiet for 0.6 seconds.** Pins in the pit or
   the gutter are ignored, and there is a 15 second limit so a wobbling pin cannot hold up the game.
+- **Scores are worked out from the list of throws every time.** Nothing else is stored, so a total or
+  a turn can never disagree with the throws. A total stays blank until its bonus throws are in.
+- **A split follows USBC rule 3g.** The head pin has to be down, and the pins left standing must not
+  all be linked from front to back. The number gets a circle, as on paper.
+- **The rules decide what the pinsetter does.** After each throw the lane hands over the standing
+  pins and is told to set ten new ones or keep these. It never learns about frames or players.
+- **A pin that slid stays where it slid.** The pinsetter lifts it and puts it back on the same spot,
+  as real machines do.
+- **There are no fouls.** The ball is always let go behind the line, so nobody can cross it. The rules
+  refuse a throw without a pin count instead of guessing one.
 
 ## Look
 
