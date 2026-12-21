@@ -97,6 +97,7 @@ h1 {
 
 /* Where the browser does allow the sound, this is gone again before it can be seen. */
 #quiet {
+  text-wrap: balance;
   animation: appear 0.2s 0.6s backwards;
 }
 
