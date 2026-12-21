@@ -118,3 +118,9 @@ test('5000 random games agree with scoring by hand', () => {
     expect(totals(rolls)[9]).toBe(byHand(rolls));
   }
 });
+
+test('ten pins left after a miss are not a fresh rack', () => {
+  expect(nextRack([])).toEqual({ up: 10, fresh: true });
+  expect(nextRack([0])).toEqual({ up: 10, fresh: false });
+  expect(nextRack([0, 10])).toEqual({ up: 10, fresh: true });
+});
