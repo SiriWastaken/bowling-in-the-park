@@ -8,12 +8,14 @@ test('settings apply at once and are still there after a reload', async ({ page 
   await page.getByLabel('Less motion').check();
   await page.getByLabel('Music').fill('0.2');
   await page.getByLabel('Graphics').selectOption('low');
+  await page.getByLabel('Time of day').selectOption('sunset');
   await expect(page.locator('html')).toHaveClass('still');
   await page.reload();
   await page.getByRole('button', { name: 'Settings' }).click();
   await expect(page.getByLabel('Less motion')).toBeChecked();
   await expect(page.getByLabel('Music')).toHaveValue('0.2');
   await expect(page.getByLabel('Graphics')).toHaveValue('low');
+  await expect(page.getByLabel('Time of day')).toHaveValue('sunset');
 });
 
 test('the colorblind-safe colors reach a game that has started', async ({ page }) => {

@@ -34,21 +34,26 @@ export function createSettingsPanel(dialog: HTMLDialogElement, settings: Setting
     return line(text, input);
   };
 
-  const quality = element('select');
-  for (const [value, text] of [
-    ['low', 'Low'],
-    ['medium', 'Medium'],
-    ['high', 'High'],
-  ]) {
-    quality.append(new Option(text, value));
-  }
-  quality.value = settings.current.quality;
-  quality.oninput = () => settings.change({ quality: quality.value as Settings['quality'] });
+  /** A list to pick from, with the words for each value. */
+  const list = <K extends 'quality' | 'time'>(
+    text: string,
+    key: K,
+    choices: Record<Settings[K], string>,
+  ) => {
+    const select = element('select');
+    for (const [value, words] of Object.entries<string>(choices)) {
+      select.append(new Option(words, value));
+    }
+    select.value = settings.current[key];
+    select.oninput = () => settings.change({ [key]: select.value });
+    return line(text, select);
+  };
 
   const volume: [number, number, number] = [0, 1, 0.05];
   const { body } = createDialog(dialog, 'Settings', 'Done');
   body.append(
-    line('Graphics', quality),
+    list('Time of day', 'time', { noon: 'Noon', sunset: 'Sunset' }),
+    list('Graphics', 'quality', { low: 'Low', medium: 'Medium', high: 'High' }),
     box('Less motion', 'reducedMotion'),
     box('Always replay strikes and splits', 'replays'),
     box('Colorblind-safe colors', 'colorSafe'),
