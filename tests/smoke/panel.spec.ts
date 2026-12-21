@@ -1,7 +1,8 @@
 import { expect, test } from '@playwright/test';
+import { startGame } from './start';
 
 test('the tuning panel only opens with ?dev', async ({ page }) => {
-  await page.goto('/');
+  await startGame(page);
   await expect(page.locator('#hint')).toBeVisible();
   await expect(page.locator('.lil-gui')).toHaveCount(0);
 });
@@ -9,7 +10,7 @@ test('the tuning panel only opens with ?dev', async ({ page }) => {
 test('changing a number rebuilds the lane and the game still works', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await page.goto('/?dev');
+  await startGame(page, ['Ada'], '/?dev');
 
   await page.getByRole('button', { name: /lane$/ }).click();
   const width = page.getByRole('textbox', { name: 'width' });

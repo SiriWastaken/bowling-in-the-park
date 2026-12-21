@@ -1,8 +1,9 @@
 import { expect, test } from '@playwright/test';
+import { startGame } from './start';
 
 test('a pull with the mouse throws the ball and counts the pins', async ({ page }) => {
   test.setTimeout(90_000);
-  await page.goto('/');
+  await startGame(page);
   await expect(page.locator('#hint')).toBeVisible();
 
   await page.mouse.move(640, 420);
@@ -13,7 +14,7 @@ test('a pull with the mouse throws the ball and counts the pins', async ({ page 
   await expect(page.locator('#hint')).toBeHidden();
 
   // Drawing on the CPU is slow, and the game slows down with it.
-  await expect(page.locator('#result')).toHaveText(/^(Strike!|Missed!|\d down)$/, {
+  await expect(page.locator('#result')).toHaveText(/^(Strike!|Split!|Missed!|\d down)$/, {
     timeout: 60_000,
   });
   await page.screenshot({ path: 'test-results/result.png' });
