@@ -354,7 +354,7 @@ function star(): Drawing {
   // Its corners are too sharp for the usual outline, so a bigger one turned inside out makes the edge.
   const edge = new Mesh(
     extrude(radius * 0.88, 0.05, 0.015),
-    new MeshBasicMaterial({ color: graphics.ink, side: BackSide }),
+    new MeshBasicMaterial({ color: colors.star.edge, side: BackSide }),
   );
   const spinner = new Group().add(body, edge);
   spinner.position.y = 0.17;
