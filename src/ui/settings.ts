@@ -46,7 +46,7 @@ export function createSettingsPanel(dialog: HTMLDialogElement, settings: Setting
   quality.oninput = () => settings.change({ quality: quality.value as Settings['quality'] });
 
   const volume: [number, number, number] = [0, 1, 0.05];
-  const body = createDialog(dialog, 'Settings', 'Done');
+  const { body } = createDialog(dialog, 'Settings', 'Done');
   body.append(
     line('Graphics', quality),
     box('Less motion', 'reducedMotion'),

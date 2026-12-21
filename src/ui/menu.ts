@@ -30,7 +30,9 @@ interface PauseActions {
 
 /** The panel that stops the game. */
 export function createPause(dialog: HTMLDialogElement, actions: PauseActions) {
-  createDialog(dialog, 'Paused', 'Keep bowling').append(
+  const { body, done } = createDialog(dialog, 'Paused', 'Keep bowling');
+  done.autofocus = true;
+  body.append(
     menuButton('Settings', actions.settings),
     menuButton('Leave this game', actions.quit),
   );
@@ -48,7 +50,7 @@ const link = (text: string, href: string) => {
 
 /** Where the game comes from. */
 export function createAbout(dialog: HTMLDialogElement, tutorial: () => void) {
-  createDialog(dialog, 'About', 'Back').append(
+  createDialog(dialog, 'About', 'Back').body.append(
     element('p', '', 'Somebody gave you a bowling machine and left it in the middle of a park.'),
     element(
       'p',

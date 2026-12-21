@@ -9,7 +9,7 @@ export function createDialog(dialog: HTMLDialogElement, title: string, close: st
   const done = element('button', 'go', close);
   done.onclick = () => dialog.close();
   dialog.append(heading, body, done);
-  return body;
+  return { body, done };
 }
 
 /** A button for a menu. */

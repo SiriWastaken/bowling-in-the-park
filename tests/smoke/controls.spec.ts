@@ -30,6 +30,7 @@ test('the keyboard is enough to practice, pause and leave', async ({ page }) => 
   // Pausing in the middle of charging puts the ball back down.
   await page.keyboard.press('Escape');
   await expect(page.locator('#paused')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Keep bowling' })).toBeFocused();
   await page.keyboard.up('Space');
   await page.keyboard.press('Escape');
   await page.clock.runFor(200);
