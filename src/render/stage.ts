@@ -1,4 +1,8 @@
 import {
+  type BufferGeometry,
+  LatheGeometry,
+  SphereGeometry,
+  TorusGeometry,
   Color,
   DirectionalLight,
   HemisphereLight,
@@ -18,6 +22,12 @@ export interface Stage {
   camera: PerspectiveCamera;
   render(): void;
 }
+
+/** Shadows falling on round things get a ragged edge, so those only cast them. */
+const isRound = (shape: BufferGeometry) =>
+  shape instanceof SphereGeometry ||
+  shape instanceof LatheGeometry ||
+  shape instanceof TorusGeometry;
 
 /** Sets up the renderer, scene and camera on a canvas that fills the page. */
 export function createStage(canvas: HTMLCanvasElement): Stage {
@@ -52,7 +62,8 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
   const add = (thing: Object3D) => {
     thing.traverse((part) => {
       const drawn = part instanceof Mesh && part.material instanceof MeshToonMaterial;
-      part.castShadow = part.receiveShadow = drawn;
+      part.castShadow = drawn;
+      part.receiveShadow = drawn && !isRound(part.geometry);
     });
     scene.add(thing);
   };
