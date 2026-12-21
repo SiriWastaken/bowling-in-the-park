@@ -9,6 +9,7 @@ export default tseslint.config(
   { ignores: ['dist', 'test-results', 'playwright-report'] },
   js.configs.recommended,
   tseslint.configs.strict,
+  { files: ['scripts/**'], languageOptions: { globals: { process: 'readonly' } } },
   {
     // Scoring has to stay plain functions that can be tested without a lane.
     files: ['src/rules/**'],
