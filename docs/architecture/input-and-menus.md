@@ -18,7 +18,7 @@ sources:
   - code: src/ui/dialog.ts
   - code: src/modes/tutorial.ts
   - code: tests/smoke/start.ts
-verified_at: 5d59744
+verified_at: de64dec
 ---
 
 # Input and menus
@@ -58,9 +58,17 @@ one on top, and the game only listens for throws when there is none.
 > ⚠️ `watch` is called for a change to any setting, many times a second while a slider moves. Do slow
 > work only when the value you need has changed, as `setQuality` does.
 
+## Controllers in menus
+
+> ⚠️ A controller can only reach buttons inside a screen or a panel. Anything on its own over the game,
+> such as the button that skips the tutorial, needs a twin in the pause panel.
+
 ## Browser tests
 
 > ⚠️ Nearly all the time in a browser test goes to drawing on the CPU. `skipDrawing` turns that off and
 > takes over the clock, which brings a whole game from minutes to seconds.
+
+> ⚠️ Wait for the Play button to have the focus before touching anything. The physics loads first, and
+> input before that is lost.
 
 What happens after the throw is in [[a-throw]].

@@ -10,7 +10,7 @@ sources:
   - code: src/sim/fallen.ts
   - code: src/sim/settle.ts
   - code: scripts/check.mjs
-verified_at: 5d59744
+verified_at: de64dec
 ---
 
 # Decisions
@@ -61,7 +61,8 @@ through the lint tools. Neither ends up in the game.
 - **Settings are read one by one.** A damaged or out of range value falls back to its default and the
   rest are kept. Saved settings carry a version, and another version is ignored.
 - **Controllers with an unknown layout do nothing until they are set up.** Browsers only promise what
-  the buttons are when the layout is `standard`. Changed buttons are kept for each such controller.
+  the buttons are when the layout is `standard`. Setting one up asks for every button and stick in
+  turn, and nothing is saved until the last one, because the rest would be guesses.
 - **The left stick aims while the trigger is held.** Before that it moves the ball. That leaves the
   right stick free for spin.
 - **One-handed throwing never needs a button to be held.** It goes through position, aim, spin and

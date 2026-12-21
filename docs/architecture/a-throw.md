@@ -12,7 +12,7 @@ sources:
   - code: src/rules/split.ts
   - code: src/sim/bowling.ts
   - code: src/ui/scoreboard.ts
-verified_at: 5d59744
+verified_at: de64dec
 ---
 
 # What happens in a throw

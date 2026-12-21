@@ -11,7 +11,7 @@ sources:
   - code: tests/ball.test.ts
   - code: tests/pin.test.ts
   - code: tests/bowling.test.ts
-verified_at: 5d59744
+verified_at: de64dec
 ---
 
 # Traps in the physics
