@@ -33,3 +33,18 @@ test('friction turns a sliding ball into a rolling one, as the textbook says', (
     expect(spin / speed).toBeCloseTo(1, 1);
   }
 });
+
+/** How far to the right a straight throw with this much spin is when it gets to the pins. */
+function driftOf(spin: number) {
+  const bowling = new Bowling();
+  bowling.throwBall({ x: 0, power: 0.55, angle: 0, spin });
+  while (bowling.ball.translation().z > -physics.lane.length + 0.15) bowling.step();
+  return bowling.ball.translation().x;
+}
+
+test('spin bends the path to its own side, and none leaves it straight', () => {
+  expect(driftOf(0)).toBeCloseTo(0, 2);
+  expect(driftOf(0.5)).toBeGreaterThan(0.1);
+  expect(driftOf(-0.5)).toBeCloseTo(-driftOf(0.5), 2);
+  expect(driftOf(1)).toBeGreaterThan(driftOf(0.5));
+});
