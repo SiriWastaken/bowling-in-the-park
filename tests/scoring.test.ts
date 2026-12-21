@@ -19,3 +19,10 @@ test('a foul or a missing pin count is rejected', () => {
     expect(() => addRoll([], wrong as number)).toThrow(TypeError);
   }
 });
+
+test('a throw cannot knock over more pins than are standing', () => {
+  expect(() => addRoll([], 11)).toThrow(RangeError);
+  expect(() => addRoll([], -1)).toThrow(RangeError);
+  expect(() => addRoll([7], 4)).toThrow(RangeError);
+  expect(addRoll([7], 3)).toEqual([7, 3]);
+});
