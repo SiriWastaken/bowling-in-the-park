@@ -38,8 +38,8 @@ export const physics = {
   pit: {
     length: 1.2,
     depth: 0.35,
-    /** How far the side walls reach in front of the head pin. */
-    lead: 0.35,
+    /** How far the side walls reach in front of the head pin. USBC: up to 15 inches. */
+    lead: 15 * inch,
     /** Lane surface to the ceiling, which keeps flying pins inside. */
     ceiling: 0.8,
     wall: 0.12,
