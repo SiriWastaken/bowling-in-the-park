@@ -50,6 +50,8 @@ export const physics = {
     mass: 1.5,
     /** Height of the narrowest point. Has to match a row in the outline. */
     neck: 0.254,
+    /** The flat part it stands on. Matches the first rows of the outline. */
+    foot: { radius: 0.026, height: 0.02 },
     /** Share of the mass above the neck. More makes pins tip more easily. */
     headShare: 0.16,
     friction: 0.4,

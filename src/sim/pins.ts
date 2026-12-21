@@ -19,11 +19,15 @@ function hull(rings: typeof physics.pins.profile) {
 
 /** Sets up ten pins. Each body's origin is the middle of its base. */
 export function addPins(world: World): RigidBody[] {
-  const { profile, neck, mass, headShare, friction, restitution, spinDamping } = physics.pins;
+  const { profile, neck, mass, headShare, friction, restitution, spinDamping, foot } = physics.pins;
   // A hull cannot curve inwards, so a pin is one hull below the neck and one above.
+  // It stands on a small cylinder because a many-sided hull base slowly rocks until the pin falls.
   const parts = [
-    hull(profile.filter(({ y }) => y <= neck)).setMass(mass * (1 - headShare)),
+    hull(profile.filter(({ y }) => y > 0 && y <= neck)).setMass(mass * (1 - headShare)),
     hull(profile.filter(({ y }) => y >= neck)).setMass(mass * headShare),
+    RAPIER.ColliderDesc.cylinder(foot.height / 2, foot.radius)
+      .setTranslation(0, foot.height / 2, 0)
+      .setMass(0),
   ].map((part) => part.setFriction(friction).setRestitution(restitution));
 
   return pinSpots().map(({ x, z }) => {
