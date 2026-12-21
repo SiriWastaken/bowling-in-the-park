@@ -35,12 +35,14 @@ const board = find('#board');
 const hint = find('#hint');
 const pauseButton = find('#pause');
 const skipButton = find('#skip');
+const replayTag = find('#replay');
 const menuScreen = find('#menu');
 const setupScreen = find<HTMLFormElement>('#setup');
 const pausePanel = find<HTMLDialogElement>('#paused');
 const aboutPanel = find<HTMLDialogElement>('#about');
 const settingsPanel = find<HTMLDialogElement>('#settings');
-const result = createResult(find('#result'));
+const resultPlace = find('#result');
+const result = createResult(resultPlace);
 
 const settings = openSettings(() => localStorage, {
   ...defaultSettings,
@@ -61,12 +63,15 @@ function deservesMore(standing: boolean[]): boolean {
   return call === 'strike' || call === 'split';
 }
 
+/** The tutorial has enough to say already. */
+const wantsReplay = () => settings.current.replays && !(game instanceof Tutorial);
+
 /** A lane and everything that depends on its measurements. */
 function openLane() {
   const bowling = new Bowling((standing) => game?.judge(standing) ?? true);
   const view = createView(bowling);
   stage.add(view.group);
-  const director = new Director(bowling, { deserves: deservesMore, wantsReplay: () => false });
+  const director = new Director(bowling, { deserves: deservesMore, wantsReplay });
   return { bowling, view, director, moveCamera: followBall(stage.camera, bowling) };
 }
 
@@ -139,7 +144,7 @@ function endTutorial() {
   settings.change({ tutorialSeen: true });
   leaveGame(afterTutorial);
 }
-skipButton.onclick = endTutorial;
+skipButton.onclick = () => (lane.director.isReplaying ? lane.director.stopReplay() : endTutorial());
 
 const finish = createFinish(find('#finish'), rematch, () => leaveGame(setupScreen));
 
@@ -200,6 +205,11 @@ addEventListener('keydown', (event) => {
     pause();
   } else if (openMenu() === setupScreen) show(menuScreen);
 });
+// Any of the usual ways to go on skips a replay.
+canvas.addEventListener('pointerdown', () => lane.director.stopReplay());
+addEventListener('keydown', ({ key }) => {
+  if (isPlaying() && (key === ' ' || key === 'Enter')) lane.director.stopReplay();
+});
 // Keys and buttons let go somewhere else are never reported, which would throw the ball.
 addEventListener('blur', pause);
 addEventListener('gamepaddisconnected', () => {
@@ -239,6 +249,15 @@ function showPhase(phase: Phase) {
     pauseButton.hidden = true;
     finish.show(game.match);
   }
+}
+
+/** Swaps the result for the word Replay while one is on, with a way to skip it. */
+function showReplay() {
+  const isOn = lane.director.isReplaying;
+  if (replayTag.hidden !== isOn) return;
+  replayTag.hidden = !isOn;
+  resultPlace.hidden = isOn;
+  skipButton.hidden = !isOn && !(game instanceof Tutorial);
 }
 
 /** Tells the bowler what to do, in the words of whatever they are holding. */
@@ -294,6 +313,7 @@ function usePad(seconds: number) {
   const menu = openMenu();
   if (!menu) {
     if (news.pause) pause();
+    if (news.confirm) lane.director.stopReplay();
     return news.controls;
   }
   if (news.down) stepFocus(menu, news.down);
@@ -329,6 +349,7 @@ function frame(now: number) {
   aim(usePad(seconds), seconds);
   if (!isPaused()) lane.director.advance(seconds);
   if (lane.bowling.phase !== shown) showPhase((shown = lane.bowling.phase));
+  showReplay();
   showHint();
   lane.view.update(lane.director.moment);
   lane.moveCamera(seconds, settings.current.reducedMotion);

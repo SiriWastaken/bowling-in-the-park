@@ -33,6 +33,7 @@ body {
 
 #result,
 #hint,
+#replay,
 h1 {
   color: var(--cream);
   /* An ink outline drawn behind the letters, to match the outlines in the scene. */
@@ -48,10 +49,19 @@ h1 {
   pointer-events: none;
 }
 
-#hint {
+#hint,
+#replay {
   margin: 0;
   font-size: clamp(1.1rem, 4vmin, 1.5rem);
   text-align: center;
+}
+
+#replay {
+  position: fixed;
+  right: 0;
+  bottom: 1.2rem;
+  left: 0;
+  pointer-events: none;
 }
 
 #result {
