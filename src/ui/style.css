@@ -366,7 +366,7 @@ header {
 }
 
 .turn {
-  --side: max(0px, (100% - 46rem) / 2);
+  --side: max(0px, (100% - 50rem) / 2);
 
   order: -1;
   /* The margins fill the line, so the tags always start on the next one. */
@@ -549,7 +549,7 @@ header {
 
 .over .row:not(.head) {
   order: 0;
-  width: min(46rem, 100%);
+  width: min(50rem, 100%);
 }
 
 .over .row:not(.turn) .frames {
