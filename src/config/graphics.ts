@@ -6,6 +6,7 @@ export const graphics = {
   ink: '#43233a',
   /** Outline width as a share of the distance to the camera, so it looks even near and far. */
   inkWidth: 0.0016,
+  pin: { body: '#fff6e3', stripe: '#e2483d' },
   maxPixelRatio: 2,
   camera: { fov: 38, near: 0.1, far: 300 },
 };
