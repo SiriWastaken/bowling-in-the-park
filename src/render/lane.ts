@@ -62,7 +62,28 @@ function marks() {
   return group;
 }
 
-export function createLane(): Group {
+/** Striped rails over the gutters. */
+function rails(): Group {
+  const { lane, gutter, bumpers } = physics;
+  const { rail, stripe } = graphics.bumper;
+  const half = lane.width / 2;
+  const group = new Group();
+  const pieces = 24;
+  const length = lane.length / pieces;
+  for (const side of [-1, 1]) {
+    // A little narrower than the gutter, so it does not flicker against the edge of the lane.
+    const [near = 0, far = 0] = [half, half + gutter.width - 0.01].map((x) => x * side);
+    for (let i = 0; i < pieces; i++) {
+      const across: [number, number] = [Math.min(near, far), Math.max(near, far)];
+      const along: [number, number] = [-(i + 1) * length, -i * length];
+      const color = i % 2 === 0 ? rail : stripe;
+      group.add(box(color, across, [-gutter.depth, bumpers.height], along, 0.05));
+    }
+  }
+  return group;
+}
+
+export function createLane(hasBumpers: boolean): Group {
   const { lane, gutter, pit } = physics;
   const colors = graphics.lane;
   const half = lane.width / 2;
@@ -75,6 +96,7 @@ export function createLane(): Group {
   group.add(box(colors.gutter, [-outer, outer], [-pit.depth, -gutter.depth], [laneEnd(), 0]));
   group.add(box(colors.body, [-edge, -outer], [-pit.depth, 0], [laneEnd(), 0]));
   group.add(box(colors.body, [outer, edge], [-pit.depth, 0], [laneEnd(), 0]));
+  if (hasBumpers) group.add(rails());
   group.add(boards(lane.width, 0, laneEnd()), boards(edge * 2, lane.approach, 0), marks());
   return group;
 }

@@ -11,8 +11,20 @@ interface Entry {
   color: number;
 }
 
+/** The ways to play with a scoreboard. */
+const MODES = {
+  classic: { name: 'Classic', about: 'Ten frames, ten pins and nothing in the way.' },
+  bumpers: { name: 'Bumpers', about: 'The gutters are closed. Good for small bowlers.' },
+  park: {
+    name: 'Park Rules',
+    about: 'Ducks, mud and flower pots on the lane, and more of them every frame.',
+  },
+} as const;
+
+export type Mode = keyof typeof MODES;
+
 interface SetupActions {
-  start(match: Match): void;
+  start(match: Match, mode: Mode): void;
   back(): void;
   /** The ball colors to pick from. */
   colors(): readonly { name: string; value: string }[];
@@ -30,6 +42,26 @@ export function createSetup(form: HTMLFormElement, { start, back, colors }: Setu
   });
   const leave = menuButton('Back', back);
   leave.dataset.leads = 'back';
+
+  let mode: Mode = 'classic';
+  const about = element('p', 'note');
+  const modes = element('div', 'modes');
+  modes.setAttribute('role', 'group');
+  modes.setAttribute('aria-label', 'How to play');
+  const choices = (Object.keys(MODES) as Mode[]).map((key) => {
+    const button = menuButton(MODES[key].name, () => choose(key));
+    modes.append(button);
+    return { key, button };
+  });
+  const choose = (wanted: Mode) => {
+    mode = wanted;
+    about.textContent = MODES[wanted].about;
+    for (const { key, button } of choices) {
+      button.setAttribute('aria-pressed', String(key === wanted));
+    }
+  };
+  choose(mode);
+
   form.append(
     element(
       'div',
@@ -37,6 +69,8 @@ export function createSetup(form: HTMLFormElement, { start, back, colors }: Setu
       element('h2', '', 'Who is bowling?'),
       list,
       add,
+      modes,
+      about,
       element('button', 'go', 'Start bowling'),
       leave,
     ),
@@ -94,6 +128,7 @@ export function createSetup(form: HTMLFormElement, { start, back, colors }: Setu
       entries.map(({ name, color }, i) =>
         createPlayer(name.trim() || `Player ${i + 1}`, colors()[color]?.value ?? ''),
       ),
+      mode,
     );
   };
   draw();

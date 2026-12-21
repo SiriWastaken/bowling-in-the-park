@@ -2,6 +2,7 @@ import { Group, type Object3D, Quaternion, Vector3 } from 'three';
 import type { Bowling } from '../sim/bowling';
 import { isPresent, type Moment, POSE, readPoses } from '../sim/recording';
 import { createBall } from './ball';
+import { createCourseView } from './course';
 import { createLane } from './lane';
 import { createMachine } from './machine';
 import { createPark } from './park';
@@ -30,22 +31,31 @@ export function createView(bowling: Bowling) {
   const ball = createBall();
   const pins = bowling.pins.map(createPin);
   const machine = createMachine();
-  const group = new Group().add(createPark(), createLane(), machine.group, ball.group, ...pins);
+  const course = createCourseView(follow);
+  const group = new Group().add(
+    createPark(),
+    createLane(bowling.hasBumpers),
+    machine.group,
+    ball.group,
+    ...pins,
+    course.group,
+  );
 
   /**
    * Draws a moment and says how far along the lane the ball is in it. Steps are further apart than
    * frames in slow motion, so it can be between two.
    */
-  const update = (moment: Moment) => {
+  const update = (moment: Moment, seconds: number) => {
     follow(ball.group, moment, 0);
     machine.lookAt(ball.group.position);
     pins.forEach((pin, i) => {
       pin.visible = isPresent(moment.to, i + 1);
       follow(pin, moment, i + 1);
     });
+    course.update(moment, seconds);
     return ball.group.position.z;
   };
   const now = readPoses(bowling);
-  update({ from: now, to: now, mix: 0, course: bowling.course });
+  update({ from: now, to: now, mix: 0, course: bowling.course }, 0);
   return { group, update, setBallColor: ball.setColor };
 }

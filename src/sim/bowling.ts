@@ -80,6 +80,11 @@ export class Bowling {
     this.obstacles = new Obstacles(this.world, this.house.course());
   }
 
+  /** Whether the bumpers are up. */
+  get hasBumpers(): boolean {
+    return this.house.hasBumpers;
+  }
+
   /** What is in the way now. */
   get course(): Course {
     return this.obstacles.course;

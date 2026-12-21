@@ -5,13 +5,16 @@ import { bindingsFor, standardBindings } from './input/gamepad';
 import { listenToKeyboard } from './input/keyboard';
 import { connectedPads, createPadReader } from './input/pads';
 import { createThrower } from './input/thrower';
+import { Bumpers } from './modes/bumpers';
 import { Classic } from './modes/classic';
+import { ParkRules } from './modes/park-rules';
 import { Practice } from './modes/practice';
 import { Tutorial } from './modes/tutorial';
 import { createAimArrow } from './render/aim';
 import { createCameraman, laneXAt } from './render/camera';
 import { createStage } from './render/stage';
 import { createView } from './render/view';
+import { mixSeeds } from './obstacles/random';
 import { createPlayer, type Match } from './rules/match';
 import { defaultSettings, openSettings } from './settings';
 import { Bowling, loadPhysics, type Phase } from './sim/bowling';
@@ -25,7 +28,7 @@ import { listenForArrows, openMenu, pressFocused, stepFocus, stepValue } from '.
 import { createResult } from './ui/result';
 import { drawScoreboard } from './ui/scoreboard';
 import { createSettingsPanel } from './ui/settings';
-import { createSetup } from './ui/setup';
+import { createSetup, type Mode } from './ui/setup';
 
 function find<T extends HTMLElement>(selector: string): T {
   const element = document.querySelector<T>(selector);
@@ -80,7 +83,11 @@ const wantsReplay = () => settings.current.replays && !(game instanceof Tutorial
 
 /** A lane and everything that depends on its measurements. */
 function openLane() {
-  const bowling = new Bowling({ judge: (standing) => game?.judge(standing) ?? true });
+  const bowling = new Bowling({
+    judge: (standing, points) => game?.judge(standing, points) ?? true,
+    course: () => (game instanceof Classic ? game.course : []),
+    hasBumpers: game instanceof Classic && game.hasBumpers,
+  });
   const view = createView(bowling);
   stage.add(view.group);
   const director = new Director(bowling, { deserves: deservesMore, wantsReplay });
@@ -130,6 +137,7 @@ function show(screen: HTMLElement | null) {
 }
 
 function play(next: Classic | Practice) {
+  if (game instanceof ParkRules) game.dispose();
   game = next;
   renewLane();
   show(null);
@@ -138,6 +146,7 @@ function play(next: Classic | Practice) {
 }
 
 function leaveGame(screen: HTMLElement) {
+  if (game instanceof ParkRules) game.dispose();
   game = null;
   renewLane();
   showPhase(shown);
@@ -146,9 +155,19 @@ function leaveGame(screen: HTMLElement) {
 
 const alone = (): Match => [createPlayer('You', colors()[0]?.value ?? '')];
 
+/** Adding `?seed=5` to the address always brings the same obstacles. */
+const newSeed = () =>
+  Number(new URLSearchParams(location.search).get('seed') ?? NaN) || mixSeeds(Date.now());
+
 /** The same players with nothing scored yet. */
-const rematch = () =>
-  play(new Classic((game?.match ?? []).map(({ name, color }) => createPlayer(name, color))));
+const rematch = () => {
+  if (game instanceof Classic) play(game.again());
+};
+
+const newGame = (match: Match, mode: Mode): Classic => {
+  if (mode === 'park') return new ParkRules(match, newSeed());
+  return mode === 'bumpers' ? new Bumpers(match) : new Classic(match);
+};
 
 /** Where to go after the tutorial. */
 let afterTutorial = setupScreen as HTMLElement;
@@ -177,7 +196,7 @@ createMenu(menuScreen, {
   about: () => aboutPanel.showModal(),
 });
 const setup = createSetup(setupScreen, {
-  start: (match) => play(new Classic(match)),
+  start: (match, mode) => play(newGame(match, mode)),
   back: () => show(menuScreen),
   colors,
 });
@@ -389,6 +408,7 @@ let last = performance.now();
 function frame(now: number) {
   const seconds = (now - last) / 1000;
   last = now;
+  if (game instanceof ParkRules) game.prepare();
   aim(usePad(seconds), seconds);
   if (!isPaused()) lane.director.advance(seconds);
   cues.frame(lane.bowling, lane.director, isPaused());
@@ -403,7 +423,11 @@ function frame(now: number) {
   showHint();
   const { moment, impacts, scene } = lane.director;
   lane.moveCamera(
-    { phase: lane.bowling.phase, ballZ: lane.view.update(moment), replay: scene },
+    {
+      phase: lane.bowling.phase,
+      ballZ: lane.view.update(moment, isPaused() ? 0 : seconds),
+      replay: scene,
+    },
     impacts,
     seconds,
     settings.current.reducedMotion,
