@@ -2,6 +2,8 @@ import RAPIER, { type RigidBody, type World } from '@dimforge/rapier3d-compat';
 import { physics } from '../config/physics';
 import { pinSpots, type Spot } from './layout';
 
+const UPRIGHT = { x: 0, y: 0, z: 0, w: 1 };
+
 function hull(rings: typeof physics.pins.profile) {
   const sides = Math.round(physics.pins.sides);
   const points = rings.flatMap(({ y, r }) =>
@@ -17,21 +19,28 @@ function hull(rings: typeof physics.pins.profile) {
 
 /** Sets up ten pins. Each body's origin is the middle of its base. */
 export function addPins(world: World): RigidBody[] {
-  const { profile, neck, mass, headShare, friction, restitution, spinDamping, foot } = physics.pins;
+  const { profile, neck, mass, balance, gyration, friction, restitution, spinDamping, foot } =
+    physics.pins;
   // A hull cannot curve inwards, so a pin is one hull below the neck and one above.
   // It stands on a small cylinder because a many-sided hull base slowly rocks until the pin falls.
   const parts = [
-    hull(profile.filter(({ y }) => y > 0 && y <= neck)).setMass(mass * (1 - headShare)),
-    hull(profile.filter(({ y }) => y >= neck)).setMass(mass * headShare),
-    RAPIER.ColliderDesc.cylinder(foot.height / 2, foot.radius)
-      .setTranslation(0, foot.height / 2, 0)
-      .setMass(0),
-  ].map((part) => part.setFriction(friction).setRestitution(restitution));
+    hull(profile.filter(({ y }) => y > 0 && y <= neck)),
+    hull(profile.filter(({ y }) => y >= neck)),
+    RAPIER.ColliderDesc.cylinder(foot.height / 2, foot.radius).setTranslation(
+      0,
+      foot.height / 2,
+      0,
+    ),
+    // The shapes weigh nothing. The real weight and balance are set on the body instead.
+  ].map((part) => part.setDensity(0).setFriction(friction).setRestitution(restitution));
+  const tip = mass * gyration.tip;
+  const inertia = { x: tip, y: mass * gyration.twirl, z: tip };
 
   return pinSpots().map(({ x, z }) => {
     const body = world.createRigidBody(
       RAPIER.RigidBodyDesc.dynamic()
         .setTranslation(x, 0, z)
+        .setAdditionalMassProperties(mass, { x: 0, y: balance, z: 0 }, inertia, UPRIGHT)
         .setAngularDamping(spinDamping)
         .setCcdEnabled(true),
     );
@@ -47,7 +56,7 @@ export function holdPins(pins: RigidBody[], height: number) {
     const { x, z } = spots[i] as Spot;
     pin.setBodyType(RAPIER.RigidBodyType.KinematicPositionBased, true);
     pin.setTranslation({ x, y: height * physics.rack.lift, z }, true);
-    pin.setRotation({ x: 0, y: 0, z: 0, w: 1 }, true);
+    pin.setRotation(UPRIGHT, true);
   });
 }
 

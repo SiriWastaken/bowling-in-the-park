@@ -61,13 +61,19 @@ export const physics = {
   pins: {
     /** Center to center. USBC: 12 inches. */
     spacing: 12 * inch,
-    mass: 1.5,
+    /** USBC: 3 pounds 8 ounces, give or take 2 ounces. */
+    mass: 1.588,
+    /** Height of the center of gravity. USBC: 5 25/32 inches. */
+    balance: 5.781 * inch,
+    /**
+     * How hard a pin is to tip and to twirl, as a radius of gyration squared. USBC gives 13.9
+     * square inches for tipping. The other one is worked out from the outline.
+     */
+    gyration: { tip: 13.9 * inch ** 2, twirl: 1.89 * inch ** 2 },
     /** Height of the narrowest point. Has to match a row in the outline. */
     neck: 10 * inch,
     /** The flat part it stands on. Matches the first rows of the outline. */
     foot: { radius: (2.031 / 2) * inch, height: 0.156 * inch },
-    /** Share of the mass above the neck. More makes pins tip more easily. */
-    headShare: 0.16,
     friction: 0.4,
     restitution: 0.45,
     /** Points around each ring of the collision shape. More is rounder and slower. */
