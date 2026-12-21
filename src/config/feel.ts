@@ -11,6 +11,15 @@ export const feel = {
     /** and takes this long to speed up again. */
     recover: 0.4,
   },
+  /** Something running into a pin. Measured by how much the pin's speed changes, in meters per second. */
+  impact: {
+    /** Anything less is only a wobble. */
+    softest: 0.35,
+    /** From here on it is a hard hit. */
+    heavy: 2.5,
+    /** This hard or harder counts in full. The ball hitting the first pin comes close. */
+    full: 9,
+  },
   /** Strikes and splits are shown again from another side. */
   replay: {
     /** How long the result stays up first. Has to be less than `physics.rack.pause`. */
