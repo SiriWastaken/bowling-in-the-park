@@ -1,4 +1,4 @@
-import { MathUtils, type PerspectiveCamera } from 'three';
+import { MathUtils, type PerspectiveCamera, Vector3 } from 'three';
 import { graphics } from '../config/graphics';
 import { physics } from '../config/physics';
 import type { Bowling } from '../sim/bowling';
@@ -19,4 +19,11 @@ export function followBall(camera: PerspectiveCamera, bowling: Bowling) {
   return (seconds: number) => {
     camera.position.z = MathUtils.damp(camera.position.z, targetZ(bowling), ease, seconds);
   };
+}
+
+/** The sideways lane position under a point on the screen, measured where the ball waits. */
+export function laneXAt(camera: PerspectiveCamera, clientX: number): number {
+  const spot = new Vector3(0, physics.ball.radius, physics.ball.start).project(camera);
+  spot.x = (clientX / innerWidth) * 2 - 1;
+  return spot.unproject(camera).x;
 }

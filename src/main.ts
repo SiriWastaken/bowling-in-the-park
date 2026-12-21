@@ -1,4 +1,5 @@
-import { followBall } from './render/camera';
+import { listenToPointer } from './input/pointer';
+import { followBall, laneXAt } from './render/camera';
 import { createPark } from './render/park';
 import { createStage } from './render/stage';
 import { createView } from './render/view';
@@ -15,6 +16,11 @@ const view = createView(bowling);
 stage.add(view.group);
 stage.add(createPark());
 const moveCamera = followBall(stage.camera, bowling);
+
+listenToPointer(canvas, {
+  slide: (clientX) => bowling.aimFrom(laneXAt(stage.camera, clientX)),
+  release: (pull) => bowling.throwBall({ x: bowling.ball.translation().x, ...pull }),
+});
 
 const stepsFor = createClock();
 let last = performance.now();

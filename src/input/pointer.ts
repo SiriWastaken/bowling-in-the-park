@@ -4,7 +4,7 @@ interface PointerActions {
   /** The pointer is lining up a throw at this many pixels from the left. */
   slide(clientX: number): void;
   /** The pull changed. Null means letting go now would not throw. */
-  pull(pull: Pull | null): void;
+  pull?(pull: Pull | null): void;
   release(pull: Pull): void;
 }
 
@@ -17,7 +17,7 @@ export function listenToPointer(canvas: HTMLCanvasElement, actions: PointerActio
 
   const stop = () => {
     start = null;
-    actions.pull(null);
+    actions.pull?.(null);
   };
 
   canvas.addEventListener('pointerdown', (event) => {
@@ -28,7 +28,7 @@ export function listenToPointer(canvas: HTMLCanvasElement, actions: PointerActio
   });
   canvas.addEventListener('pointermove', (event) => {
     if (!event.isPrimary) return;
-    if (start) actions.pull(read(event));
+    if (start) actions.pull?.(read(event));
     else actions.slide(event.clientX);
   });
   canvas.addEventListener('pointerup', (event) => {
