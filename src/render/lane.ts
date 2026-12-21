@@ -1,11 +1,15 @@
 import {
+  Color,
   DataTexture,
   Group,
   Mesh,
+  MeshBasicMaterial,
   PlaneGeometry,
   RepeatWrapping,
+  Shape,
+  ShapeGeometry,
   SRGBColorSpace,
-  Color,
+  Vector2,
 } from 'three';
 import { graphics } from '../config/graphics';
 import { physics } from '../config/physics';
@@ -40,6 +44,24 @@ function boards(width: number, front: number, back: number) {
   return floor;
 }
 
+/** The foul line and the seven aiming arrows. */
+function marks() {
+  const ink = new MeshBasicMaterial({ color: graphics.lane.marks });
+  const { width } = physics.lane;
+  const foulLine = new Mesh(new PlaneGeometry(width, 0.04), ink);
+  const dart = new Shape([new Vector2(-0.025, 0), new Vector2(0, 0.22), new Vector2(0.025, 0)]);
+  const arrows = [-3, -2, -1, 0, 1, 2, 3].map((n) => {
+    const arrow = new Mesh(new ShapeGeometry(dart), ink);
+    // The middle arrow is furthest away and the rest fall back on both sides.
+    arrow.position.set((n * width) / 8, 4.7 - Math.abs(n) * 0.25, 0);
+    return arrow;
+  });
+  const group = new Group().add(foulLine, ...arrows);
+  group.rotation.x = -Math.PI / 2;
+  group.position.y = 0.002;
+  return group;
+}
+
 export function createLane(): Group {
   const { lane, gutter, pit } = physics;
   const colors = graphics.lane;
@@ -53,6 +75,6 @@ export function createLane(): Group {
   group.add(box(colors.gutter, [-outer, outer], [-pit.depth, -gutter.depth], [laneEnd(), 0]));
   group.add(box(colors.body, [-edge, -outer], [-pit.depth, 0], [laneEnd(), 0]));
   group.add(box(colors.body, [outer, edge], [-pit.depth, 0], [laneEnd(), 0]));
-  group.add(boards(lane.width, 0, laneEnd()), boards(edge * 2, lane.approach, 0));
+  group.add(boards(lane.width, 0, laneEnd()), boards(edge * 2, lane.approach, 0), marks());
   return group;
 }
