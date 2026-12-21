@@ -1,5 +1,7 @@
 import { beforeAll, expect, test } from 'vitest';
 import { physics } from '../src/config/physics';
+import { createPlayer, recordThrow, whoseTurn, type Match } from '../src/rules/match';
+import { totals } from '../src/rules/scoring';
 import type { Throw } from '../src/sim/ball';
 import { Bowling, loadPhysics } from '../src/sim/bowling';
 import { tiltOf } from '../src/sim/fallen';
@@ -98,4 +100,18 @@ test('the second ball faces the pins the first one left, where it left them', ()
     expect(pin.translation().x).toBeCloseTo(before[i]?.x ?? NaN, 2);
     expect(pin.translation().z).toBeCloseTo(before[i]?.z ?? NaN, 2);
   });
+});
+
+test('bowling a whole game feeds the rules throws they accept', () => {
+  let match: Match = [createPlayer('Ada', '#fff'), createPlayer('Bo', '#fff')];
+  const bowling = new Bowling((standing) => {
+    const outcome = recordThrow(match, standing);
+    match = outcome.match;
+    return outcome.newPins;
+  });
+  for (let i = 0; whoseTurn(match) !== null; i++) {
+    bowling.throwBall({ x: ((i * 7) % 9) / 15 - 0.27, power: (i % 4) / 3, angle: 0 });
+    while (bowling.phase !== 'ready') bowling.step();
+  }
+  for (const { rolls } of match) expect(totals(rolls)[9]).toBeGreaterThan(20);
 });
