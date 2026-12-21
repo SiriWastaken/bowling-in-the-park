@@ -48,5 +48,19 @@ export const gameplay = {
       { name: 'pink', value: '#f39abb' },
       { name: 'plum', value: '#5c3a52' },
     ],
+    /**
+     * The same places in the list for the colorblind-safe setting. Found by searching for the set
+     * whose closest pair stays furthest apart with any kind of color blindness.
+     */
+    safeColors: [
+      { name: 'indigo', value: '#3733a4' },
+      { name: 'brick', value: '#8b170f' },
+      { name: 'lemon', value: '#fafa90' },
+      { name: 'violet', value: '#b15dec' },
+      { name: 'green', value: '#339073' },
+      { name: 'gold', value: '#e9ae0f' },
+      { name: 'ice', value: '#9cccd3' },
+      { name: 'navy', value: '#0f0f41' },
+    ],
   },
 };
