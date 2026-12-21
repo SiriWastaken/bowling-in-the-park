@@ -1,6 +1,8 @@
+import type { TimeOfDay } from './config/graphics';
 import { addReplay, isBindings, type SavedBindings } from './input/gamepad';
 
 export const defaultSettings = {
+  time: 'noon' as TimeOfDay,
   quality: 'high' as 'low' | 'medium' | 'high',
   /** 0 to 1. */
   music: 0.6,
@@ -33,11 +35,16 @@ const RANGES: Partial<Record<keyof Settings, [number, number]>> = {
   sensitivity: [0.25, 2],
 };
 
-const QUALITIES: unknown[] = ['low', 'medium', 'high'];
+/** What can be picked from a list. */
+const CHOICES: Partial<Record<keyof Settings, unknown[]>> = {
+  time: ['noon', 'sunset'],
+  quality: ['low', 'medium', 'high'],
+};
 
 /** Whether a saved value can be used for this setting. */
 function fits(key: keyof Settings, value: unknown): boolean {
-  if (key === 'quality') return QUALITIES.includes(value);
+  const choices = CHOICES[key];
+  if (choices) return choices.includes(value);
   if (key === 'pads') return isObject(value) && Object.values(value).every(isBindings);
   const range = RANGES[key];
   if (range) return typeof value === 'number' && value >= range[0] && value <= range[1];

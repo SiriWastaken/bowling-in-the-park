@@ -14,7 +14,15 @@ test('settings from another version are ignored', () => {
 });
 
 test('good values are kept and bad ones replaced one by one', () => {
-  const saved = { version: 1, music: 0.1, effects: 9, quality: 'ultra', colorSafe: true, extra: 1 };
+  const saved = {
+    version: 1,
+    music: 0.1,
+    effects: 9,
+    quality: 'ultra',
+    time: 'midnight',
+    colorSafe: true,
+    extra: 1,
+  };
   expect(parseSettings(JSON.stringify(saved))).toEqual({
     ...defaultSettings,
     music: 0.1,
