@@ -436,3 +436,15 @@ header {
   gap: 0.6rem;
   justify-content: center;
 }
+
+/* A phone on its side has room for two columns of players but not for eight rows. */
+@media (max-height: 32rem) and (min-width: 40rem) {
+  .card {
+    width: min(42rem, 100%);
+  }
+
+  .players {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+}
