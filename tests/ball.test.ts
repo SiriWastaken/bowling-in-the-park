@@ -34,17 +34,34 @@ test('friction turns a sliding ball into a rolling one, as the textbook says', (
   }
 });
 
-/** How far to the right a straight throw with this much spin is when it gets to the pins. */
-function driftOf(spin: number) {
+/** Throws from one side with some spin, and looks at the ball just before it touches the head pin. */
+function hook(x: number, spin: number, aim = 0) {
   const bowling = new Bowling();
-  bowling.throwBall({ x: 0, power: 0.55, angle: 0, spin });
-  while (bowling.ball.translation().z > -physics.lane.length + 0.15) bowling.step();
-  return bowling.ball.translation().x;
+  bowling.throwBall({ x, power: 0.55, angle: aim, spin });
+  let widest = 0;
+  // The ball touches the pin 17 cm from its middle, so this stops well short of that.
+  while (bowling.ball.translation().z > -physics.lane.length + 0.25) {
+    bowling.step();
+    widest = Math.max(widest, Math.abs(bowling.ball.translation().x));
+  }
+  const { x: across, z: along } = bowling.ball.linvel();
+  return {
+    drift: bowling.ball.translation().x - x,
+    angle: (Math.atan2(across, -along) * 180) / Math.PI,
+    isOnLane: widest < physics.lane.width / 2,
+  };
 }
 
 test('spin bends the path to its own side, and none leaves it straight', () => {
-  expect(driftOf(0)).toBeCloseTo(0, 2);
-  expect(driftOf(0.5)).toBeGreaterThan(0.1);
-  expect(driftOf(-0.5)).toBeCloseTo(-driftOf(0.5), 2);
-  expect(driftOf(1)).toBeGreaterThan(driftOf(0.5));
+  expect(hook(0, 0).drift).toBeCloseTo(0, 2);
+  expect(hook(-0.3, 0.5).drift).toBeGreaterThan(0.1);
+  expect(hook(0.3, -0.5).drift).toBeCloseTo(-hook(-0.3, 0.5).drift, 2);
+  expect(hook(-0.3, 1).drift).toBeGreaterThan(hook(-0.3, 0.5).drift);
+});
+
+test('full spin, aimed out first, comes back to the pins at 3 to 5 degrees', () => {
+  const { angle, isOnLane } = hook(-0.2, 1, -1.6);
+  expect(isOnLane).toBe(true);
+  expect(angle).toBeGreaterThan(3);
+  expect(angle).toBeLessThan(5);
 });
