@@ -7,3 +7,10 @@ const leave = (...pins: number[]) => Array.from({ length: 10 }, (_, i) => pins.i
 test.each([[[7, 9]], [[3, 10]], [[5, 6]]])('%j is a split in the USBC rules', (pins) => {
   expect(isSplit(leave(...pins))).toBe(true);
 });
+
+test.each([[[7, 10]], [[4, 6, 7, 10]], [[2, 7]], [[5, 7]], [[4, 5, 7]], [[8, 10]]])(
+  '%j is a split',
+  (pins) => {
+    expect(isSplit(leave(...pins))).toBe(true);
+  },
+);
