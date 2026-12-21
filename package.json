@@ -10,7 +10,10 @@
     "url": "git+https://github.com/SiriWastaken/bowling-in-the-park.git"
   },
   "devDependencies": {
-    "typescript": "~6.0.3"
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.76.0"
   },
   "scripts": {
     "typecheck": "tsc"
