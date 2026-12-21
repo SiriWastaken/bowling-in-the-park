@@ -24,6 +24,18 @@ export const physics = {
     restitution: 0.1,
   },
   gutter: { width: 0.24, depth: 0.14 },
+  /** The machine around the pins. Its floor is the ground the lane stands on. */
+  pit: {
+    length: 1.2,
+    depth: 0.35,
+    /** How far the side walls reach in front of the head pin. */
+    lead: 0.35,
+    /** Lane surface to the ceiling, which keeps flying pins inside. */
+    ceiling: 0.8,
+    wall: 0.12,
+    friction: 0.8,
+    restitution: 0.15,
+  },
   pins: {
     /** Center to center. */
     spacing: 0.305,
