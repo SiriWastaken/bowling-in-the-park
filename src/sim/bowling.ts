@@ -66,6 +66,11 @@ export class Bowling {
     return true;
   }
 
+  /** Seconds since this phase began. While the ball rolls, that is the time since it was let go. */
+  get time(): number {
+    return this.phaseTime;
+  }
+
   /** Which pins are still up, in pin order. */
   get standing(): boolean[] {
     return this.pins.map((pin) => pin.isEnabled() && !isDown(pin.translation().y, pin.rotation()));
