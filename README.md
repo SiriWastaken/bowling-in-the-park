@@ -27,3 +27,25 @@ Then open the address it prints.
 | `npm run format`  | Fixes code style                                                                          |
 
 The smoke test needs a browser the first time: `npx playwright install chromium --only-shell`.
+
+## How it is organized
+
+| Folder          | What is in it                                                    |
+| --------------- | ---------------------------------------------------------------- |
+| `src/rules`     | Frames, scoring and turns, as plain functions                    |
+| `src/sim`       | The physics: lane, ball, pins, and deciding when a throw is over |
+| `src/obstacles` | Things that get in the way of the ball                           |
+| `src/modes`     | One file per game mode                                           |
+| `src/render`    | Everything Three.js draws                                        |
+| `src/cosmetics` | Machine, ball and pin skins                                      |
+| `src/input`     | Gamepad, keyboard, mouse and touch                               |
+| `src/audio`     | Sound                                                            |
+| `src/ui`        | Menus, scoreboard and other page elements                        |
+| `src/config`    | Every number you might want to tune                              |
+| `src/dev`       | The tuning panel and debug views                                 |
+| `assets`        | Sound files, and the license of anything that is not code        |
+| `tests`         | Unit tests, and the browser test in `tests/smoke`                |
+| `docs`          | Decisions, tuning notes and art                                  |
+
+Two rules hold it together. `rules` never imports from `sim`, `render` or `ui`, and the linter
+enforces that. `render` reads the state of the game and never changes it.
