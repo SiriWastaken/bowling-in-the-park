@@ -437,6 +437,7 @@ function frame(now: number) {
     seconds,
     settings.current.reducedMotion,
   );
+  if (!settings.current.reducedMotion) park.update(seconds);
   stage.render();
   requestAnimationFrame(frame);
 }

@@ -9,6 +9,7 @@ import {
 } from 'three';
 import { graphics, type TimeOfDay } from '../config/graphics';
 import { physics } from '../config/physics';
+import { createDrifters } from './drifters';
 import { around, join, type Outline, painted, paperwork, rimmed, sheet } from './sheet';
 import { createSky } from './sky';
 import { toon } from './toon';
@@ -200,6 +201,7 @@ export function createPark() {
   const grass = painted(new CircleGeometry(238, 64).rotateX(-Math.PI / 2), graphics.park.grass);
   const hills = HILLS.map(createHill);
   const sky = createSky();
+  const drifters = createDrifters();
   const still = paperwork(
     grass,
     ...createMeadow(),
@@ -210,7 +212,12 @@ export function createPark() {
     ...createFlowers(),
     ...hills.map(({ edge }) => edge),
   );
-  const group = new Group().add(still, sky.mesh, ...hills.map(({ front }) => front));
+  const group = new Group().add(
+    still,
+    sky.mesh,
+    ...hills.map(({ front }) => front),
+    drifters.group,
+  );
   group.position.y = -physics.pit.depth;
 
   return {
@@ -218,6 +225,8 @@ export function createPark() {
     setTime: (time: TimeOfDay) => {
       sky.setTime(time);
       hills.forEach(({ paint }, i) => paint.color.set(graphics.times[time].hills[i] ?? ''));
+      drifters.setTime(time);
     },
+    update: drifters.update,
   };
 }
