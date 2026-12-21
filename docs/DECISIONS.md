@@ -15,3 +15,10 @@ Every package needs a reason to be here and a license that works with the GPL.
 | `vitest`                                    | MIT        | Unit tests that share the Vite setup.                                                     |
 | `three`, `@types/three`                     | MIT        | 3D rendering.                                                                             |
 | `@playwright/test`                          | Apache-2.0 | Loads the built page in a real browser and takes a screenshot.                            |
+
+## Code
+
+- **The simulation knows nothing about drawing.** `src/sim` runs in plain Node, so tests can throw a
+  ball without a browser.
+- **`npm run check` runs its three parts at once.** `scripts/check.mjs` exists only for that. It
+  keeps the wait before each commit to about a second.
