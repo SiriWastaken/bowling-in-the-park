@@ -504,6 +504,20 @@ header {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  /* Everything has to fit without scrolling, at least with two players. */
+  #setup {
+    padding-block: 0.5rem;
+  }
+
+  #setup .card {
+    gap: 0.45rem;
+    padding-block: 0.6rem;
+  }
+
+  .modes + .note {
+    min-height: 1.3em;
+  }
+
   /* The machine is right under the bowler's line, so everything else moves to the sides. */
   .table {
     flex-direction: column;
