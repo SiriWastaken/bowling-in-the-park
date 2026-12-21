@@ -28,7 +28,8 @@
     "check": "node scripts/check.mjs",
     "dev": "vite",
     "build": "tsc && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "smoke": "playwright test"
   },
   "dependencies": {
     "three": "^0.187.0"
