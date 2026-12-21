@@ -13,3 +13,4 @@ Every package needs a reason to be here and a license that works with the GPL.
 | `prettier`                                  | MIT        | One code style, no arguments about it.                                                    |
 | `vite`                                      | MIT        | Dev server and production build.                                                          |
 | `vitest`                                    | MIT        | Unit tests that share the Vite setup.                                                     |
+| `three`, `@types/three`                     | MIT        | 3D rendering.                                                                             |
