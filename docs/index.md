@@ -9,7 +9,8 @@ worked on, so some areas have none yet.
 2. [[input-and-menus]]: [from a mouse, key or controller to a throw](architecture/input-and-menus.md)
 3. [[slow-motion-and-replays]]: [how a throw is shown](architecture/slow-motion-and-replays.md)
 4. [[sound]]: [who plays what, and when](architecture/sound.md)
-5. [[physics-traps]]: [bugs in the lane and pins that must not come back](subsystems/physics-traps.md)
+5. [[obstacles]]: [what is in the way in Park Rules, and why it can always be passed](subsystems/obstacles.md)
+6. [[physics-traps]]: [bugs in the lane and pins that must not come back](subsystems/physics-traps.md)
 
 ## Also here
 
