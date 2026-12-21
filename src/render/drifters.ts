@@ -147,6 +147,35 @@ function createBoat(): Mesh {
   );
 }
 
+/** Right, up and towards the player. Each flutters around its own spot. */
+const BUTTERFLIES: [x: number, y: number, z: number][] = [
+  [-2.7, 1, -3.4],
+  [2.9, 0.8, -5.2],
+  [-3.2, 1.3, -9.5],
+];
+
+function createButterfly(i: number) {
+  const wing = (grow: number): Outline =>
+    around(40, (a) => 0.075 * (1 + 0.35 * Math.cos(a * 2 - 0.9)) + grow).map(([x, y]) => [
+      x + 0.08,
+      y,
+    ]);
+  const wings = [1, -1].map((side) => {
+    const mesh = paperwork(
+      rimmed(wing, bright(i * 2 + 3), 0.01),
+      sheet(
+        around(16, () => 0.03),
+        bright(i * 2 + 1),
+        0.01,
+      ).translate(0.09, 0, 0.02),
+    );
+    mesh.scale.x = side;
+    return mesh;
+  });
+  const body = painted(new BoxGeometry(0.014, 0.12, 0.014), graphics.ink);
+  return { group: new Group().add(paperwork(body), ...wings), wings };
+}
+
 /**
  * Everything in the park that moves a little. None of it is ever near the ball.
  *
@@ -165,6 +194,7 @@ export function createDrifters(pond: { x: number; z: number }) {
     Array.from({ length: FLAGS.spans }, (_, i) => createSpan(side, i)),
   );
   const [balloon, kite, boat] = [createBalloon(), createKite(), createBoat()];
+  const butterflies = BUTTERFLIES.map((_, i) => createButterfly(i));
   let time = 0;
 
   const update = (seconds: number) => {
@@ -182,11 +212,32 @@ export function createDrifters(pond: { x: number; z: number }) {
     const sail = time * 0.12;
     boat.position.set(pond.x + 1.7 * Math.sin(sail), 0.1, pond.z + 0.2 + 1.1 * Math.cos(sail));
     boat.rotation.set(0, 0.3 * Math.sin(sail), 0.05 * Math.sin(time * 1.4));
+    butterflies.forEach(({ group, wings }, i) => {
+      const [x, y, z] = BUTTERFLIES[i] ?? [0, 0, 0];
+      const at = time * 0.6 + i * 2;
+      group.position.set(
+        x + 0.5 * Math.sin(at),
+        y + 0.18 * Math.sin(at * 2.3),
+        z + 0.6 * Math.cos(at * 0.8),
+      );
+      group.rotation.set(-0.5, 0, 0.3 * Math.sin(at));
+      wings.forEach((wing, side) => {
+        wing.rotation.y = (side ? 1 : -1) * (0.55 + 0.5 * Math.sin(time * 11 + i));
+      });
+    });
   };
   update(0);
 
   return {
-    group: new Group().add(paperwork(createPoles()), ...clouds, ...spans, balloon, kite, boat),
+    group: new Group().add(
+      paperwork(createPoles()),
+      ...clouds,
+      ...spans,
+      balloon,
+      kite,
+      boat,
+      ...butterflies.map(({ group }) => group),
+    ),
     setTime: (time: TimeOfDay) => cloudPaint.color.set(graphics.times[time].clouds),
     update,
   };
