@@ -1,5 +1,6 @@
 import { beforeAll, expect, test } from 'vitest';
 import { physics } from '../src/config/physics';
+import type { Throw } from '../src/sim/ball';
 import { Bowling, loadPhysics } from '../src/sim/bowling';
 import { tiltOf } from '../src/sim/fallen';
 import { pinSpots } from '../src/sim/layout';
@@ -20,4 +21,35 @@ test('a fresh rack stands still on its own', () => {
     expect(x).toBeCloseTo(spots[i]?.x ?? NaN, 2);
     expect(z).toBeCloseTo(spots[i]?.z ?? NaN, 2);
   });
+});
+
+/** Throws and waits for the result. */
+function bowl(wanted: Throw) {
+  const bowling = new Bowling();
+  bowling.throwBall(wanted);
+  let seconds = 0;
+  while (bowling.phase === 'rolling' && seconds < 60) {
+    bowling.step();
+    seconds += physics.timestep;
+  }
+  return { bowling, seconds };
+}
+
+test('a firm throw down the middle knocks over several pins and settles', () => {
+  const { bowling, seconds } = bowl({ x: 0, power: 0.6, angle: 0 });
+  expect(bowling.phase).toBe('settled');
+  expect(bowling.fallen).toBeGreaterThanOrEqual(4);
+  expect(seconds).toBeLessThan(physics.settle.timeLimit);
+});
+
+test('a throw into the gutter knocks over nothing', () => {
+  const { bowling } = bowl({ x: 0.3, power: 0.5, angle: 4 });
+  expect(bowling.phase).toBe('settled');
+  expect(bowling.fallen).toBe(0);
+});
+
+test('a second throw has to wait for the first', () => {
+  const bowling = new Bowling();
+  expect(bowling.throwBall({ x: 0, power: 0.5, angle: 0 })).toBe(true);
+  expect(bowling.throwBall({ x: 0, power: 0.5, angle: 0 })).toBe(false);
 });
