@@ -1,0 +1,12 @@
+{
+  "name": "bowling-in-the-park",
+  "version": "0.0.0",
+  "private": true,
+  "description": "A 3D bowling game in your browser, played on a machine someone left in a park.",
+  "license": "GPL-3.0-or-later",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SiriWastaken/bowling-in-the-park.git"
+  }
+}
