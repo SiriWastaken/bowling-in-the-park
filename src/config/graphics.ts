@@ -20,8 +20,8 @@ export const graphics = {
     medium: { sharpness: 1.5, shadows: 2048 },
     high: { sharpness: 2, shadows: 4096 },
   },
-  machine: { shell: '#e2574c', inside: '#5c2f45', eye: '#fff6e3', ribbon: '#f7c548' },
-  bumper: { rail: '#7a5fc0', stripe: '#fff6e3' },
+  machine: { shell: '#f2443c', inside: '#3f2468', eye: '#fffaf0', ribbon: '#ffc22e' },
+  bumper: { rail: '#8a62d8', stripe: '#ffe067' },
   obstacles: {
     pot: { clay: '#cf6a3c', soil: '#5c3a2e', leaf: '#4f9d4a', petal: '#f39abb', heart: '#f7c548' },
     hedge: { leaf: '#4c9447', berry: '#e2483d' },
