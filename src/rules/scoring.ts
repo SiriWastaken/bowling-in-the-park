@@ -52,3 +52,22 @@ export function addRoll(rolls: Rolls, pins: number): Rolls {
   if (pins < 0 || pins > up) throw new RangeError(`Cannot knock over ${pins} of ${up} pins`);
   return [...rolls, pins];
 }
+
+/**
+ * The running total after each frame. A strike adds the next two throws and a spare the next one,
+ * so a total is null until those have been thrown.
+ */
+export function totals(rolls: Rolls): (number | null)[] {
+  let total: number | null = 0;
+  let start = 0;
+  return toFrames(rolls).map((frame, i) => {
+    const [first = 0, second = 0] = frame;
+    const cleared = first + second >= PINS;
+    // The last frame counts its own extra throws, and there are never more than three.
+    const counted = rolls.slice(start, start + (cleared ? 3 : 2));
+    const ready = isDone(frame, i) && counted.length === (cleared ? 3 : 2);
+    start += frame.length;
+    total = total === null || !ready ? null : total + counted.reduce((a, b) => a + b, 0);
+    return total;
+  });
+}
