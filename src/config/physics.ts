@@ -125,6 +125,11 @@ export const physics = {
     maxSpeed: 11,
     /** Degrees left or right of straight. */
     maxAngle: 4,
+    /**
+     * Turns per second around the direction of travel at full spin, which is what makes it hook. At
+     * a normal speed this brings the ball in at about 4 degrees, the angle good bowlers aim for.
+     */
+    maxSpin: 2,
     /** How much of a full roll the ball leaves the hand with. 0 slides, 1 rolls. */
     roll: 0.6,
   },

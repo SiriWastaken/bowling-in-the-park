@@ -3,7 +3,7 @@ import { physics } from '../src/config/physics';
 import { limitThrow } from '../src/sim/ball';
 
 test('leaves a sensible throw alone', () => {
-  const sensible = { x: 0.1, power: 0.5, angle: -1 };
+  const sensible = { x: 0.1, power: 0.5, angle: -1, spin: 0.5 };
   expect(limitThrow(sensible)).toEqual(sensible);
 });
 

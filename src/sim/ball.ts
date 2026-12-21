@@ -38,18 +38,21 @@ export interface Throw {
   power: number;
   /** Degrees off straight, positive to the right. */
   angle: number;
+  /** -1 hooks hard to the left, 1 hard to the right. Left out, the ball runs straight. */
+  spin?: number;
 }
 
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
 
 /** Keeps a throw inside the limits, whatever the input device came up with. */
-export function limitThrow({ x, power, angle }: Throw): Throw {
+export function limitThrow({ x, power, angle, spin = 0 }: Throw): Required<Throw> {
   const { lane, ball, throw: limits } = physics;
   const edge = lane.width / 2 - ball.radius;
   return {
     x: clamp(x, -edge, edge),
     power: clamp(power, 0, 1),
     angle: clamp(angle, -limits.maxAngle, limits.maxAngle),
+    spin: clamp(spin, -1, 1),
   };
 }
 
@@ -65,9 +68,9 @@ export function placeBall(ball: RigidBody, x: number) {
 
 /** Puts the ball on the approach and sends it down the lane. */
 export function release(ball: RigidBody, wanted: Throw) {
-  const { x, power, angle } = limitThrow(wanted);
+  const { x, power, angle, spin } = limitThrow(wanted);
   const { radius } = physics.ball;
-  const { minSpeed, maxSpeed, roll } = physics.throw;
+  const { minSpeed, maxSpeed, maxSpin, roll } = physics.throw;
   const speed = minSpeed + power * (maxSpeed - minSpeed);
   const heading = (angle * Math.PI) / 180;
   const vx = Math.sin(heading) * speed;
@@ -75,5 +78,15 @@ export function release(ball: RigidBody, wanted: Throw) {
 
   placeBall(ball, x);
   ball.setLinvel({ x: vx, y: 0, z: vz }, true);
-  ball.setAngvel({ x: (vz / radius) * roll, y: 0, z: (-vx / radius) * roll }, true);
+  // Turning around the direction of travel makes the bottom of the ball rub sideways on the lane.
+  // Turning like a spinning top would not, so that would never hook.
+  const turn = spin * maxSpin * 2 * Math.PI;
+  ball.setAngvel(
+    {
+      x: (vz / radius) * roll + Math.sin(heading) * turn,
+      y: 0,
+      z: (-vx / radius) * roll - Math.cos(heading) * turn,
+    },
+    true,
+  );
 }
