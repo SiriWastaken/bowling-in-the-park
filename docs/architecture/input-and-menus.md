@@ -18,7 +18,7 @@ sources:
   - code: src/ui/dialog.ts
   - code: src/modes/tutorial.ts
   - code: tests/smoke/start.ts
-verified_at: de64dec
+verified_at: 2eb19b4
 ---
 
 # Input and menus

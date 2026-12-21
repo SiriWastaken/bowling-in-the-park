@@ -7,7 +7,9 @@ worked on, so some areas have none yet.
 
 1. [[a-throw]]: [from letting go of the ball to the next player's turn](architecture/a-throw.md)
 2. [[input-and-menus]]: [from a mouse, key or controller to a throw](architecture/input-and-menus.md)
-3. [[physics-traps]]: [bugs in the lane and pins that must not come back](subsystems/physics-traps.md)
+3. [[slow-motion-and-replays]]: [how a throw is shown](architecture/slow-motion-and-replays.md)
+4. [[sound]]: [who plays what, and when](architecture/sound.md)
+5. [[physics-traps]]: [bugs in the lane and pins that must not come back](subsystems/physics-traps.md)
 
 ## Also here
 
