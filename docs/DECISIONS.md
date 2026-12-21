@@ -2,15 +2,18 @@
 title: Decisions
 type: decision
 created: 2026-12-20
-updated: 2026-12-20
+updated: 2026-12-21
 sources:
   - code: package.json
   - code: src/rules/match.ts
   - code: src/rules/split.ts
   - code: src/sim/fallen.ts
   - code: src/sim/settle.ts
+  - code: src/obstacles/generate.ts
+  - code: src/obstacles/solve.ts
+  - code: src/modes/park-rules.ts
   - code: scripts/check.mjs
-verified_at: 2eb19b4
+verified_at: a84854f
 ---
 
 # Decisions
@@ -83,6 +86,23 @@ through the lint tools. Neither ends up in the game.
 - **The pins are recorded wood.** The worked-out ones were a thud. In a recording of a real strike nine
   tenths of the sound is between 500 and 2000 Hz, so the takes were picked by how close they come to
   that. They are CC0 and have several takes, because the same knock thirty times sounds like a machine.
+
+## Modes and obstacles
+
+- **Park Rules is Classic with things in the way.** The frames, the turns and the scores work the same,
+  so there is nothing new to learn before the first throw.
+- **Bonus points are a tally of their own.** They count for the total but never for a frame, so strikes,
+  spares and the perfect 300 mean what they always do.
+- **Everybody gets the same lane in the same frame.** Otherwise the luckier lane would win. The second
+  ball gets the same one too, without what the first ball broke or picked up.
+- **Difficulty is a budget.** Every obstacle has a price, and a frame spends exactly what it is given:
+  1 in the first frame and 6 in the last, never more than one step up at a time.
+- **A lane is only used after balls have been rolled on it.** The game tries up to 196 throws that a
+  person could make. They have to reach the middle, the left and the right of the pins, or the lane is made
+  again. More than half of the hardest ones are. Rules about gaps would have missed what a fan or a duck does.
+- **Obstacles that break or are collected are disabled bodies, like fallen pins.** Nothing else is kept
+  about them, so the look ahead for slow motion can copy them with the rest of the lane.
+- **Bumpers end where the pins start.** Pins still have to fly off the side walls.
 
 ## Look
 
