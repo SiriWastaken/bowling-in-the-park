@@ -320,8 +320,12 @@ header {
 }
 
 .turn {
+  --side: max(0px, (100% - 46rem) / 2);
+
   order: -1;
-  width: min(46rem, 100%);
+  /* The margins fill the line, so the tags always start on the next one. */
+  width: calc(100% - 2 * var(--side));
+  margin-inline: var(--side);
 }
 
 .turn .name {
