@@ -47,8 +47,11 @@ export const physics = {
     /** Lane surface to the ceiling, which keeps flying pins inside. */
     ceiling: 0.8,
     wall: 0.12,
+    /** The floor and the rear cushion, which has to stop pins from coming back. */
     friction: 0.8,
-    restitution: 0.15,
+    restitution: 0.05,
+    /** The side walls, which send pins back across the lane. USBC measured 0.6 to 0.66. */
+    kickback: { friction: 0.3, restitution: 0.63 },
   },
   /** The park floor, which catches anything that leaves the lane. */
   ground: { reach: 60, thickness: 1 },
