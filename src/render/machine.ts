@@ -74,8 +74,9 @@ export function createMachine() {
 
   return {
     group: new Group().add(...shell, ribbon, bow, ...eyes.map((eye) => eye.group)),
-    lookAt: (target: Vector3) => {
-      for (const { gaze } of eyes) gaze.lookAt(target);
+    lookAt: ({ x, y, z }: Vector3) => {
+      // Once the ball is in its mouth it squints down, since eyes cannot turn backwards.
+      for (const { gaze } of eyes) gaze.lookAt(x, y, Math.max(z, front + 0.7));
     },
   };
 }
