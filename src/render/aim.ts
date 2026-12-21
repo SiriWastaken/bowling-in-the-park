@@ -9,7 +9,7 @@ import {
 } from 'three';
 import { graphics } from '../config/graphics';
 import { physics } from '../config/physics';
-import type { Throw } from '../sim/ball';
+import { curlOf, type Throw } from '../sim/ball';
 
 const SHAFT = 0.075;
 const HEAD = 0.11;
@@ -73,7 +73,7 @@ export function createAimArrow() {
     group.rotation.y = (-aim.angle * Math.PI) / 180;
     fill.material.color.lerpColors(new Color(soft), new Color(hard), aim.power);
     const length = shortest + aim.power * (longest - shortest);
-    for (const arrow of [border, fill]) arrow.setShape(length, (aim.spin ?? 0) * bend);
+    for (const arrow of [border, fill]) arrow.setShape(length, curlOf(aim.spin ?? 0) * bend);
   };
   return { group, show };
 }
