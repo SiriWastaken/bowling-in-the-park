@@ -56,6 +56,7 @@ export function createMachine() {
     box(colors.shell, [outer, edge], [-pit.depth, pit.ceiling + 0.1], [back, front]),
     box(colors.shell, [-edge - 0.06, edge + 0.06], [pit.ceiling, top], [back, front + 0.08], 0.16),
     box(colors.inside, [-outer, outer], [-pit.depth, pit.ceiling], [back, back + pit.wall]),
+    box(colors.inside, [-outer, outer], [-pit.depth, 0.01 - pit.depth], [back, laneEnd()], 0.004),
   ];
   const ribbon = box(
     colors.ribbon,
