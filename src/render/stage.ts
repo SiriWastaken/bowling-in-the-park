@@ -16,5 +16,14 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
   const { fov, near, far } = graphics.camera;
   const camera = new PerspectiveCamera(fov, 1, near, far);
 
+  const fit = () => {
+    renderer.setPixelRatio(Math.min(devicePixelRatio, graphics.maxPixelRatio));
+    renderer.setSize(innerWidth, innerHeight, false);
+    camera.aspect = innerWidth / innerHeight;
+    camera.updateProjectionMatrix();
+  };
+  addEventListener('resize', fit);
+  fit();
+
   return { scene, camera, render: () => renderer.render(scene, camera) };
 }
