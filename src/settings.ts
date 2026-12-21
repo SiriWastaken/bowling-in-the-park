@@ -9,6 +9,8 @@ export const defaultSettings = {
   /** How fast sticks and keys move things. 1 is normal. */
   sensitivity: 1,
   reducedMotion: false,
+  /** Whether strikes and splits are shown again. */
+  replays: true,
   colorSafe: false,
   oneHanded: false,
   tutorialSeen: false,

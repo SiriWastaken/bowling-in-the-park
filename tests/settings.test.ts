@@ -49,3 +49,9 @@ test('damaged controller bindings are dropped', () => {
   expect(read({ standard: { ...standardBindings, spin: null } })).toEqual({});
   expect(read(7)).toEqual({});
 });
+
+test('a setting that is newer than what was saved gets its default, and the rest stay', () => {
+  const pads = { 'Some pad': standardBindings };
+  const saved = JSON.stringify({ version: 1, pads, tutorialSeen: true });
+  expect(parseSettings(saved)).toEqual({ ...defaultSettings, pads, tutorialSeen: true });
+});
