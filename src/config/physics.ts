@@ -77,6 +77,15 @@ export const physics = {
     ],
   },
 
+  throw: {
+    minSpeed: 4,
+    maxSpeed: 11,
+    /** Degrees left or right of straight. */
+    maxAngle: 4,
+    /** How much of a full roll the ball leaves the hand with. 0 slides, 1 rolls. */
+    roll: 0.6,
+  },
+
   /** When a pin counts as down. A pin that slid but still stands does not. */
   fallen: {
     /** Degrees away from upright. */
