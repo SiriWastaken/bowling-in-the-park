@@ -139,3 +139,27 @@ test('one-handed throwing takes four presses and no holding', async ({ page }) =
   await expect(hint(page)).toBeHidden();
   await waitForCall(page);
 });
+
+test('a controller can skip the tutorial', async ({ page }) => {
+  await skipDrawing(page);
+  const pad = await plugIn(page);
+  await page.goto('/');
+  await page.clock.runFor(100);
+  await pad.press(0);
+  await expect(page.locator('#skip')).toBeVisible();
+  await pad.press(9);
+  await pad.set('axes', 1, -1);
+  await pad.set('axes', 1, 0);
+  for (let i = 0; i < 4; i++) {
+    if (
+      await page
+        .getByRole('button', { name: 'Skip the tutorial' })
+        .evaluate((b) => b === document.activeElement)
+    )
+      break;
+    await pad.set('axes', 1, 1);
+    await pad.set('axes', 1, 0);
+  }
+  await pad.press(0);
+  await expect(page.locator('#setup')).toBeVisible();
+});
