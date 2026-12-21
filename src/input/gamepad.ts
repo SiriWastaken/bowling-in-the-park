@@ -93,10 +93,15 @@ export function findInput(action: Action, before: Pad, now: Pad): Stick | number
   return button < 0 ? null : button;
 }
 
+/** Whether two inputs are the same button, or the same stick pushed the same or the other way. */
+export const isSameInput = (a: Stick | number, b: Stick | number): boolean =>
+  typeof a === 'number' || typeof b === 'number' ? a === b : a.axis === b.axis;
+
 /** Gives an action a new input. Whatever used that input before gets the old one. */
 export function rebind(bindings: Bindings, action: Action, input: Stick | number): Bindings {
-  const at = (value: Stick | number) => (typeof value === 'number' ? value : `axis ${value.axis}`);
-  const other = (Object.keys(bindings) as Action[]).find((key) => at(bindings[key]) === at(input));
+  const other = (Object.keys(bindings) as Action[]).find((key) =>
+    isSameInput(bindings[key], input),
+  );
   return { ...bindings, ...(other && { [other]: bindings[action] }), [action]: input };
 }
 

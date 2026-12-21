@@ -1,7 +1,10 @@
 import {
   type Action,
+  type Bindings,
   bindingsFor,
   findInput,
+  isBindings,
+  isSameInput,
   isStick,
   nameOf,
   type Pad,
@@ -42,6 +45,8 @@ export function createControllerSettings(body: HTMLElement, settings: SettingsSt
 
   /** The action waiting for a button, and how the controller looked a moment ago. */
   let waiting: { action: Action; before: Pad; left: number } | null = null;
+  /** What has been set so far on a controller that is being set up from nothing. */
+  let draft: Partial<Bindings> | null = null;
 
   const draw = () => {
     const pad = connectedPads()[0];
@@ -54,11 +59,20 @@ export function createControllerSettings(body: HTMLElement, settings: SettingsSt
     const bindings = bindingsFor(pad, settings.current.pads);
     status.textContent = bindings
       ? ''
-      : 'This controller has an unusual layout. Set its buttons here before you play with it.';
+      : 'This controller has an unusual layout. Go through its buttons once before you play with it.';
+    if (!bindings) {
+      reset.hidden = true;
+      list.replaceChildren(
+        menuButton('Set it up', () => {
+          draft = {};
+          listen('move');
+        }),
+      );
+      return;
+    }
     list.replaceChildren(
       ...ACTIONS.map(([action, text]) => {
-        const name = bindings ? inputName(bindings, action, isStandard) : 'not set';
-        const button = menuButton(name, () => listen(action));
+        const button = menuButton(inputName(bindings, action, isStandard), () => listen(action));
         button.dataset.action = action;
         return element('label', 'line', element('span', '', text), button);
       }),
@@ -74,13 +88,21 @@ export function createControllerSettings(body: HTMLElement, settings: SettingsSt
     waiting = { action, before: snapshot(pad), left: PATIENCE };
     const button = buttonFor(action);
     if (button) button.textContent = isStick(action) ? 'push a stick' : 'press a button';
-    status.textContent =
-      action === 'menu' ? 'Push the stick down.' : isStick(action) ? 'Push the stick right.' : '';
+    let what = isStick(action) ? 'push the stick right' : 'press the button';
+    if (action === 'menu') what = 'push the stick down';
+    const job = ACTIONS.find(([key]) => key === action)?.[1] ?? '';
+    status.textContent = `${job}: ${what}.`;
+  };
+
+  const save = (pad: Pad, bindings: Bindings) => {
+    settings.change({ pads: { ...settings.current.pads, [nameOf(pad)]: bindings } });
+    stop();
   };
 
   const stop = () => {
     const action = waiting?.action;
     waiting = null;
+    draft = null;
     draw();
     if (action) buttonFor(action)?.focus();
   };
@@ -101,13 +123,20 @@ export function createControllerSettings(body: HTMLElement, settings: SettingsSt
       const { action, before } = waiting;
       const input = findInput(action, before, pad);
       // Buttons are compared with the last frame, so one held from before can be let go and used.
-      if (input === null) waiting.before = { ...before, buttons: snapshot(pad).buttons };
-      else {
-        const bindings = bindingsFor(pad, settings.current.pads) ?? standardBindings;
-        const { pads } = settings.current;
-        settings.change({ pads: { ...pads, [nameOf(pad)]: rebind(bindings, action, input) } });
-        stop();
-      }
+      waiting.before = { ...before, buttons: snapshot(pad).buttons };
+      if (input === null) return;
+      if (!draft)
+        return save(
+          pad,
+          rebind(bindingsFor(pad, settings.current.pads) ?? standardBindings, action, input),
+        );
+      const isTaken = Object.values(draft).some((used) => isSameInput(used, input));
+      if (isTaken) return;
+      draft = { ...draft, [action]: input };
+      const next = ACTIONS.find(([key]) => !(draft && key in draft));
+      // Nothing counts until every action has a button, or the rest would be guesses.
+      if (next) listen(next[0]);
+      else if (isBindings(draft)) save(pad, draft);
     },
   };
 }

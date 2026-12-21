@@ -81,6 +81,7 @@ test('a controller can open practice, throw and pause', async ({ page }) => {
   await skipDrawing(page);
   const pad = await plugIn(page);
   await page.goto('/');
+  await expect(page.getByRole('button', { name: 'Play' })).toBeFocused();
   await page.clock.runFor(100);
   await pad.set('axes', 1, 1);
   await pad.set('axes', 1, 0);
@@ -102,19 +103,44 @@ test('a controller with an unknown layout has to be set up first', async ({ page
   await skipDrawing(page);
   const pad = await plugIn(page, '');
   await page.goto('/');
+  await expect(page.getByRole('button', { name: 'Play' })).toBeFocused();
   await page.clock.runFor(100);
   await pad.press(0);
   await expect(page.locator('#menu')).toBeVisible();
 
   await page.getByRole('button', { name: 'Settings' }).click();
   await expect(page.locator('#settings')).toContainText('unusual layout');
-  await page.locator('[data-action="throw"]').click();
+  const start = page.getByRole('button', { name: 'Set it up' });
+  await start.click();
   await page.clock.runFor(100);
+
+  // Giving up halfway leaves the controller as useless as before.
+  await pad.set('axes', 0, 1);
+  await pad.set('axes', 0, 0);
+  await page.keyboard.press('Escape');
+  await expect(start).toBeVisible();
+
+  await start.click();
+  await page.clock.runFor(100);
+  const push = async (axis: number) => {
+    await pad.set('axes', axis, 1);
+    await pad.set('axes', axis, 0);
+  };
+  await push(0);
+  await push(3);
   await pad.press(4);
+  await pad.press(8);
+  await push(1);
+  await pad.press(2);
+  await pad.press(3);
   await expect(page.locator('[data-action="throw"]')).toHaveText('button 5');
   await page.reload();
-  await page.getByRole('button', { name: 'Settings' }).click();
-  await expect(page.locator('[data-action="throw"]')).toHaveText('button 5');
+  await expect(page.getByRole('button', { name: 'Play' })).toBeFocused();
+  await page.clock.runFor(100);
+  await pad.press(0);
+  await expect(page.locator('#setup')).toBeHidden();
+  await pad.press(2);
+  await expect(page.locator('#skip')).toBeVisible();
 });
 
 test('one-handed throwing takes four presses and no holding', async ({ page }) => {
@@ -144,22 +170,15 @@ test('a controller can skip the tutorial', async ({ page }) => {
   await skipDrawing(page);
   const pad = await plugIn(page);
   await page.goto('/');
+  await expect(page.getByRole('button', { name: 'Play' })).toBeFocused();
   await page.clock.runFor(100);
   await pad.press(0);
   await expect(page.locator('#skip')).toBeVisible();
   await pad.press(9);
-  await pad.set('axes', 1, -1);
+  // It is the first thing in the panel, and the panel starts at the last.
+  await pad.set('axes', 1, 1);
   await pad.set('axes', 1, 0);
-  for (let i = 0; i < 4; i++) {
-    if (
-      await page
-        .getByRole('button', { name: 'Skip the tutorial' })
-        .evaluate((b) => b === document.activeElement)
-    )
-      break;
-    await pad.set('axes', 1, 1);
-    await pad.set('axes', 1, 0);
-  }
+  await expect(page.getByRole('button', { name: 'Skip the tutorial' })).toBeFocused();
   await pad.press(0);
   await expect(page.locator('#setup')).toBeVisible();
 });
