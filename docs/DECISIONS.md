@@ -16,6 +16,10 @@ Every package needs a reason to be here and a license that works with the GPL.
 | `three`, `@types/three`                     | MIT        | 3D rendering.                                                                             |
 | `@playwright/test`                          | Apache-2.0 | Loads the built page in a real browser and takes a screenshot.                            |
 
+Packages those bring along are MIT, BSD, ISC or Apache-2.0, with two exceptions that only run while
+building: `lightningcss` (MPL-2.0) through Vite, and `minimatch` with its helper (BlueOak-1.0.0)
+through the lint tools. Neither ends up in the game.
+
 ## Code
 
 - **The simulation knows nothing about drawing.** `src/sim` runs in plain Node, so tests can throw a
