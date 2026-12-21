@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { addRoll, isGameOver, toFrames, type Rolls } from '../src/rules/scoring';
+import { addRoll, isGameOver, toFrames, totals, type Rolls } from '../src/rules/scoring';
 
 test('a strike ends its frame at once and other frames take two throws', () => {
   expect(toFrames([10, 3, 4, 0, 10, 5])).toEqual([[10], [3, 4], [0, 10], [5]]);
@@ -25,4 +25,13 @@ test('a throw cannot knock over more pins than are standing', () => {
   expect(() => addRoll([], -1)).toThrow(RangeError);
   expect(() => addRoll([7], 4)).toThrow(RangeError);
   expect(addRoll([7], 3)).toEqual([7, 3]);
+});
+
+/** The final score, or null while it is still open. */
+const score = (...pins: number[]) => totals(play(...pins))[9] ?? null;
+
+const repeat = (times: number, ...pins: number[]) => Array(times).fill(pins).flat() as number[];
+
+test('all gutters is 0', () => {
+  expect(score(...repeat(20, 0))).toBe(0);
 });
