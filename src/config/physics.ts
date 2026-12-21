@@ -19,7 +19,8 @@ export const physics = {
   lane: {
     /** Foul line to the head pin. USBC: 60 feet. */
     length: 720 * inch,
-    width: 1.05,
+    /** USBC: 41 1/2 inches. */
+    width: 41.5 * inch,
     /** Floor in front of the foul line, where the ball starts. */
     approach: 3,
     /** Lane left behind the last row of pins. */
