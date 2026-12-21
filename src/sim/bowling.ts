@@ -3,7 +3,7 @@ import { physics } from '../config/physics';
 import { addBall, catchGutterBall, oilBall, placeBall, release, type Throw } from './ball';
 import { isDown, isOffLane } from './fallen';
 import { addLane } from './lane';
-import { laneEnd } from './layout';
+import { laneEnd, pinSpots } from './layout';
 import { addPins, dropPins, holdPins } from './pins';
 import { hasSettled, startSettle, trackSettle } from './settle';
 
@@ -84,7 +84,7 @@ export class Bowling {
   private lowerPins() {
     const left = 1 - this.phaseTime / physics.rack.lowerTime;
     // Squaring makes the pins slow down as they reach the lane.
-    holdPins(this.pins, Math.max(0, left) ** 2);
+    holdPins(this.pins, pinSpots(), Math.max(0, left) ** 2);
     if (left > 0) return;
     dropPins(this.pins);
     this.enter('ready');

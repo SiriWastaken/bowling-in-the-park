@@ -49,9 +49,8 @@ export function addPins(world: World): RigidBody[] {
   });
 }
 
-/** Holds the pins above their spots, 1 being fully lifted, 0 touching the lane. */
-export function holdPins(pins: RigidBody[], height: number) {
-  const spots = pinSpots();
+/** Holds pins above their spots, 1 being fully lifted, 0 touching the lane. */
+export function holdPins(pins: RigidBody[], spots: Spot[], height: number) {
   pins.forEach((pin, i) => {
     const { x, z } = spots[i] as Spot;
     pin.setBodyType(RAPIER.RigidBodyType.KinematicPositionBased, true);
