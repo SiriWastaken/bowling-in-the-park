@@ -1,5 +1,6 @@
 import { graphics } from './config/graphics';
 import { physics } from './config/physics';
+import { createPark } from './render/park';
 import { createStage } from './render/stage';
 import { createView } from './render/view';
 import { Bowling, loadPhysics } from './sim/bowling';
@@ -12,7 +13,7 @@ const stage = createStage(canvas);
 await loadPhysics();
 const bowling = new Bowling();
 const view = createView(bowling);
-stage.scene.add(view.group);
+stage.scene.add(view.group, createPark());
 stage.camera.position.set(0, graphics.camera.height, physics.ball.start + graphics.camera.behind);
 stage.camera.rotation.x = (-graphics.camera.tilt * Math.PI) / 180;
 
