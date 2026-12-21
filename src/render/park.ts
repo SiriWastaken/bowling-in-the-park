@@ -1,4 +1,12 @@
-import { type BufferGeometry, CatmullRomCurve3, CircleGeometry, Group, Mesh, Vector3 } from 'three';
+import {
+  BoxGeometry,
+  type BufferGeometry,
+  CatmullRomCurve3,
+  CircleGeometry,
+  Group,
+  Mesh,
+  Vector3,
+} from 'three';
 import { graphics, type TimeOfDay } from '../config/graphics';
 import { physics } from '../config/physics';
 import { around, join, type Outline, painted, paperwork, rimmed, sheet } from './sheet';
@@ -134,6 +142,32 @@ const createFlowers = () =>
           .translate(x, 0, z);
   }).filter((flower) => flower !== null);
 
+function createBench(): BufferGeometry {
+  const { seat, legs } = graphics.park.bench;
+  const plank = (y: number, z: number, lean: number) =>
+    painted(new BoxGeometry(1.5, 0.11, 0.035), seat)
+      .rotateX(lean)
+      .translate(0, y, z);
+  const frame = [-0.55, 0.55].flatMap((x) => [
+    painted(new BoxGeometry(0.06, 0.44, 0.06), legs).translate(x, 0.22, 0.2),
+    painted(new BoxGeometry(0.06, 0.92, 0.06), legs)
+      .rotateX(-0.12)
+      .translate(x, 0.45, -0.17),
+    painted(new BoxGeometry(0.06, 0.05, 0.42), legs).translate(x, 0.43, 0.02),
+  ]);
+  const flat = Math.PI / 2;
+  return join(
+    ...frame,
+    plank(0.47, -0.08, flat),
+    plank(0.47, 0.06, flat),
+    plank(0.47, 0.2, flat),
+    plank(0.68, -0.15, -0.12),
+    plank(0.83, -0.17, -0.12),
+  )
+    .rotateY(0.75)
+    .translate(-4.5, 0, -7.6);
+}
+
 /** Sheets of hills: distance, height, and how wavy. Their colors come with the time of day. */
 const HILLS: [z: number, height: number, wave: number][] = [
   [-62, 5.5, 0.09],
@@ -171,6 +205,7 @@ export function createPark() {
     ...createMeadow(),
     createPath(),
     createPond(),
+    createBench(),
     ...createTrees(),
     ...createFlowers(),
     ...hills.map(({ edge }) => edge),
