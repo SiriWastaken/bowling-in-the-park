@@ -14,3 +14,4 @@ Every package needs a reason to be here and a license that works with the GPL.
 | `vite`                                      | MIT        | Dev server and production build.                                                          |
 | `vitest`                                    | MIT        | Unit tests that share the Vite setup.                                                     |
 | `three`, `@types/three`                     | MIT        | 3D rendering.                                                                             |
+| `@playwright/test`                          | Apache-2.0 | Loads the built page in a real browser and takes a screenshot.                            |
