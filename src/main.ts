@@ -29,7 +29,16 @@ function setUp() {
   return { bowling, view, moveCamera: followBall(stage.camera, bowling) };
 }
 
-const game = setUp();
+let game = setUp();
+
+if (new URLSearchParams(location.search).has('dev')) {
+  const { openPanel } = await import('./dev/panel');
+  openPanel(() => {
+    stage.remove(game.view.group);
+    game.bowling.dispose();
+    game = setUp();
+  });
+}
 
 const arrow = createAimArrow();
 stage.add(arrow.group);
