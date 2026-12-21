@@ -99,6 +99,35 @@ function createBalloon(): Mesh {
   return balloon;
 }
 
+/** A kite with bows on its tail. */
+function createKite(): Mesh {
+  const kite =
+    (size: number) =>
+    (grow: number): Outline => [
+      [0, 0.6 * size + grow],
+      [0.42 * size + grow, 0.1 * size],
+      [0, -0.75 * size - grow],
+      [-0.42 * size - grow, 0.1 * size],
+    ];
+  const bows = [0, 1, 2, 3].map((i) =>
+    rimmed(
+      (grow) => [
+        [-0.12 - grow, 0.07 + grow],
+        [0.12 + grow, -0.07 - grow],
+        [0.12 + grow, 0.07 + grow],
+        [-0.12 - grow, -0.07 - grow],
+      ],
+      bright(i + 2),
+      0.012,
+    ).translate(Math.sin(i * 1.4) * 0.14, -1 - i * 0.3, 0),
+  );
+  return paperwork(
+    rimmed(kite(1), bright(3), 0.03),
+    rimmed(kite(0.6), bright(1), 0.015).translate(0, 0.03, 0.04),
+    ...bows,
+  );
+}
+
 /**
  * Everything in the park that moves a little. None of it is ever near the ball.
  */
@@ -114,7 +143,7 @@ export function createDrifters() {
   const spans = [-1, 1].flatMap((side) =>
     Array.from({ length: FLAGS.spans }, (_, i) => createSpan(side, i)),
   );
-  const balloon = createBalloon();
+  const [balloon, kite] = [createBalloon(), createKite()];
   let time = 0;
 
   const update = (seconds: number) => {
@@ -127,11 +156,13 @@ export function createDrifters() {
       span.rotation.z = 0.1 * Math.sin(time * 1.3 + i * 0.8) + 0.04 * Math.sin(time * 3.1 + i);
     });
     balloon.position.set(34 + 5 * Math.sin(time * 0.05), 25 + 1.5 * Math.sin(time * 0.3), -135);
+    kite.position.set(-9.5 + 0.8 * Math.sin(time * 0.5), 7.6 + 0.5 * Math.sin(time * 0.9), -26);
+    kite.rotation.z = 0.35 + 0.2 * Math.sin(time * 0.7);
   };
   update(0);
 
   return {
-    group: new Group().add(paperwork(createPoles()), ...clouds, ...spans, balloon),
+    group: new Group().add(paperwork(createPoles()), ...clouds, ...spans, balloon, kite),
     setTime: (time: TimeOfDay) => cloudPaint.color.set(graphics.times[time].clouds),
     update,
   };
