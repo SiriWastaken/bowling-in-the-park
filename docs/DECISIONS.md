@@ -110,6 +110,11 @@ through the lint tools. Neither ends up in the game.
 - **The current look is a placeholder.** Flat three-step shading, plum outlines and a warm palette are
   there so the game is pleasant to work on. The art direction is still to be chosen, and the colors
   are all in `src/config/graphics.ts` so they are easy to replace.
+- **The three proposals differ in how things are made.** Ink on newsprint, clay and paper lead to other
+  shapes, shadows and edges. Three sets of colors on the same trees would not have been much of a choice.
+  They are in [[looks]].
+- **The proposals are not in the finished game.** They live in `src/dev`. The one that is chosen moves to
+  `src/render`, and the others are deleted.
 - **The machine has a face, a ribbon and a bow.** It was a gift, and the pins stand in its mouth.
 - **Only the bowler's frames are on screen.** Everyone else is a name and a score, which is what fits
   above the pins on a phone with eight players. All the frames come out at the end of the game.
