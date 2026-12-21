@@ -1,8 +1,13 @@
+/** Specifications are published in inches. */
+const inch = 0.0254;
+
 /**
  * Every number the simulation uses. Meters, kilograms, seconds, degrees.
  *
+ * Numbers marked USBC come from the Equipment Specifications and Certifications Manual, March 2026.
+ *
  * The lane runs along -z. The foul line is z = 0, the lane surface is y = 0 and x = 0 is the
- * middle of the lane. Sizes start from real bowling and may be bent where that is more fun.
+ * middle of the lane.
  */
 export const physics = {
   /** Length of one physics step. Smaller is steadier and slower. */
@@ -12,8 +17,8 @@ export const physics = {
   gravity: 9.81,
 
   lane: {
-    /** Foul line to the head pin. */
-    length: 18.3,
+    /** Foul line to the head pin. USBC: 60 feet. */
+    length: 720 * inch,
     width: 1.05,
     /** Floor in front of the foul line, where the ball starts. */
     approach: 3,
