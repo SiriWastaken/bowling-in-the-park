@@ -17,3 +17,12 @@ export function withSurface(shape: ColliderDesc, { friction, restitution }: Surf
     .setFrictionCombineRule(RAPIER.CoefficientCombineRule.Min)
     .setRestitutionCombineRule(RAPIER.CoefficientCombineRule.Min);
 }
+
+/** Collision groups: which one a shape is in goes in the high half, which it can hit in the low. */
+const PIN = 0b10;
+const EVERYTHING = 0xffff;
+
+/** Marks a shape as a pin, so the ball can be told to pass it by. */
+export const PIN_GROUP = (PIN << 16) | EVERYTHING;
+export const HITS_EVERYTHING = (1 << 16) | EVERYTHING;
+export const MISSES_PINS = (1 << 16) | (EVERYTHING & ~PIN);

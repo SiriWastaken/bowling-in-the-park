@@ -1,6 +1,6 @@
 import RAPIER, { type RigidBody, type World } from '@dimforge/rapier3d-compat';
 import { physics } from '../config/physics';
-import { withSurface } from './surface';
+import { HITS_EVERYTHING, MISSES_PINS, withSurface } from './surface';
 
 export function addBall(world: World): RigidBody {
   const { radius, mass, start } = physics.ball;
@@ -21,6 +21,13 @@ export function oilBall(ball: RigidBody) {
   const { length, friction } = physics.lane.oil;
   const onOil = z < 0 && z > -length;
   ball.collider(0).setFriction(onOil ? friction : physics.ball.friction);
+}
+
+/** USBC rule 6b: once a ball leaves the lane ahead of the pins, nothing it knocks over counts. */
+export function catchGutterBall(ball: RigidBody) {
+  const { x, z } = ball.translation();
+  const { width, length } = physics.lane;
+  if (Math.abs(x) > width / 2 && z > -length) ball.collider(0).setCollisionGroups(MISSES_PINS);
 }
 
 /** Everything the player decides about a throw. */
@@ -49,6 +56,7 @@ export function limitThrow({ x, power, angle }: Throw): Throw {
 /** Sets the ball down on the approach, not moving. */
 export function placeBall(ball: RigidBody, x: number) {
   const { radius, start } = physics.ball;
+  ball.collider(0).setCollisionGroups(HITS_EVERYTHING);
   ball.setTranslation({ x: limitThrow({ x, power: 0, angle: 0 }).x, y: radius, z: start }, true);
   ball.setRotation({ x: 0, y: 0, z: 0, w: 1 }, true);
   ball.setLinvel({ x: 0, y: 0, z: 0 }, true);

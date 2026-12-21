@@ -1,6 +1,6 @@
 import RAPIER, { type RigidBody, type Vector, type World } from '@dimforge/rapier3d-compat';
 import { physics } from '../config/physics';
-import { addBall, oilBall, placeBall, release, type Throw } from './ball';
+import { addBall, catchGutterBall, oilBall, placeBall, release, type Throw } from './ball';
 import { isDown, isOffLane } from './fallen';
 import { addLane } from './lane';
 import { laneEnd } from './layout';
@@ -62,6 +62,7 @@ export class Bowling {
   /** Moves everything forward by one `physics.timestep`. */
   step() {
     oilBall(this.ball);
+    catchGutterBall(this.ball);
     this.world.step();
     if (this.phase === 'rolling') {
       this.settle = trackSettle(this.settle, this.isBusy(), physics.timestep);

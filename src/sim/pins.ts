@@ -1,7 +1,7 @@
 import RAPIER, { type RigidBody, type World } from '@dimforge/rapier3d-compat';
 import { physics } from '../config/physics';
 import { pinSpots, type Spot } from './layout';
-import { withSurface } from './surface';
+import { PIN_GROUP, withSurface } from './surface';
 
 const UPRIGHT = { x: 0, y: 0, z: 0, w: 1 };
 
@@ -32,7 +32,7 @@ export function addPins(world: World): RigidBody[] {
       0,
     ),
     // The shapes weigh nothing. The real weight and balance are set on the body instead.
-  ].map((part) => withSurface(part, physics.pins).setDensity(0));
+  ].map((part) => withSurface(part, physics.pins).setDensity(0).setCollisionGroups(PIN_GROUP));
   const tip = mass * gyration.tip;
   const inertia = { x: tip, y: mass * gyration.twirl, z: tip };
 

@@ -69,3 +69,14 @@ test('the pinsetter puts everything back for the next throw', () => {
   expect(bowling.ball.translation().z).toBeCloseTo(physics.ball.start, 1);
   expect(bowling.throwBall({ x: 0, power: 0.6, angle: 0 })).toBe(true);
 });
+
+test('a ball that drops into the gutter never counts a pin', () => {
+  // These used to brush the corner pin on the way past.
+  for (const [power, angle, x] of [
+    [0.6, -3, -0.25],
+    [0.6, -3, -0.1],
+    [0.6, 3, 0.25],
+  ] as const) {
+    expect(bowl({ x, power, angle }).bowling.fallen).toBe(0);
+  }
+});
