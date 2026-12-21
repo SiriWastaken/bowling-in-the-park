@@ -707,6 +707,14 @@ select {
   }
 }
 
+/* On a phone the result reaches into the corner. */
+@media (max-width: 40rem) {
+  #skip {
+    top: 3rem;
+    bottom: auto;
+  }
+}
+
 @media (max-width: 40rem) and (min-height: 40rem) {
   #menu {
     justify-content: space-between;
