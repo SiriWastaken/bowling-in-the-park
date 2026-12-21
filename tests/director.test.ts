@@ -21,9 +21,11 @@ function watch(deserves: boolean) {
   });
   director.throwBall(STRIKE);
   let slowest = 1;
+  let hits = 0;
   let seconds = 0;
   while (bowling.phase === 'rolling') {
     director.advance(1 / 60);
+    hits += director.impacts.length;
     slowest = Math.min(slowest, director.pace);
     seconds += 1 / 60;
   }
@@ -31,7 +33,7 @@ function watch(deserves: boolean) {
   const { standing } = bowling;
   director.dispose();
   bowling.dispose();
-  return { asked, ending, standing, slowest, seconds };
+  return { asked, ending, standing, slowest, seconds, hits };
 }
 
 test('slow motion takes longer and changes nothing about the throw', () => {
@@ -41,6 +43,8 @@ test('slow motion takes longer and changes nothing about the throw', () => {
   expect(slow.slowest).toBeCloseTo(feel.slow.speed, 1);
   expect(slow.seconds).toBeGreaterThan(normal.seconds + 0.5);
   expect(slow.ending).toEqual(normal.ending);
+  expect(slow.hits).toBe(normal.hits);
+  expect(slow.hits).toBeGreaterThan(10);
   // Asked once, about the pins that were really left.
   expect(slow.asked).toEqual([slow.standing]);
 });

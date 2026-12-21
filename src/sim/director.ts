@@ -3,6 +3,7 @@ import type { Throw } from './ball';
 import type { Bowling } from './bowling';
 import { createClock } from './clock';
 import { Forecast } from './forecast';
+import { createImpacts, type Impact } from './impacts';
 import { paceAt } from './pace';
 import { type Moment, readPoses, Recording } from './recording';
 
@@ -23,7 +24,10 @@ interface Wishes {
  * lane stands still and only the drawing moves.
  */
 export class Director {
+  /** Pins hit since the last frame. */
+  impacts: Impact[] = [];
   private readonly live: Moment;
+  private readonly impactsOf: ReturnType<typeof createImpacts>;
   private readonly clock = createClock();
   private forecast: Forecast | null = null;
   private isSpecial: boolean | null = null;
@@ -35,6 +39,7 @@ export class Director {
     private readonly bowling: Bowling,
     private readonly wishes: Wishes,
   ) {
+    this.impactsOf = createImpacts(bowling);
     const now = readPoses(bowling);
     this.live = { from: now, to: now, mix: 0 };
   }
@@ -58,6 +63,7 @@ export class Director {
 
   /** Moves the lane forward by this much real time. */
   advance(seconds: number) {
+    this.impacts = [];
     if (this.replayAt !== null) {
       this.replayAt += seconds * feel.replay.speed;
       if (this.replayAt >= this.replayEnd) this.stopReplay();
@@ -66,6 +72,7 @@ export class Director {
     const { bowling, clock, live } = this;
     for (let i = clock.stepsFor(seconds * this.pace); i > 0; i--) {
       bowling.step();
+      this.impacts.push(...this.impactsOf(bowling.phase === 'rolling'));
       this.lookAhead();
       live.from = live.to;
       live.to = readPoses(bowling);
