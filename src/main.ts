@@ -7,7 +7,7 @@ import { Classic } from './modes/classic';
 import { Practice } from './modes/practice';
 import { Tutorial } from './modes/tutorial';
 import { createAimArrow } from './render/aim';
-import { followBall, laneXAt } from './render/camera';
+import { createCameraman, laneXAt } from './render/camera';
 import { createStage } from './render/stage';
 import { createView } from './render/view';
 import { createPlayer, type Match } from './rules/match';
@@ -72,7 +72,7 @@ function openLane() {
   const view = createView(bowling);
   stage.add(view.group);
   const director = new Director(bowling, { deserves: deservesMore, wantsReplay });
-  return { bowling, view, director, moveCamera: followBall(stage.camera, bowling) };
+  return { bowling, view, director, moveCamera: createCameraman(stage.camera) };
 }
 
 let lane = openLane();
@@ -352,7 +352,7 @@ function frame(now: number) {
   showReplay();
   showHint();
   lane.view.update(lane.director.moment);
-  lane.moveCamera(seconds, settings.current.reducedMotion);
+  lane.moveCamera(lane.bowling, lane.director.isReplaying, seconds, settings.current.reducedMotion);
   stage.render();
   requestAnimationFrame(frame);
 }

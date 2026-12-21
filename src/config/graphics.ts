@@ -36,9 +36,17 @@ export const graphics = {
     behind: 3.2,
     /** Degrees it looks down. */
     tilt: 8,
-    /** How far in front of the head pin it stops following the ball. */
-    pinGap: 4.2,
     /** How quickly it catches up. Higher is snappier. */
     ease: 5,
+    /** The ball is this close to the head pin when the camera leaves it for the pins. */
+    leave: 5,
+    /**
+     * Where it stands for the pins, and for a replay, and what it looks at. Meters from the head
+     * pin: to the right, up from the lane, and back towards the player.
+     */
+    deck: { from: [0.45, 1.05, 3.3], to: [0, 0.42, -0.3] },
+    replay: { from: [-0.42, 0.24, 1.9], to: [0.06, 0.22, -0.35] },
+    /** On a screen narrower than this, those two step back, up to this many times as far. */
+    narrow: { aspect: 0.8, farthest: 1.75 },
   },
 };
