@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { defaultSettings, parseSettings } from '../src/settings';
+import { defaultSettings, openSettings, parseSettings } from '../src/settings';
 
 test('nothing saved, or something unreadable, gives the defaults', () => {
   for (const text of [null, '', '{', 'null', '[]', '7', '"hi"']) {
@@ -19,4 +19,24 @@ test('good values are kept and bad ones replaced one by one', () => {
     music: 0.1,
     colorSafe: true,
   });
+});
+
+test('a change is saved and read back', () => {
+  const saved = new Map<string, string>();
+  const storage = {
+    getItem: (key: string) => saved.get(key) ?? null,
+    setItem: (key: string, value: string) => saved.set(key, value),
+  } as unknown as Storage;
+  openSettings(() => storage).change({ music: 0.2, oneHanded: true });
+  expect(openSettings(() => storage).current).toMatchObject({ music: 0.2, oneHanded: true });
+});
+
+test('storage that refuses everything does not stop the game', () => {
+  const settings = openSettings(() => {
+    throw new Error('denied');
+  });
+  const heard: number[] = [];
+  settings.watch(({ music }) => heard.push(music));
+  settings.change({ music: 0.3 });
+  expect(heard).toEqual([defaultSettings.music, 0.3]);
 });
