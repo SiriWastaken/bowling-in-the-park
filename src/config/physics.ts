@@ -28,7 +28,12 @@ export const physics = {
     friction: 0.12,
     restitution: 0.1,
   },
-  gutter: { width: 0.24, depth: 0.14 },
+  gutter: {
+    /** USBC: 9 1/4 inches. */
+    width: 9.25 * inch,
+    /** USBC: 3 1/2 inches beside the back row. Real gutters start shallower. */
+    depth: 3.5 * inch,
+  },
   /** The machine around the pins. Its floor is the ground the lane stands on. */
   pit: {
     length: 1.2,
