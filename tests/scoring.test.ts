@@ -1,5 +1,13 @@
 import { expect, test } from 'vitest';
-import { addRoll, isGameOver, nextRack, toFrames, totals, type Rolls } from '../src/rules/scoring';
+import {
+  addRoll,
+  isGameOver,
+  marksFor,
+  nextRack,
+  toFrames,
+  totals,
+  type Rolls,
+} from '../src/rules/scoring';
 
 test('a strike ends its frame at once and other frames take two throws', () => {
   expect(toFrames([10, 3, 4, 0, 10, 5])).toEqual([[10], [3, 4], [0, 10], [5]]);
@@ -123,4 +131,13 @@ test('ten pins left after a miss are not a fresh rack', () => {
   expect(nextRack([])).toEqual({ up: 10, fresh: true });
   expect(nextRack([0])).toEqual({ up: 10, fresh: false });
   expect(nextRack([0, 10])).toEqual({ up: 10, fresh: true });
+});
+
+test('frames are written with strikes, spares and misses', () => {
+  expect(marksFor([10])).toEqual(['X']);
+  expect(marksFor([0, 10])).toEqual(['-', '/']);
+  expect(marksFor([7, 0])).toEqual(['7', '-']);
+  expect(marksFor([10, 10, 10])).toEqual(['X', 'X', 'X']);
+  expect(marksFor([10, 3, 7])).toEqual(['X', '3', '/']);
+  expect(marksFor([6, 4, 10])).toEqual(['6', '/', 'X']);
 });
