@@ -1,10 +1,13 @@
 import { type BufferGeometry, CatmullRomCurve3, CircleGeometry, Group, Mesh, Vector3 } from 'three';
 import { graphics, type TimeOfDay } from '../config/graphics';
 import { physics } from '../config/physics';
-import { around, type Outline, painted, paperwork, rimmed, sheet } from './sheet';
+import { around, join, type Outline, painted, paperwork, rimmed, sheet } from './sheet';
 import { createSky } from './sky';
 import { toon } from './toon';
 import { createTrees } from './trees';
+
+/** The middle of the pond, right and towards the player. */
+const POND = { x: 6.7, z: -11 };
 
 /** A sheet lying on the ground. Its outline is a map, with the far side up. */
 const laid = (outline: (grow: number) => Outline, color: string, rim: number, height: number) =>
@@ -62,6 +65,18 @@ function createPath(): BufferGeometry {
   return laid(edge, graphics.park.path, 0.04, 0.022);
 }
 
+/** Water in three sheets, darker towards the middle. */
+function createPond(): BufferGeometry {
+  const { water } = graphics.park;
+  const layers = water.toReversed().map((color, i) => {
+    const size = 2.7 - i * 0.62;
+    const edge = (grow: number) =>
+      around(90, (a) => size * (1 + 0.05 * Math.sin(a * 6 + i * 2)) + grow, 1.25);
+    return laid(edge, color, 0.06, 0.024 + i * 0.02);
+  });
+  return join(...layers).translate(POND.x, 0, POND.z);
+}
+
 /** Sheets of hills: distance, height, and how wavy. Their colors come with the time of day. */
 const HILLS: [z: number, height: number, wave: number][] = [
   [-62, 5.5, 0.09],
@@ -98,6 +113,7 @@ export function createPark() {
     grass,
     ...createMeadow(),
     createPath(),
+    createPond(),
     ...createTrees(),
     ...hills.map(({ edge }) => edge),
   );
