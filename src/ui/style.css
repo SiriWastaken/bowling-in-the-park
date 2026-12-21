@@ -451,6 +451,26 @@ header {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  /* The machine is right under the bowler's line, so everything else moves to the sides. */
+  .table {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+  }
+
+  .turn {
+    align-self: stretch;
+    width: auto;
+  }
+
+  #hint {
+    position: absolute;
+    top: 4.2rem;
+    right: 0;
+    max-width: 14rem;
+    text-align: right;
+  }
 }
 
 /* Once the game is over everybody gets a full line. */
