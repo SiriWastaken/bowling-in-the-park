@@ -74,3 +74,12 @@ export function totals(rolls: Rolls): (number | null)[] {
     return total;
   });
 }
+
+/** How a frame is written on a scoreboard: X for a strike, / for a spare and - for a miss. */
+export function marksFor(frame: Rolls): string[] {
+  return frame.map((pins, i) => {
+    const { up, fresh } = rackAfter(frame.slice(0, i));
+    if (pins === up) return fresh ? 'X' : '/';
+    return pins === 0 ? '-' : String(pins);
+  });
+}
