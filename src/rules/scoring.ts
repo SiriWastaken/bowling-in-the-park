@@ -4,11 +4,14 @@ const FRAMES = 10;
 /** How many pins each throw knocked over, in order, for one player's game. */
 export type Rolls = readonly number[];
 
-/** Pins left standing after some throws in one frame. Clearing them brings out ten more. */
-function pinsLeft(frame: Rolls): number {
-  let left = PINS;
-  for (const pins of frame) left = left === pins ? PINS : left - pins;
-  return left;
+/** The pins a frame's next throw is aimed at, and whether they were just set. */
+function rackAfter(frame: Rolls): { up: number; fresh: boolean } {
+  let rack = { up: PINS, fresh: true };
+  for (const pins of frame) {
+    const up = rack.up - pins;
+    rack = up === 0 ? { up: PINS, fresh: true } : { up, fresh: false };
+  }
+  return rack;
 }
 
 /** Whether a frame needs no more throws. */
@@ -37,18 +40,18 @@ export const framesDone = (rolls: Rolls): number =>
 
 export const isGameOver = (rolls: Rolls): boolean => framesDone(rolls) === FRAMES;
 
-/** How many pins the next throw is aimed at. */
-export function pinsUp(rolls: Rolls): number {
+/** The pins the next throw is aimed at, and whether they were just set. */
+export function nextRack(rolls: Rolls) {
   const frames = toFrames(rolls);
   const last = frames.at(-1);
-  return last && !isDone(last, frames.length - 1) ? pinsLeft(last) : PINS;
+  return rackAfter(last && !isDone(last, frames.length - 1) ? last : []);
 }
 
 /** Adds a throw to a game. Throws an error for anything that could not have happened. */
 export function addRoll(rolls: Rolls, pins: number): Rolls {
   if (isGameOver(rolls)) throw new RangeError('The game is over');
   if (!Number.isInteger(pins)) throw new TypeError(`A throw needs a pin count, not ${pins}`);
-  const up = pinsUp(rolls);
+  const { up } = nextRack(rolls);
   if (pins < 0 || pins > up) throw new RangeError(`Cannot knock over ${pins} of ${up} pins`);
   return [...rolls, pins];
 }

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { addRoll, isGameOver, pinsUp, toFrames, totals, type Rolls } from '../src/rules/scoring';
+import { addRoll, isGameOver, nextRack, toFrames, totals, type Rolls } from '../src/rules/scoring';
 
 test('a strike ends its frame at once and other frames take two throws', () => {
   expect(toFrames([10, 3, 4, 0, 10, 5])).toEqual([[10], [3, 4], [0, 10], [5]]);
@@ -79,6 +79,8 @@ test('an open tenth frame ends the game after two balls', () => {
   expect(isGameOver(finished)).toBe(true);
   expect(score(...finished)).toBe(9);
 });
+
+const pinsUp = (rolls: Rolls) => nextRack(rolls).up;
 
 test('the tenth frame gets new pins only after they are all down', () => {
   const nine = repeat(18, 0);
