@@ -5,6 +5,9 @@ import { framesDone } from '../rules/scoring';
 import { Classic } from './classic';
 
 const LAST_FRAME = 9;
+/** At most this many pieces of work in one drawn frame, and none is started after this many milliseconds. */
+const PIECES = 3;
+const TIME = 3;
 
 /** Ordinary bowling with the park in the way. Every frame has its own course, the same for everybody. */
 export class ParkRules extends Classic {
@@ -31,7 +34,9 @@ export class ParkRules extends Classic {
 
   /** Works on the coming courses for a moment. Call once per drawn frame. */
   prepare() {
-    this.plan.work();
+    const start = performance.now();
+    // One piece is all that a slow phone gets done. A fast computer has time for more.
+    for (let i = 0; i < PIECES && performance.now() - start < TIME; i++) this.plan.work();
   }
 
   /** Has to be called when the game is left. */
