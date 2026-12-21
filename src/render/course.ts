@@ -42,20 +42,21 @@ export function createCourseView(follow: (drawing: Group, moment: Moment, body: 
 
   return {
     group: new Group().add(group, bursts.group),
-    update: (moment: Moment, seconds: number) => {
+    /** @param still Leaves out everything that only moves to look nice. */
+    update: (moment: Moment, seconds: number, still: boolean) => {
       if (moment.course !== course) change(moment.course);
       time += seconds;
       drawings.forEach(({ group: drawing, live }, i) => {
         const body = BEFORE + i;
         const isThere = isPresent(moment.to, body);
         const color = PIECES[moment.course[i]?.kind ?? 'pot'];
-        if (color && last && isPresent(last, body) && !isThere) {
+        if (color && !still && last && isPresent(last, body) && !isThere) {
           bursts.start(drawing.position.clone().setY(Math.max(0, drawing.position.y)), color);
         }
         drawing.visible = isThere;
         if (!isThere) return;
         follow(drawing, moment, body);
-        live?.(time + i);
+        if (!still) live?.(time + i);
       });
       last = moment.to;
       bursts.update(seconds);

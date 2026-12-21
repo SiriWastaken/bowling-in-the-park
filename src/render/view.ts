@@ -45,17 +45,17 @@ export function createView(bowling: Bowling) {
    * Draws a moment and says how far along the lane the ball is in it. Steps are further apart than
    * frames in slow motion, so it can be between two.
    */
-  const update = (moment: Moment, seconds: number) => {
+  const update = (moment: Moment, seconds: number, still: boolean) => {
     follow(ball.group, moment, 0);
     machine.lookAt(ball.group.position);
     pins.forEach((pin, i) => {
       pin.visible = isPresent(moment.to, i + 1);
       follow(pin, moment, i + 1);
     });
-    course.update(moment, seconds);
+    course.update(moment, seconds, still);
     return ball.group.position.z;
   };
   const now = readPoses(bowling);
-  update({ from: now, to: now, mix: 0, course: bowling.course }, 0);
+  update({ from: now, to: now, mix: 0, course: bowling.course }, 0, true);
   return { group, update, setBallColor: ball.setColor };
 }

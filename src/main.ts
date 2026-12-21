@@ -425,7 +425,7 @@ function frame(now: number) {
   lane.moveCamera(
     {
       phase: lane.bowling.phase,
-      ballZ: lane.view.update(moment, isPaused() ? 0 : seconds),
+      ballZ: lane.view.update(moment, isPaused() ? 0 : seconds, settings.current.reducedMotion),
       replay: scene,
     },
     impacts,
