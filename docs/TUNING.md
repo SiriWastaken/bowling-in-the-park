@@ -1,3 +1,14 @@
+---
+title: Tuning
+type: reference
+created: 2026-12-20
+updated: 2026-12-20
+sources:
+  - code: src/config/physics.ts
+  - code: src/dev/panel.ts
+verified_at: 13acf08
+---
+
 # Tuning
 
 Every number the physics uses is in [`src/config/physics.ts`](../src/config/physics.ts). To change

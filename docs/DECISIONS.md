@@ -1,3 +1,18 @@
+---
+title: Decisions
+type: decision
+created: 2026-12-20
+updated: 2026-12-20
+sources:
+  - code: package.json
+  - code: src/rules/match.ts
+  - code: src/rules/split.ts
+  - code: src/sim/fallen.ts
+  - code: src/sim/settle.ts
+  - code: scripts/check.mjs
+verified_at: 13acf08
+---
+
 # Decisions
 
 Why the project is the way it is. Newest entries go at the bottom of each section.
