@@ -70,3 +70,7 @@ through the lint tools. Neither ends up in the game.
 - **Text is set in Titan One.** It is chunky enough to sit next to the outlines and its numbers stay
   readable on the scoreboard. It is one file in `assets/fonts`, so there is no font package to keep
   up to date. Its license ships with the game in `licenses/`.
+- **The colorblind-safe colors were measured.** The usual eight have pairs that look the same to some
+  people: with deuteranopia, blue and purple are 1.1 apart and red and green 2.7 (OKLab distance times
+  100, using the Machado 2009 model). In the safe set no pair is closer than 17.8, whichever kind of
+  color blindness it is seen with.

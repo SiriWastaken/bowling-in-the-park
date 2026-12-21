@@ -15,11 +15,14 @@ import {
 } from 'three';
 import { graphics } from '../config/graphics';
 
+export type Quality = keyof typeof graphics.quality;
+
 export interface Stage {
   /** Puts something in the scene and lets it cast and catch shadows. */
   add(thing: Object3D): void;
   remove(thing: Object3D): void;
   camera: PerspectiveCamera;
+  setQuality(quality: Quality): void;
   render(): void;
 }
 
@@ -41,8 +44,6 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
   sunlight.position.set(-10, 14, 8);
   // The shadow area covers the lane, the machine and the nearest trees.
   sunlight.target.position.set(0, 0, -9);
-  sunlight.castShadow = true;
-  sunlight.shadow.mapSize.set(4096, 2048);
   Object.assign(sunlight.shadow.camera, { left: -18, right: 18, top: 12, bottom: -12, far: 60 });
   sunlight.shadow.normalBias = 0.02;
   scene.add(sunlight.target, sunlight, new HemisphereLight(sky, ground, fill));
@@ -50,14 +51,26 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
   const { fov, near, far } = graphics.camera;
   const camera = new PerspectiveCamera(fov, 1, near, far);
 
+  let sharpness = 1;
   const fit = () => {
-    renderer.setPixelRatio(Math.min(devicePixelRatio, graphics.maxPixelRatio));
+    renderer.setPixelRatio(Math.min(devicePixelRatio, sharpness));
     renderer.setSize(innerWidth, innerHeight, false);
     camera.aspect = innerWidth / innerHeight;
     camera.updateProjectionMatrix();
   };
   addEventListener('resize', fit);
-  fit();
+
+  const setQuality = (quality: Quality) => {
+    const { shadows, ...rest } = graphics.quality[quality];
+    sharpness = rest.sharpness;
+    sunlight.castShadow = shadows > 0;
+    sunlight.shadow.mapSize.set(shadows, shadows / 2);
+    // The old shadow map keeps its size until it is thrown away.
+    sunlight.shadow.map?.dispose();
+    sunlight.shadow.map = null;
+    fit();
+  };
+  setQuality('high');
 
   const add = (thing: Object3D) => {
     thing.traverse((part) => {
@@ -72,6 +85,7 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
     add,
     remove: (thing) => scene.remove(thing),
     camera,
+    setQuality,
     render: () => renderer.render(scene, camera),
   };
 }

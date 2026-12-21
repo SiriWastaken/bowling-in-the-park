@@ -12,7 +12,12 @@ export const graphics = {
   lane: { boards: ['#f0b566', '#e8a956'], body: '#b9693a', gutter: '#7c4a4a', marks: '#8c4630' },
   ball: { body: '#2f6f9f', band: '#fff6e3' },
   pin: { body: '#fff6e3', stripe: '#e2483d' },
-  maxPixelRatio: 2,
+  /** Sharpness is drawn pixels per screen pixel, at most. Shadows are the size of the shadow map. */
+  quality: {
+    low: { sharpness: 1, shadows: 0 },
+    medium: { sharpness: 1.5, shadows: 2048 },
+    high: { sharpness: 2, shadows: 4096 },
+  },
   machine: { shell: '#e2574c', inside: '#5c2f45', eye: '#fff6e3', ribbon: '#f7c548' },
   aim: { soft: '#f7c548', hard: '#e2483d', shortest: 0.5, longest: 2.4 },
   light: { sun: '#fff0cf', sunPower: 2.6, sky: '#d9f3ee', ground: '#c9a86a', fill: 1.5 },
