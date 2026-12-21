@@ -80,3 +80,22 @@ test('a ball that drops into the gutter never counts a pin', () => {
     expect(bowl({ x, power, angle }).bowling.fallen).toBe(0);
   }
 });
+
+test('the second ball faces the pins the first one left, where it left them', () => {
+  const bowling = new Bowling(() => false);
+  bowling.throwBall({ x: 0.35, power: 0.6, angle: 0 });
+  while (bowling.phase === 'rolling') bowling.step();
+  const left = bowling.standing;
+  const before = bowling.pins.map((pin) => pin.translation());
+  expect(bowling.fallen).toBeGreaterThan(0);
+  expect(bowling.fallen).toBeLessThan(10);
+
+  while (bowling.phase !== 'ready') bowling.step();
+  run(bowling, 1);
+  expect(bowling.standing).toEqual(left);
+  bowling.pins.forEach((pin, i) => {
+    if (!left[i]) return;
+    expect(pin.translation().x).toBeCloseTo(before[i]?.x ?? NaN, 2);
+    expect(pin.translation().z).toBeCloseTo(before[i]?.z ?? NaN, 2);
+  });
+});
