@@ -12,7 +12,7 @@ export function createPlan(seed: number) {
   let attempt = 0;
   let trial: { course: Course; check: ReturnType<typeof checkCourse> } | null = null;
 
-  /** Does a few thousandths of a second of work, if there is any left. */
+  /** Does about a thousandth of a second of work, if there is any left. */
   const work = () => {
     const frame = courses.length;
     if (frame >= FRAMES) return;

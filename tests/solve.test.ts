@@ -9,21 +9,21 @@ beforeAll(loadPhysics);
 
 const put = (kind: Kind, x: number, z = -8) => ({ kind, x, z, side: 1, phase: 0 });
 
-/** The answer, and how many balls it took. */
+/** The answer, and how many pieces of work it took. */
 function check(course: Course) {
   const work = checkCourse(course);
-  let balls = 1;
+  let pieces = 1;
   for (;;) {
     const { done, value } = work.next();
-    if (done) return { isFine: value, balls };
-    balls++;
+    if (done) return { isFine: value, pieces };
+    pieces++;
   }
 }
 
-test('an empty lane can be played, and it takes only a few balls to see that', () => {
-  const { isFine, balls } = check([]);
+test('an empty lane can be played, and it takes little work to see that', () => {
+  const { isFine, pieces } = check([]);
   expect(isFine).toBe(true);
-  expect(balls).toBeLessThan(40);
+  expect(pieces).toBeLessThan(120);
 });
 
 test('a wall across the lane cannot', () => {
@@ -37,7 +37,7 @@ test('a lane that only leaves one side of the pins is not good enough', () => {
 
 test('a plan makes the same playable courses for the same seed, whether or not it was ready', () => {
   const [early, late] = [createPlan(3), createPlan(3)];
-  for (let i = 0; i < 100; i++) early.work();
+  for (let i = 0; i < 300; i++) early.work();
   for (const frame of [0, 2, 4]) {
     const course = late.courseFor(frame);
     expect(early.courseFor(frame)).toEqual(course);

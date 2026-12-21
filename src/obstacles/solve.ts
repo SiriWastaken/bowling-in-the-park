@@ -25,11 +25,15 @@ const TRIALS: Throw[] = [0.5, 0.8]
   )
   .sort((a, b) => Math.abs(a.angle) - Math.abs(b.angle));
 
+/** This many steps at a time, or a slow phone would drop a frame. */
+const STEPS = 100;
+
 /** Where a ball gets to the pins, or null if it never does. */
-function rollTo(lane: Bowling, wanted: Throw): number | null {
+function* rollTo(lane: Bowling, wanted: Throw): Generator<undefined, number | null> {
   const { ball } = lane;
   lane.throwBall(wanted);
-  while (lane.phase === 'rolling') {
+  for (let steps = 1; lane.phase === 'rolling'; steps++) {
+    if (steps % STEPS === 0) yield;
     lane.step();
     const { x, z } = ball.translation();
     if (z < 0.2 - physics.lane.length) return x;
@@ -40,8 +44,8 @@ function rollTo(lane: Bowling, wanted: Throw): number | null {
 
 /**
  * Finds out by rolling balls whether a course can be played: the ball has to be able to reach the
- * middle of the pins and both sides, so that no pin is ever out of reach. Every step is one ball,
- * which takes a few thousandths of a second, so the work can be spread over many frames.
+ * middle of the pins and both sides, so that no pin is ever out of reach. Every step is a part
+ * of one roll and takes about a thousandth of a second, so the work can be spread over many frames.
  */
 export function* checkCourse(course: Course): Generator<undefined, boolean> {
   const lane = new Bowling({ course: () => course });
@@ -51,8 +55,12 @@ export function* checkCourse(course: Course): Generator<undefined, boolean> {
       // Time passes between throws, so a duck is somewhere else every time.
       for (let i = 0; i < 37; i++) lane.step();
       const copy = lane.copy();
-      const x = rollTo(copy, wanted);
-      copy.dispose();
+      let x: number | null;
+      try {
+        x = yield* rollTo(copy, wanted);
+      } finally {
+        copy.dispose();
+      }
       for (const target of open) {
         if (x !== null && x >= target[0] && x < target[1]) open.delete(target);
       }
