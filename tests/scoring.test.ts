@@ -35,3 +35,8 @@ const repeat = (times: number, ...pins: number[]) => Array(times).fill(pins).fla
 test('all gutters is 0', () => {
   expect(score(...repeat(20, 0))).toBe(0);
 });
+
+test('twelve strikes is 300', () => {
+  expect(score(...repeat(12, 10))).toBe(300);
+  expect(isGameOver(play(...repeat(12, 10)))).toBe(true);
+});
