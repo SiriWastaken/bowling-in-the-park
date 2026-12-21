@@ -655,3 +655,41 @@ select {
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%2343233a' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
     center / 90% no-repeat;
 }
+
+/* A slider that looks like a lane with a ball on it. */
+[type='range'] {
+  flex: 0 1 11rem;
+  height: 0.9rem;
+  padding: 0;
+  background: #fdbd5c;
+  appearance: none;
+  cursor: pointer;
+}
+
+[type='range']::-webkit-slider-thumb {
+  width: 1.7rem;
+  height: 1.7rem;
+  background: var(--red);
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  appearance: none;
+}
+
+[type='range']::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 1.7rem;
+  height: 1.7rem;
+  background: var(--red);
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+}
+
+.bindings {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.bindings button {
+  font-size: 1rem;
+}
