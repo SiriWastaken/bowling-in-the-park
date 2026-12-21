@@ -70,3 +70,29 @@ export const nameOf = ({ id, mapping }: Pad): string => (mapping === 'standard' 
  */
 export const bindingsFor = (pad: Pad, saved: SavedBindings): Bindings | null =>
   saved[nameOf(pad)] ?? (pad.mapping === 'standard' ? standardBindings : null);
+
+/** Every action that can be given another button or stick. */
+export type Action = keyof Bindings;
+
+const STICKS: readonly Action[] = ['move', 'spin', 'menu'];
+
+export const isStick = (action: Action): action is 'move' | 'spin' | 'menu' =>
+  STICKS.includes(action);
+
+/** What to bind an action to, going by what changed on the controller. Null when nothing has yet. */
+export function findInput(action: Action, before: Pad, now: Pad): Stick | number | null {
+  if (isStick(action)) {
+    // Sticks are bound by pushing them right, or down for menus.
+    const axis = now.axes.findIndex((value, i) => Math.abs(value - (before.axes[i] ?? 0)) > 0.6);
+    return axis < 0 ? null : { axis, flip: (now.axes[axis] ?? 0) < 0 };
+  }
+  const button = now.buttons.findIndex((_, i) => isPressed(now, i) && !isPressed(before, i));
+  return button < 0 ? null : button;
+}
+
+/** Gives an action a new input. Whatever used that input before gets the old one. */
+export function rebind(bindings: Bindings, action: Action, input: Stick | number): Bindings {
+  const at = (value: Stick | number) => (typeof value === 'number' ? value : `axis ${value.axis}`);
+  const other = (Object.keys(bindings) as Action[]).find((key) => at(bindings[key]) === at(input));
+  return { ...bindings, ...(other && { [other]: bindings[action] }), [action]: input };
+}
