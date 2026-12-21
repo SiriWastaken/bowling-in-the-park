@@ -10,6 +10,7 @@ export const graphics = {
   ball: { body: '#2f6f9f', band: '#f4b93e' },
   pin: { body: '#fff6e3', stripe: '#e2483d' },
   maxPixelRatio: 2,
+  machine: { shell: '#e2574c', inside: '#5c2f45', eye: '#fff6e3', ribbon: '#f7c548' },
   light: { sun: '#fff0cf', sunPower: 2.6, sky: '#d9f3ee', ground: '#c9a86a', fill: 1.5 },
   camera: {
     fov: 38,

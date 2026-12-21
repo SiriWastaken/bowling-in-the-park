@@ -3,6 +3,7 @@ import type { RigidBody } from '@dimforge/rapier3d-compat';
 import type { Bowling } from '../sim/bowling';
 import { createBall } from './ball';
 import { createLane } from './lane';
+import { createMachine } from './machine';
 import { createPin } from './pin';
 
 function follow(drawing: Object3D, body: RigidBody) {
@@ -14,7 +15,7 @@ function follow(drawing: Object3D, body: RigidBody) {
 export function createView(bowling: Bowling) {
   const ball = createBall();
   const pins = bowling.pins.map(createPin);
-  const group = new Group().add(createLane(), ball, ...pins);
+  const group = new Group().add(createLane(), createMachine(), ball, ...pins);
 
   const update = () => {
     follow(ball, bowling.ball);
