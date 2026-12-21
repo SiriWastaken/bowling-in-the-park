@@ -23,8 +23,8 @@ export const physics = {
     width: 41.5 * inch,
     /** Floor in front of the foul line, where the ball starts. */
     approach: 3,
-    /** Lane left behind the last row of pins. */
-    tail: 0.12,
+    /** Last row of pins to the pit. USBC: 3 inches. */
+    tail: 3 * inch,
     friction: 0.12,
     restitution: 0.1,
   },
