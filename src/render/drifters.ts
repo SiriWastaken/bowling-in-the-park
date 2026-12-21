@@ -68,6 +68,37 @@ function createSpan(side: number, span: number): Mesh {
   return mesh;
 }
 
+/** A balloon in stripes, far behind the trees. */
+function createBalloon(): Mesh {
+  const shape = (wide: number) => (grow: number) =>
+    around(60, (a) => (Math.cos(a) < -0.4 ? 0.93 : 1) + grow / wide, wide);
+  const stripes = [1, 0.66, 0.3].map((wide, i) =>
+    rimmed(shape(wide), bright([3, 1, 0][i] ?? 0), i === 0 ? 0.035 : 0, 0.01).translate(
+      0,
+      0,
+      i * 0.05,
+    ),
+  );
+  const basket = rimmed(
+    (grow) => [
+      [-0.2 - grow, -1.32 + grow],
+      [0.2 + grow, -1.32 + grow],
+      [0.15 + grow, -1.6 - grow],
+      [-0.15 - grow, -1.6 - grow],
+    ],
+    '#b9683a',
+    0.03,
+  );
+  const ropes = [-1, 1].map((side) =>
+    painted(new BoxGeometry(0.025, 0.52, 0.02), graphics.ink)
+      .rotateZ(side * -0.5)
+      .translate(side * 0.29, -1.08, 0),
+  );
+  const balloon = paperwork(...stripes, basket, ...ropes);
+  balloon.scale.setScalar(5);
+  return balloon;
+}
+
 /**
  * Everything in the park that moves a little. None of it is ever near the ball.
  */
@@ -83,6 +114,7 @@ export function createDrifters() {
   const spans = [-1, 1].flatMap((side) =>
     Array.from({ length: FLAGS.spans }, (_, i) => createSpan(side, i)),
   );
+  const balloon = createBalloon();
   let time = 0;
 
   const update = (seconds: number) => {
@@ -94,11 +126,12 @@ export function createDrifters() {
     spans.forEach((span, i) => {
       span.rotation.z = 0.1 * Math.sin(time * 1.3 + i * 0.8) + 0.04 * Math.sin(time * 3.1 + i);
     });
+    balloon.position.set(34 + 5 * Math.sin(time * 0.05), 25 + 1.5 * Math.sin(time * 0.3), -135);
   };
   update(0);
 
   return {
-    group: new Group().add(paperwork(createPoles()), ...clouds, ...spans),
+    group: new Group().add(paperwork(createPoles()), ...clouds, ...spans, balloon),
     setTime: (time: TimeOfDay) => cloudPaint.color.set(graphics.times[time].clouds),
     update,
   };
