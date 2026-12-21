@@ -1,25 +1,16 @@
-import {
-  Color,
-  DataTexture,
-  LinearFilter,
-  LinearSRGBColorSpace,
-  MeshToonMaterial,
-  ShaderChunk,
-} from 'three';
+import { Color, DataTexture, LinearSRGBColorSpace, MeshToonMaterial, ShaderChunk } from 'three';
 import { graphics } from '../config/graphics';
 
-/** The shading from shadow to light. Few flat steps are what make it look drawn. */
+/** The shading from shadow to light. Few flat steps are what make it look cut from paper. */
 let ramp: DataTexture | null = null;
 
 function makeRamp() {
-  const { steps, isSoft } = graphics.ramp;
-  const bytes = steps.flatMap((step) => {
+  const bytes = graphics.ramp.flatMap((step) => {
     // These are amounts of light and not colors, so they are used exactly as they are written.
     const { r, g, b } = new Color().setStyle(step, LinearSRGBColorSpace);
     return [r * 255, g * 255, b * 255, 255].map(Math.round);
   });
-  const texture = new DataTexture(new Uint8Array(bytes), steps.length, 1);
-  if (isSoft) texture.minFilter = texture.magFilter = LinearFilter;
+  const texture = new DataTexture(new Uint8Array(bytes), graphics.ramp.length, 1);
   texture.needsUpdate = true;
   return texture;
 }
