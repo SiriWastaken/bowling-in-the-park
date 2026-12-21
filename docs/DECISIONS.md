@@ -58,6 +58,19 @@ through the lint tools. Neither ends up in the game.
   as real machines do.
 - **There are no fouls.** The ball is always let go behind the line, so nobody can cross it. The rules
   refuse a throw without a pin count instead of guessing one.
+- **Settings are read one by one.** A damaged or out of range value falls back to its default and the
+  rest are kept. Saved settings carry a version, and another version is ignored.
+- **Controllers with an unknown layout do nothing until they are set up.** Browsers only promise what
+  the buttons are when the layout is `standard`. Changed buttons are kept for each such controller.
+- **The left stick aims while the trigger is held.** Before that it moves the ball. That leaves the
+  right stick free for spin.
+- **One-handed throwing never needs a button to be held.** It goes through position, aim, spin and
+  power one at a time. A mouse or a finger already needs one hand, so nothing changes there.
+- **Leaving the window pauses the game.** The browser does not report a key that is let go somewhere
+  else, and the game would take that for a throw.
+- **Less motion cuts the camera.** It jumps to the pins when the ball is halfway, and back for the next
+  throw. The setting starts out as whatever the computer asks for.
+- **Practice is a small version for now.** Ten new pins for every throw, and nothing to choose.
 
 ## Look
 
