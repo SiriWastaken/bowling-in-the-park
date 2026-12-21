@@ -66,7 +66,12 @@ test('a replay shows the hit again while the lane stands still', () => {
   const ballZ = () => director.moment.from[2] ?? 0;
   expect(ballZ()).toBeGreaterThan(-physics.lane.length);
   let seconds = 0;
-  for (; director.isReplaying; seconds += 1 / 60) director.advance(1 / 60);
+  let hits = 0;
+  for (; director.isReplaying; seconds += 1 / 60) {
+    director.advance(1 / 60);
+    hits += director.impacts.length;
+  }
+  expect(hits).toBeGreaterThan(10);
   const { before, after, speed } = feel.replay;
   expect(seconds).toBeCloseTo((before + after) / speed, 0);
   expect(bowling.time).toBe(time);

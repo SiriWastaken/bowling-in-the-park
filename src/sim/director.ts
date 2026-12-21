@@ -24,7 +24,7 @@ interface Wishes {
  * lane stands still and only the drawing moves.
  */
 export class Director {
-  /** Pins hit since the last frame. */
+  /** Pins hit since the last frame, in a replay as well. */
   impacts: Impact[] = [];
   private readonly live: Moment;
   private readonly impactsOf: ReturnType<typeof createImpacts>;
@@ -32,6 +32,8 @@ export class Director {
   private forecast: Forecast | null = null;
   private isSpecial: boolean | null = null;
   private readonly recording = new Recording();
+  /** Every hit of this throw, with the seconds since it was let go. */
+  private hits: (Impact & { time: number })[] = [];
   /** Seconds into the throw that the replay has reached, or null when there is none. */
   private replayAt: number | null = null;
 
@@ -57,6 +59,7 @@ export class Director {
     if (!this.bowling.throwBall(wanted)) return;
     this.dispose();
     this.isSpecial = null;
+    this.hits = [];
     this.forecast = new Forecast(this.bowling);
     this.recording.start(readPoses(this.bowling));
   }
@@ -65,14 +68,20 @@ export class Director {
   advance(seconds: number) {
     this.impacts = [];
     if (this.replayAt !== null) {
+      const before = this.replayAt;
       this.replayAt += seconds * feel.replay.speed;
+      const now = this.replayAt;
+      this.impacts = this.hits.filter(({ time }) => time > before && time <= now);
       if (this.replayAt >= this.replayEnd) this.stopReplay();
       return;
     }
     const { bowling, clock, live } = this;
     for (let i = clock.stepsFor(seconds * this.pace); i > 0; i--) {
       bowling.step();
-      this.impacts.push(...this.impactsOf(bowling.phase === 'rolling'));
+      for (const hit of this.impactsOf(bowling.phase === 'rolling')) {
+        this.impacts.push(hit);
+        this.hits.push({ ...hit, time: bowling.time });
+      }
       this.lookAhead();
       live.from = live.to;
       live.to = readPoses(bowling);
@@ -90,6 +99,7 @@ export class Director {
   /** How fast time runs now. 1 is normal. */
   get pace(): number {
     const hitAt = this.forecast?.hitAt ?? null;
+    if (this.isReplaying) return feel.replay.speed;
     if (!this.isSpecial || hitAt === null || this.bowling.phase !== 'rolling') return 1;
     return paceAt(this.bowling.time - hitAt);
   }
