@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest';
+import { standardBindings } from '../src/input/gamepad';
 import { defaultSettings, openSettings, parseSettings } from '../src/settings';
 
 test('nothing saved, or something unreadable, gives the defaults', () => {
@@ -39,4 +40,12 @@ test('storage that refuses everything does not stop the game', () => {
   settings.watch(({ music }) => heard.push(music));
   settings.change({ music: 0.3 });
   expect(heard).toEqual([defaultSettings.music, 0.3]);
+});
+
+test('damaged controller bindings are dropped', () => {
+  const read = (pads: unknown) => parseSettings(JSON.stringify({ version: 1, pads })).pads;
+  expect(read({ standard: standardBindings })).toEqual({ standard: standardBindings });
+  expect(read({ standard: { ...standardBindings, throw: 'x' } })).toEqual({});
+  expect(read({ standard: { ...standardBindings, spin: null } })).toEqual({});
+  expect(read(7)).toEqual({});
 });
