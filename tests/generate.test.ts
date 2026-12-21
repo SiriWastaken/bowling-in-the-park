@@ -22,6 +22,7 @@ test('frames get harder a little at a time', () => {
     expect(step).toBeLessThanOrEqual(1);
   });
   expect(budgets.at(-1)).toBeGreaterThan((budgets[0] ?? 0) * 4);
+  expect(budgets.at(-1)).toBeGreaterThan((budgets[0] ?? 0) * 4);
 });
 
 test('every course is worth exactly its budget', () => {

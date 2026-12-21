@@ -5,7 +5,7 @@
  */
 export const obstacles = {
   /** Difficulty of the first frame, and how much is added for every one after it. */
-  budget: { first: 1, perFrame: 0.8 },
+  budget: { first: 1, perFrame: 0.6 },
   /** Obstacles stand in rows across the lane, one in each. Distances from the foul line. */
   rows: { first: 4, last: 14, count: 6 },
   /** The ball always has this much room to get past, as a multiple of its width. */
