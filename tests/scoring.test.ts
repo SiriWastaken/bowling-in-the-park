@@ -48,3 +48,7 @@ test('a spare then 5 in every frame is 150', () => {
 test('nine then a miss each frame is 90', () => {
   expect(score(...repeat(10, 9, 0))).toBe(90);
 });
+
+test('a strike counts the next two throws', () => {
+  expect(totals([10, 3, 4])).toEqual([17, 24]);
+});
