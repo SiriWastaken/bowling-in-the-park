@@ -29,3 +29,12 @@ Every package needs a reason to be here and a license that works with the GPL.
   stays up is still standing, as in real bowling.
 - **A throw is over when everything still in play has been quiet for 0.6 seconds.** Pins in the pit or
   the gutter are ignored, and there is a 15 second limit so a wobbling pin cannot hold up the game.
+
+## Look
+
+- **The current look is a placeholder.** Flat three-step shading, plum outlines and a warm palette are
+  there so the game is pleasant to work on. The art direction is still to be chosen, and the colors
+  are all in `src/config/graphics.ts` so they are easy to replace.
+- **The machine has a face, a ribbon and a bow.** It was a gift, and the pins stand in its mouth.
+- **Text uses fonts already on the computer.** Shipping one would add an asset, and assets here are CC0
+  only.
