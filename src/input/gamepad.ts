@@ -58,3 +58,15 @@ export function readPad(pad: Pad, bindings: Bindings): Controls {
     hold,
   };
 }
+
+/** Saved bindings, by controller. All controllers with the standard layout share one entry. */
+export type SavedBindings = Readonly<Record<string, Bindings>>;
+
+export const nameOf = ({ id, mapping }: Pad): string => (mapping === 'standard' ? mapping : id);
+
+/**
+ * The bindings to use for a controller. Null when its layout is not the standard one and nobody has
+ * set it up yet, because then its button numbers could mean anything.
+ */
+export const bindingsFor = (pad: Pad, saved: SavedBindings): Bindings | null =>
+  saved[nameOf(pad)] ?? (pad.mapping === 'standard' ? standardBindings : null);
