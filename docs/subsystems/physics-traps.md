@@ -43,7 +43,10 @@ Each of these went wrong once. The numbers, and how they compare with real bowli
 > ⚠️ Spin turns the ball around its direction of travel. Turning it like a spinning top looks right and
 > does nothing, because the spot that touches the lane then does not move.
 
-> ⚠️ The angle of a throw is in degrees. A probe that sent it radians never found a gutter and seemed to
-> prove that everything was fine.
+> ⚠️ The angle of a throw is in degrees. A probe that sent it radians never found a gutter.
+
+> ⚠️ Read the ball's direction before it touches a pin, at least 20 cm from the middle of the head pin,
+> and check that it is still on the lane. Reading it later gave believable angles that were all wrong,
+> and the first value for spin was picked from them.
 
 What the results are used for is in [[a-throw]].

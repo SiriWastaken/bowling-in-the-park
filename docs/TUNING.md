@@ -68,6 +68,7 @@ Nothing was adjusted to get this. It follows from the official numbers.
 - Friction between pins, and between a pin and the ball.
 - How lively the side walls are.
 - The oil. Real lanes have a pattern that varies across the boards, and this one is even.
-- How much a ball can be spun. Full spin is 2 turns a second around the direction of travel, picked so
-  that a normal throw reaches the pins at about 4 degrees. In 216 throws spread over the lane, a half
-  spin struck 43 times and no spin 25.
+- How much a ball can be spun. Full spin is 4 turns a second around the direction of travel. A throw at
+  7.9 m/s that is aimed out first then reaches the pocket at 2.5 to 4.1 degrees, depending on where it
+  starts. With no spin the most is 1 degree. In 216 throws spread over the lane, a quarter spin struck
+  43 times and no spin 25.
