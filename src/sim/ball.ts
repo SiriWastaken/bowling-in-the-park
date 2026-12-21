@@ -56,6 +56,13 @@ export function limitThrow({ x, power, angle, spin = 0 }: Throw): Required<Throw
   };
 }
 
+/**
+ * How much a ball really turns for the spin that was asked for, both -1 to 1. A little spin does much
+ * less than its share, so a pull that was not quite straight does not ruin a throw.
+ */
+export const curlOf = (spin: number): number =>
+  Math.sign(spin) * Math.abs(spin) ** physics.throw.spinCurve;
+
 /** Sets the ball down on the approach, not moving. */
 export function placeBall(ball: RigidBody, x: number) {
   const { radius, start } = physics.ball;
@@ -80,7 +87,7 @@ export function release(ball: RigidBody, wanted: Throw) {
   ball.setLinvel({ x: vx, y: 0, z: vz }, true);
   // Turning around the direction of travel makes the bottom of the ball rub sideways on the lane.
   // Turning like a spinning top would not, so that would never hook.
-  const turn = spin * maxSpin * 2 * Math.PI;
+  const turn = curlOf(spin) * maxSpin * 2 * Math.PI;
   ball.setAngvel(
     {
       x: (vz / radius) * roll + Math.sin(heading) * turn,

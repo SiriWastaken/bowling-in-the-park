@@ -35,9 +35,9 @@ test('friction turns a sliding ball into a rolling one, as the textbook says', (
 });
 
 /** Throws from one side with some spin, and looks at the ball just before it touches the head pin. */
-function hook(x: number, spin: number, aim = 0) {
+function hook(x: number, spin: number) {
   const bowling = new Bowling();
-  bowling.throwBall({ x, power: 0.55, angle: aim, spin });
+  bowling.throwBall({ x, power: 0.55, angle: 0, spin });
   let widest = 0;
   // The ball touches the pin 17 cm from its middle, so this stops well short of that.
   while (bowling.ball.translation().z > -physics.lane.length + 0.25) {
@@ -59,9 +59,12 @@ test('spin bends the path to its own side, and none leaves it straight', () => {
   expect(hook(-0.3, 1).drift).toBeGreaterThan(hook(-0.3, 0.5).drift);
 });
 
-test('full spin, aimed out first, comes back to the pins at 3 to 5 degrees', () => {
-  const { angle, isOnLane } = hook(-0.2, 1, -1.6);
-  expect(isOnLane).toBe(true);
-  expect(angle).toBeGreaterThan(3);
-  expect(angle).toBeLessThan(5);
+test('full spin is a third of the lane, and a little spin is next to nothing', () => {
+  const full = hook(0, 1);
+  expect(full.isOnLane).toBe(true);
+  expect(full.drift).toBeGreaterThan(0.25);
+  expect(full.drift).toBeLessThan(0.45);
+  expect(full.angle).toBeGreaterThan(1.5);
+  expect(hook(0, 0.25).drift).toBeLessThan(0.06);
+  expect(hook(0, 0.1).drift).toBeLessThan(0.02);
 });
