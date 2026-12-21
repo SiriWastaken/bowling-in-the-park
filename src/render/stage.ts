@@ -1,0 +1,20 @@
+import { Color, PerspectiveCamera, Scene, WebGLRenderer } from 'three';
+import { graphics } from '../config/graphics';
+
+export interface Stage {
+  scene: Scene;
+  camera: PerspectiveCamera;
+  render(): void;
+}
+
+/** Sets up the renderer, scene and camera on a canvas that fills the page. */
+export function createStage(canvas: HTMLCanvasElement): Stage {
+  const renderer = new WebGLRenderer({ canvas, antialias: true });
+  const scene = new Scene();
+  scene.background = new Color(graphics.sky);
+
+  const { fov, near, far } = graphics.camera;
+  const camera = new PerspectiveCamera(fov, 1, near, far);
+
+  return { scene, camera, render: () => renderer.render(scene, camera) };
+}
