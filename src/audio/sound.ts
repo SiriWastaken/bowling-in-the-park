@@ -85,6 +85,7 @@ export function createSound() {
     if (!context || !buffer) return;
     let loop = loops.get(event);
     if (!loop) {
+      if (!levels.get(event)) return;
       loop = start(context, event, buffer, 0);
       loop.source.start();
       loops.set(event, loop);
