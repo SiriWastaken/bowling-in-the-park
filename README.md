@@ -3,7 +3,7 @@
 Somebody gave you a bowling machine and left it in the middle of a park. You may as well bowl.
 
 This is a free 3D bowling game that runs in a browser. One to eight people take turns on the same
-screen for a full ten frames, with proper scoring. It is still early: the sounds are stand-ins, and the
+screen for a full ten frames, with proper scoring. It is still early: most sounds are stand-ins, and the
 look will change.
 
 ## Run it

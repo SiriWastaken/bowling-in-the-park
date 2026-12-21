@@ -1,6 +1,7 @@
 # Your own sounds
 
-Every sound in the game is a stand-in, worked out by `src/audio/placeholders.ts`. To replace one:
+The pins are recordings of real wood. Every other sound is a stand-in, worked out by
+`src/audio/placeholders.ts`. To replace any of them:
 
 1. Put the recording in this folder. WAV and MP3 are the safe choices. OGG and FLAC work too, but not in
    every browser.
@@ -13,10 +14,13 @@ Every sound in the game is a stand-in, worked out by `src/audio/placeholders.ts`
    }
    ```
 
+   Give a list to use several takes of the same sound. One is picked at random each time, so it never
+   sounds like a machine: `"pin-hit-light": ["tap-1.wav", "tap-2.wav"]`. For a loop only the first counts.
+
 3. Add the file to `assets/LICENSES.md`.
 
 The change shows up with the next `npm run build`, or after reloading the page in `npm run dev`. No code has to
-change. A mistake never leaves the game silent: the stand-in plays and the browser console says what is
+change. Cut the silence off the start, or the sound comes late. A mistake never leaves the game silent: the stand-in plays and the browser console says what is
 wrong.
 
 | Event             | When it plays                                                          |

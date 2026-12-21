@@ -80,6 +80,9 @@ through the lint tools. Neither ends up in the game.
 - **Less motion keeps slow motion and replays.** Both hold the camera still. Shaking and gliding go away.
 - **Stand-in sounds are worked out by the game.** There is nothing to download or license, and a
   recording replaces one by being named in a list.
+- **The pins are recorded wood.** The worked-out ones were a thud. In a recording of a real strike nine
+  tenths of the sound is between 500 and 2000 Hz, so the takes were picked by how close they come to
+  that. They are CC0 and have several takes, because the same knock thirty times sounds like a machine.
 
 ## Look
 
