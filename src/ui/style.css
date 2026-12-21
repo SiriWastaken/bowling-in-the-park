@@ -41,19 +41,17 @@ h1 {
   user-select: none;
 }
 
-#result,
-#hint {
+#result {
   position: fixed;
   right: 0;
   left: 0;
-  margin: 0;
-  text-align: center;
   pointer-events: none;
 }
 
 #hint {
-  top: 1.5rem;
-  font-size: 1.5rem;
+  margin: 0;
+  font-size: clamp(1.1rem, 4vmin, 1.5rem);
+  text-align: center;
 }
 
 #result {
@@ -268,17 +266,14 @@ button:active {
   }
 }
 
-#board {
+header {
   position: fixed;
   top: 0.6rem;
   right: 0.6rem;
   left: 0.6rem;
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
-  align-items: center;
-  max-height: calc(100vh - 11rem);
-  overflow: auto;
+  gap: 0.6rem;
   pointer-events: none;
 }
 
@@ -419,10 +414,6 @@ button:active {
     flex: 3;
     border-right: 0;
   }
-}
-
-#hint {
-  top: 8.6rem;
 }
 
 #finish {
