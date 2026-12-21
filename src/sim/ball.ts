@@ -15,6 +15,14 @@ export function addBall(world: World): RigidBody {
   return body;
 }
 
+/** Makes the ball slippery while it is on the oiled part of the lane. */
+export function oilBall(ball: RigidBody) {
+  const { z } = ball.translation();
+  const { length, friction } = physics.lane.oil;
+  const onOil = z < 0 && z > -length;
+  ball.collider(0).setFriction(onOil ? friction : physics.ball.friction);
+}
+
 /** Everything the player decides about a throw. */
 export interface Throw {
   /** Sideways start position in meters, 0 in the middle. */

@@ -20,11 +20,8 @@ export function addLane(world: World) {
   const { lane, gutter, pit, ground } = physics;
   const half = lane.width / 2;
   const outer = half + gutter.width;
-  const middle: Range = [-half, half];
-  const deep: Range = [-pit.depth, 0];
-  addBox(world, lane, middle, deep, [0, lane.approach]);
-  addBox(world, { ...lane, ...lane.oil }, middle, deep, [-lane.oil.length, 0]);
-  addBox(world, lane, middle, deep, [laneEnd(), -lane.oil.length]);
+  // One piece on purpose. A ball crossing from one box to the next trips on the seam and jumps.
+  addBox(world, lane, [-half, half], [-pit.depth, 0], [laneEnd(), lane.approach]);
 
   for (const side of [-1, 1]) {
     const across = (a: number, b: number) => [a * side, b * side].sort((p, q) => p - q) as Range;
