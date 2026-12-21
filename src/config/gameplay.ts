@@ -8,4 +8,20 @@ export const gameplay = {
     /** Degrees of aim for a sideways pull of one screen height. */
     aim: 12,
   },
+
+  players: {
+    most: 8,
+    nameLength: 12,
+    /** One ball color each, picked to stay apart from each other. Always shown next to a name. */
+    colors: [
+      { name: 'blue', value: '#2f7fb8' },
+      { name: 'red', value: '#e2483d' },
+      { name: 'yellow', value: '#f7c548' },
+      { name: 'purple', value: '#8a5fbf' },
+      { name: 'green', value: '#4f9d4a' },
+      { name: 'orange', value: '#ee7f2d' },
+      { name: 'pink', value: '#f39abb' },
+      { name: 'plum', value: '#5c3a52' },
+    ],
+  },
 };
