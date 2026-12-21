@@ -13,11 +13,14 @@ const TARGETS: [from: number, to: number][] = [
 const spread = (reach: number, count: number) =>
   Array.from({ length: count }, (_, i) => reach * ((2 * i) / (count - 1) - 1));
 
-/** Throws that anybody could make, all over the lane. The straight ones go first and are often enough. */
+/**
+ * Throws that anybody could make, all over the lane. The straight ones go first and are often enough.
+ * More crooked ones would save a few courses, and take twice as long to give up on the rest.
+ */
 const TRIALS: Throw[] = [0.5, 0.8]
   .flatMap((power) =>
     spread(0.39, 7).flatMap((x) =>
-      spread(3, 7).flatMap((angle) => [
+      spread(1, 3).flatMap((angle) => [
         { x, power, angle, spin: 0 },
         { x, power, angle, spin: x < 0 ? 0.6 : -0.6 },
       ]),
