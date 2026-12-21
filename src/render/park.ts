@@ -4,6 +4,7 @@ import { physics } from '../config/physics';
 import { type Outline, painted, paperwork, sheet } from './sheet';
 import { createSky } from './sky';
 import { toon } from './toon';
+import { createTrees } from './trees';
 
 /** Sheets of hills: distance, height, and how wavy. Their colors come with the time of day. */
 const HILLS: [z: number, height: number, wave: number][] = [
@@ -37,7 +38,7 @@ export function createPark() {
   const grass = painted(new CircleGeometry(238, 64).rotateX(-Math.PI / 2), graphics.park.grass);
   const hills = HILLS.map(createHill);
   const sky = createSky();
-  const still = paperwork(grass, ...hills.map(({ edge }) => edge));
+  const still = paperwork(grass, ...createTrees(), ...hills.map(({ edge }) => edge));
   const group = new Group().add(still, sky.mesh, ...hills.map(({ front }) => front));
   group.position.y = -physics.pit.depth;
 
