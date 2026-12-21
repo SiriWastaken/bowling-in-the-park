@@ -12,7 +12,7 @@ test('good lines are used and bad ones are explained', () => {
     { strike: 'crash.ogg', spare: 'gone.ogg', miss: 7, stirke: 'crash.ogg', split: 'toString' },
     files,
   );
-  expect(addresses).toEqual({ strike: '/assets/crash-1a2b.ogg' });
+  expect(addresses).toEqual({ strike: ['/assets/crash-1a2b.ogg'] });
   expect(problems).toHaveLength(4);
   expect(problems.join()).toContain('gone.ogg');
   expect(problems.join()).toContain('stirke');
@@ -24,4 +24,13 @@ test('something that is not a list does not stop the game', () => {
     expect(addresses).toEqual({});
     expect(problems).toHaveLength(1);
   }
+});
+
+test('a sound can have several takes, and a missing one does not spoil the rest', () => {
+  const { addresses, problems } = readManifest(
+    { strike: ['crash.ogg', 'gone.ogg', 'crash.ogg'], spare: [] },
+    files,
+  );
+  expect(addresses).toEqual({ strike: ['/assets/crash-1a2b.ogg', '/assets/crash-1a2b.ogg'] });
+  expect(problems).toHaveLength(1);
 });

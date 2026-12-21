@@ -46,7 +46,8 @@ export function createSound() {
   let ducker: GainNode | null = null;
   let volumes: Record<Channel, number> = { music: 0, effects: 0, ambience: 0 };
   let isDucked = false;
-  const buffers = new Map<SoundEvent, AudioBuffer>();
+  /** Every take of each sound. */
+  const buffers = new Map<SoundEvent, AudioBuffer[]>();
   const playing = new Map<SoundEvent, number>();
   /** How loud each loop should be, also before it is ready. */
   const levels = new Map<Loop, number>();
@@ -81,7 +82,7 @@ export function createSound() {
   }
 
   const applyLevel = (event: Loop) => {
-    const buffer = buffers.get(event);
+    const buffer = buffers.get(event)?.[0];
     if (!context || !buffer) return;
     let loop = loops.get(event);
     if (!loop) {
@@ -93,8 +94,8 @@ export function createSound() {
     glide(loop.gain.gain, levels.get(event) ?? 0, audio.glide);
   };
 
-  const ready = (event: SoundEvent, buffer: AudioBuffer) => {
-    buffers.set(event, buffer);
+  const ready = (event: SoundEvent, takes: AudioBuffer[]) => {
+    buffers.set(event, takes);
     if (isLoop(event)) applyLevel(event);
   };
 
@@ -105,15 +106,17 @@ export function createSound() {
     const missing: SoundEvent[] = [];
     await Promise.all(
       EVENTS.map(async (event) => {
-        const address = addresses[event];
-        if (!address) return missing.push(event);
-        try {
+        const loading = (addresses[event] ?? []).map(async (address) => {
           const file = await fetch(address);
-          ready(event, await context.decodeAudioData(await file.arrayBuffer()));
-        } catch (error) {
-          console.warn(`The recording for "${event}" cannot be played.`, error);
-          missing.push(event);
-        }
+          return context.decodeAudioData(await file.arrayBuffer());
+        });
+        const takes = (await Promise.allSettled(loading)).flatMap((take) => {
+          if (take.status === 'fulfilled') return [take.value];
+          console.warn(`A recording for "${event}" cannot be played.`, take.reason);
+          return [];
+        });
+        if (takes.length > 0) ready(event, takes);
+        else missing.push(event);
       }),
     );
     const worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
@@ -121,7 +124,7 @@ export function createSound() {
       const { samples } = data;
       const buffer = context.createBuffer(1, samples.data.length, samples.rate);
       buffer.copyToChannel(samples.data, 0);
-      ready(data.event, buffer);
+      ready(data.event, [buffer]);
       missing.splice(missing.indexOf(data.event), 1);
       if (missing.length === 0) worker.terminate();
     };
@@ -177,7 +180,8 @@ export function createSound() {
 
     play: (event: Exclude<SoundEvent, Loop>, options: Play = {}) => {
       const { volume = 1, pitch = 1, side = 0, after = 0, voices = 4 } = options;
-      const buffer = buffers.get(event);
+      const takes = buffers.get(event) ?? [];
+      const buffer = takes[Math.floor(Math.random() * takes.length)];
       const count = playing.get(event) ?? 0;
       if (!context || !buffer || context.state !== 'running' || count >= voices) return;
       const { source, gain } = start(context, event, buffer, side);
