@@ -1,0 +1,8 @@
+# Log
+
+What changed in these pages. Newest entries at the bottom.
+
+## 2026-12-20
+
+- Started with two new pages, [[a-throw]] and [[physics-traps]].
+- Added [[DECISIONS]] and [[TUNING]], which were already here, to the index.
