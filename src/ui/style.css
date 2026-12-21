@@ -415,3 +415,28 @@ button:active {
     flex: 1 1 60%;
   }
 }
+
+#hint {
+  top: 8.6rem;
+}
+
+#finish {
+  position: fixed;
+  bottom: 4vh;
+  left: 50%;
+  width: max-content;
+  max-width: calc(100% - 1.2rem);
+  translate: -50%;
+}
+
+#finish h2 {
+  font-size: clamp(1.8rem, 8vmin, 3rem);
+  overflow-wrap: anywhere;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  justify-content: center;
+}
