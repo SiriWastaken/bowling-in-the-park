@@ -44,3 +44,7 @@ test('twelve strikes is 300', () => {
 test('a spare then 5 in every frame is 150', () => {
   expect(score(...repeat(21, 5))).toBe(150);
 });
+
+test('nine then a miss each frame is 90', () => {
+  expect(score(...repeat(10, 9, 0))).toBe(90);
+});
