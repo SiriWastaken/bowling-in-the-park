@@ -18,6 +18,9 @@ const size = ({ x, y, z }: Vector) => Math.hypot(x, y, z);
 const isMoving = (body: RigidBody) =>
   size(body.linvel()) > physics.settle.speed || size(body.angvel()) > physics.settle.spin;
 
+/** Looks at the pins still up after a throw and says whether to set ten new ones. */
+export type Judge = (standing: boolean[]) => boolean;
+
 /** One lane with a ball and ten pins. Knows nothing about players, frames or drawing. */
 export class Bowling {
   readonly ball: RigidBody;
@@ -26,8 +29,10 @@ export class Bowling {
   private readonly world: World;
   private settle = startSettle();
   private phaseTime = 0;
+  private newPins = true;
 
-  constructor() {
+  /** Without a judge every throw gets ten new pins. */
+  constructor(private readonly judge: Judge = () => true) {
     this.world = new RAPIER.World({ x: 0, y: -physics.gravity, z: 0 });
     this.world.timestep = physics.timestep;
     addLane(this.world);
@@ -51,7 +56,7 @@ export class Bowling {
 
   /** Which pins are still up, in pin order. */
   get standing(): boolean[] {
-    return this.pins.map((pin) => !isDown(pin.translation().y, pin.rotation()));
+    return this.pins.map((pin) => pin.isEnabled() && !isDown(pin.translation().y, pin.rotation()));
   }
 
   /** How many pins are down. */
@@ -66,14 +71,18 @@ export class Bowling {
     this.world.step();
     if (this.phase === 'rolling') {
       this.settle = trackSettle(this.settle, this.isBusy(), physics.timestep);
-      if (hasSettled(this.settle)) this.enter('settled');
+      if (hasSettled(this.settle)) {
+        this.newPins = this.judge(this.standing);
+        this.enter('settled');
+      }
     }
     this.phaseTime += physics.timestep;
     if (this.phase === 'settled' && this.phaseTime >= physics.rack.pause) {
       placeBall(this.ball, 0);
+      this.clearFallen();
       this.enter('racking');
     }
-    if (this.phase === 'racking') this.lowerPins();
+    if (this.phase === 'racking') this.setPins();
   }
 
   private enter(phase: Phase) {
@@ -81,19 +90,36 @@ export class Bowling {
     this.phaseTime = 0;
   }
 
-  private lowerPins() {
-    const left = 1 - this.phaseTime / physics.rack.lowerTime;
-    // Squaring makes the pins slow down as they reach the lane.
-    holdPins(this.pins, pinSpots(), Math.max(0, left) ** 2);
-    if (left > 0) return;
-    dropPins(this.pins);
+  /** Takes the fallen pins away, or brings all ten back for a new rack. */
+  private clearFallen() {
+    const standing = this.standing;
+    this.pins.forEach((pin, i) => pin.setEnabled(this.newPins || standing[i] === true));
+  }
+
+  private setPins() {
+    const { lowerTime } = physics.rack;
+    const done = Math.min(1, this.phaseTime / (this.newPins ? lowerTime : lowerTime * 2));
+    const pins = this.pins.filter((pin) => pin.isEnabled());
+    // New pins come down and slow as they land. Old ones go up and return to where they stood.
+    if (this.newPins) holdPins(pins, pinSpots(), (1 - done) ** 2);
+    else
+      holdPins(
+        pins,
+        pins.map((pin) => pin.translation()),
+        Math.sin(done * Math.PI) ** 2,
+      );
+    if (done < 1) return;
+    dropPins(pins);
     this.enter('ready');
   }
 
   /** Whether anything that could still change the result is moving. */
   private isBusy(): boolean {
     const ballInPlay = this.ball.translation().z > laneEnd() && isMoving(this.ball);
-    return ballInPlay || this.pins.some((pin) => !isOffLane(pin.translation().y) && isMoving(pin));
+    return (
+      ballInPlay ||
+      this.pins.some((pin) => pin.isEnabled() && !isOffLane(pin.translation().y) && isMoving(pin))
+    );
   }
 
   /** Releases the physics memory. The object cannot be used afterwards. */
