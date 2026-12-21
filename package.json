@@ -8,5 +8,8 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/SiriWastaken/bowling-in-the-park.git"
+  },
+  "devDependencies": {
+    "typescript": "~6.0.3"
   }
 }
