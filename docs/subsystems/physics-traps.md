@@ -11,7 +11,7 @@ sources:
   - code: tests/ball.test.ts
   - code: tests/pin.test.ts
   - code: tests/bowling.test.ts
-verified_at: 13acf08
+verified_at: 5d59744
 ---
 
 # Traps in the physics
@@ -39,5 +39,11 @@ Each of these went wrong once. The numbers, and how they compare with real bowli
 > ⚠️ A ball in the gutter must not touch pins. The gutter is shallow enough for it to brush the corner
 > pin, and by the rules that pin would not count. `catchGutterBall` turns those collisions off and
 > `placeBall` turns them back on.
+
+> ⚠️ Spin turns the ball around its direction of travel. Turning it like a spinning top looks right and
+> does nothing, because the spot that touches the lane then does not move.
+
+> ⚠️ The angle of a throw is in degrees. A probe that sent it radians never found a gutter and seemed to
+> prove that everything was fine.
 
 What the results are used for is in [[a-throw]].
