@@ -30,6 +30,8 @@ export function listenToKeyboard(isPlaying: () => boolean) {
   const down = new Set<string>();
   addEventListener('keydown', (event) => {
     if (!isPlaying() || !USED.includes(event.code)) return;
+    // Space on a focused button should press that button.
+    if ((event.target as HTMLElement).closest('button')) return;
     if (event.ctrlKey || event.metaKey || event.altKey) return;
     // Space and the arrows would scroll the page.
     event.preventDefault();

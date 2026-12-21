@@ -1,9 +1,8 @@
 import type { Bindings } from '../input/gamepad';
 import type { STAGES } from '../input/launch';
+import type { Device } from '../input/thrower';
 import type { Lesson } from '../modes/tutorial';
 import { inputName } from './buttons';
-
-export type Device = 'mouse' | 'touch' | 'keys' | 'pad';
 
 export interface HintFor {
   device: Device;
