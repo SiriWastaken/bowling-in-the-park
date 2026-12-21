@@ -21,3 +21,15 @@ function rollToPins(power: number) {
 test('the ball stays on the lane all the way down', () => {
   for (const power of [0, 0.5, 1]) expect(rollToPins(power).hop).toBeLessThan(0.002);
 });
+
+test('friction turns a sliding ball into a rolling one, as the textbook says', () => {
+  for (const power of [0, 0.5, 1]) {
+    const { minSpeed, maxSpeed, roll } = physics.throw;
+    const released = minSpeed + power * (maxSpeed - minSpeed);
+    // A solid ball settles at this speed however slippery the lane is, once it stops sliding.
+    const rolling = (released * (5 + 2 * roll)) / 7;
+    const { speed, spin } = rollToPins(power);
+    expect(speed / rolling).toBeCloseTo(1, 1);
+    expect(spin / speed).toBeCloseTo(1, 1);
+  }
+});
