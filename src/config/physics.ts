@@ -36,6 +36,14 @@ export const physics = {
     friction: 0.8,
     restitution: 0.15,
   },
+  ball: {
+    radius: 0.108,
+    mass: 6.4,
+    friction: 0.12,
+    restitution: 0.1,
+    /** Where it waits, measured back from the foul line. */
+    start: 0.4,
+  },
   pins: {
     /** Center to center. */
     spacing: 0.305,
