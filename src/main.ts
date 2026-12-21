@@ -1,3 +1,5 @@
+import { createCues } from './audio/cues';
+import { createSound } from './audio/sound';
 import { gameplay } from './config/gameplay';
 import { bindingsFor, standardBindings } from './input/gamepad';
 import { listenToKeyboard } from './input/keyboard';
@@ -50,6 +52,13 @@ const settings = openSettings(() => localStorage, {
 });
 const colors = () =>
   settings.current.colorSafe ? gameplay.players.safeColors : gameplay.players.colors;
+
+const sound = createSound();
+const cues = createCues(sound);
+settings.watch(sound.setVolumes);
+// Browsers only count some of these as pressing something, and they do not agree on which.
+for (const press of ['pointerup', 'click', 'keydown']) addEventListener(press, sound.wake);
+document.addEventListener('visibilitychange', () => sound.rest(document.hidden));
 
 const stage = createStage(canvas);
 await loadPhysics();
@@ -337,6 +346,7 @@ function aim(pad: ReturnType<typeof usePad>, seconds: number) {
   arrow.show(aimed);
   if (!thrown) return;
   lane.director.throwBall(thrown);
+  cues.threw();
   if (game instanceof Tutorial) game.threw(thrown);
   thrower.reset();
 }
@@ -348,7 +358,13 @@ function frame(now: number) {
   last = now;
   aim(usePad(seconds), seconds);
   if (!isPaused()) lane.director.advance(seconds);
-  if (lane.bowling.phase !== shown) showPhase((shown = lane.bowling.phase));
+  cues.frame(lane.bowling, lane.director, isPaused());
+  if (lane.bowling.phase !== shown) {
+    shown = lane.bowling.phase;
+    showPhase(shown);
+    cues.phase(shown);
+    if (shown === 'settled' && game?.last) cues.result(game.last.call);
+  }
   showReplay();
   showHint();
   lane.view.update(lane.director.moment);
@@ -362,5 +378,7 @@ function frame(now: number) {
   stage.render();
   requestAnimationFrame(frame);
 }
+sound.loop('ambience-park', 1);
+sound.loop('music-loop', 1);
 show(menuScreen);
 requestAnimationFrame(frame);
