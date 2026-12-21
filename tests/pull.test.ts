@@ -30,3 +30,21 @@ test('pulling left aims right', () => {
   expect(pullTo(-100, 200)?.angle).toBeGreaterThan(0);
   expect(pullTo(100, 200)?.angle).toBeLessThan(0);
 });
+
+/** Pulls straight back 300 pixels, bowing out sideways by `bow` pixels halfway. */
+const bowed = (bow: number) =>
+  readPull(
+    Array.from({ length: 21 }, (_, i) => ({ x: Math.sin((i / 20) * Math.PI) * bow, y: i * 15 })),
+    SCREEN,
+  );
+
+test('the ball follows the bend of the pull', () => {
+  expect(bowed(0)?.spin).toBe(0);
+  expect(bowed(50)?.spin).toBeLessThan(0);
+  expect(bowed(-50)?.spin).toBeGreaterThan(0);
+  expect(bowed(500)?.spin).toBe(-1);
+});
+
+test('a slightly shaky hand adds no spin', () => {
+  expect(bowed(12)?.spin).toBe(0);
+});
