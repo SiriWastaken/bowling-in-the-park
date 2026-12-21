@@ -1,4 +1,4 @@
-import { addRoll, framesDone, isGameOver, nextRack, type Rolls } from './scoring';
+import { addRoll, framesDone, isGameOver, nextRack, totals, type Rolls } from './scoring';
 import { isSplit } from './split';
 
 export interface Player {
@@ -71,4 +71,14 @@ export function recordThrow(match: Match, standing: readonly boolean[]): Outcome
     pins,
     newPins: nextRack(rolls).fresh,
   };
+}
+
+/** A player's score so far, counting only frames whose total is known. */
+export const scoreOf = ({ rolls }: Player): number =>
+  totals(rolls).findLast((total) => total !== null) ?? 0;
+
+/** Whoever has the highest score. More than one player when it is a tie. */
+export function leaders(match: Match): Player[] {
+  const best = Math.max(...match.map(scoreOf));
+  return match.filter((player) => scoreOf(player) === best);
 }

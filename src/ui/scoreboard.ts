@@ -1,4 +1,4 @@
-import { type Match, type Player, whoseTurn } from '../rules/match';
+import type { Match, Player } from '../rules/match';
 import { marksFor, toFrames, totals } from '../rules/scoring';
 import { element, part } from './element';
 
@@ -41,9 +41,8 @@ function row(player: Player, isTurn: boolean) {
   return part('row', isTurn ? 'row turn' : 'row', name, ...frames);
 }
 
-/** Fills the scoreboard. */
-export function drawScoreboard(board: HTMLElement, match: Match) {
-  const turn = whoseTurn(match);
+/** Fills the scoreboard and marks whose turn it is. */
+export function drawScoreboard(board: HTMLElement, match: Match, turn: number | null) {
   const numbers = Array.from({ length: FRAMES }, (_, i) =>
     part('columnheader', 'number', String(i + 1)),
   );
