@@ -320,7 +320,7 @@ button:active {
 }
 
 .head,
-.row:not(.turn) .frame {
+.row:not(.turn) .frames {
   display: none;
 }
 
@@ -341,6 +341,10 @@ button:active {
   text-align: right;
 }
 
+.frames {
+  display: flex;
+}
+
 .frame {
   box-sizing: border-box;
   width: 3.1rem;
@@ -349,7 +353,7 @@ button:active {
   border-left: 2px solid var(--ink);
 }
 
-.frame:nth-last-child(2) {
+.frame:last-child {
   width: 4.2rem;
   border-right: 2px solid var(--ink);
 }
@@ -386,33 +390,34 @@ button:active {
   border-radius: 50%;
 }
 
+/* Too narrow for one line, so the frames go under the name. */
 @media (max-width: 48rem) {
   .turn {
     flex-wrap: wrap;
   }
 
-  .turn .score {
-    order: 1;
+  .turn .name {
+    flex: 1 1 60%;
   }
 
-  .turn .frame {
-    flex: 1;
-    order: 2;
-    width: auto;
+  .frames {
+    flex: 1 1 100%;
+    order: 1;
     border-top: 2px solid var(--ink);
   }
 
-  .turn .frame:nth-child(2) {
+  .frame {
+    flex: 2;
+    width: auto;
+  }
+
+  .frame:first-child {
     border-left: 0;
   }
 
-  .turn .frame:nth-last-child(2) {
-    flex: 1.5;
+  .frame:last-child {
+    flex: 3;
     border-right: 0;
-  }
-
-  .turn .name {
-    flex: 1 1 60%;
   }
 }
 

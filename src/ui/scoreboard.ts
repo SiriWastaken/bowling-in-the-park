@@ -38,7 +38,7 @@ function row(player: Player, isTurn: boolean) {
     'row',
     isTurn ? 'row turn' : 'row',
     name,
-    ...frames,
+    element('div', 'frames', ...frames),
     part('cell', 'score', String(scoreOf(player))),
   );
 }
