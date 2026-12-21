@@ -1,4 +1,11 @@
-import { Color, PerspectiveCamera, Scene, WebGLRenderer } from 'three';
+import {
+  Color,
+  DirectionalLight,
+  HemisphereLight,
+  PerspectiveCamera,
+  Scene,
+  WebGLRenderer,
+} from 'three';
 import { graphics } from '../config/graphics';
 
 export interface Stage {
@@ -12,6 +19,11 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
   const renderer = new WebGLRenderer({ canvas, antialias: true });
   const scene = new Scene();
   scene.background = new Color(graphics.sky);
+
+  const { sun, sunPower, sky, ground, fill } = graphics.light;
+  const sunlight = new DirectionalLight(sun, sunPower);
+  sunlight.position.set(-8, 14, 6);
+  scene.add(sunlight, new HemisphereLight(sky, ground, fill));
 
   const { fov, near, far } = graphics.camera;
   const camera = new PerspectiveCamera(fov, 1, near, far);

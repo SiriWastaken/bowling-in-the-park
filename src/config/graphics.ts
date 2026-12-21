@@ -10,5 +10,15 @@ export const graphics = {
   ball: { body: '#2f6f9f', band: '#f4b93e' },
   pin: { body: '#fff6e3', stripe: '#e2483d' },
   maxPixelRatio: 2,
-  camera: { fov: 38, near: 0.1, far: 300 },
+  light: { sun: '#fff0cf', sunPower: 2.6, sky: '#d9f3ee', ground: '#c9a86a', fill: 1.5 },
+  camera: {
+    fov: 38,
+    near: 0.1,
+    far: 300,
+    /** Above the lane, and behind the ball. */
+    height: 1.55,
+    behind: 3.2,
+    /** Degrees it looks down. */
+    tilt: 8,
+  },
 };
