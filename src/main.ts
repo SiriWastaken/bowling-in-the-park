@@ -84,7 +84,7 @@ function nextBowler() {
 
 /** Keeps the page in step with the lane. */
 function showPhase(phase: Phase) {
-  board.dataset.phase = phase;
+  board.classList.toggle('over', phase === 'ready' && game?.turn === null);
   hint.hidden = phase !== 'ready' || !game?.bowler;
   if (!game) return;
   if (phase === 'settled' && game.last) {

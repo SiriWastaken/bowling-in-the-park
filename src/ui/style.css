@@ -448,3 +448,33 @@ header {
     grid-template-columns: 1fr 1fr;
   }
 }
+
+/* Once the game is over everybody gets a full line. */
+.over {
+  max-height: calc(100vh - 13rem);
+  overflow: auto;
+  pointer-events: auto;
+}
+
+.over .row:not(.head) {
+  order: 0;
+  width: min(46rem, 100%);
+}
+
+.over .row:not(.turn) .frames {
+  display: flex;
+}
+
+.over .name {
+  flex: 1;
+}
+
+@media (max-width: 48rem) {
+  .over .row {
+    flex-wrap: wrap;
+  }
+
+  .over .name {
+    flex: 1 1 60%;
+  }
+}
