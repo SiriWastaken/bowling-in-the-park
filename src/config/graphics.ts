@@ -1,5 +1,7 @@
 /** Colors and camera numbers. Provisional until the art direction is chosen. */
 export const graphics = {
+  /** Colors of the shading from shadow to light, and whether they run into each other. */
+  ramp: { steps: ['#787878', '#c8c8c8', '#ffffff'], isSoft: false },
   sky: '#8fd6d2',
   grass: '#9ac653',
   hills: ['#7fb552', '#6aa650'],
