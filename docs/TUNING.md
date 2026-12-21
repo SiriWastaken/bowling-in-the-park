@@ -15,7 +15,6 @@ config file.
   difference. A cylinder for a foot did.
 - **The lane is solid down to the ground.** When it was a thin slab, the ball could bounce off the
   back of the pit and roll away underneath it.
-
 - **The lane is one piece.** Splitting it where the oil ends made the ball trip on the seam and jump.
   The ball itself gets slippery or grippy instead, depending on where it is.
 - **When two things touch, the duller and more slippery one decides.** The engine averages by
