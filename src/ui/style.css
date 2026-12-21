@@ -604,7 +604,8 @@ dialog::backdrop {
 
 /* The corner is out of the way of the pins, the ball and the result. */
 #pause,
-#skip {
+#skip,
+#again {
   position: fixed;
   bottom: 0.7rem;
 }
@@ -627,7 +628,8 @@ dialog::backdrop {
   content: '';
 }
 
-#skip {
+#skip,
+#again {
   right: 0.7rem;
   background: var(--cream);
 }
@@ -734,6 +736,10 @@ select {
 
 /* On a phone the result reaches into the corner. */
 @media (max-width: 40rem) {
+  #result {
+    bottom: 4.4rem;
+  }
+
   #skip {
     top: 3rem;
     bottom: auto;

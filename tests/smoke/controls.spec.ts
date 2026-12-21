@@ -46,6 +46,7 @@ test('the keyboard is enough to practice, pause and leave', async ({ page }) => 
 
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Leave this game' }).press('Enter');
+  await page.clock.runFor(50);
   await expect(page.getByRole('button', { name: 'Play' })).toBeFocused();
 });
 

@@ -38,6 +38,7 @@ const board = find('#board');
 const hint = find('#hint');
 const pauseButton = find('#pause');
 const skipButton = find('#skip');
+const againButton = find('#again');
 const replayTag = find('#replay');
 const quietNote = find('#quiet');
 const menuScreen = find('#menu');
@@ -102,7 +103,13 @@ function renewLane() {
 
 const isPaused = () => document.querySelector('dialog[open]') !== null;
 const isPlaying = () => game !== null && openMenu() === null;
-const canThrow = () => isPlaying() && lane.bowling.phase === 'ready' && Boolean(game?.bowler);
+const canThrow = () =>
+  isPlaying() &&
+  lane.bowling.phase === 'ready' &&
+  !lane.director.isReplaying &&
+  Boolean(game?.bowler);
+/** The tutorial has enough to say already, and after the last throw the winner is on the screen. */
+const canReplay = () => isPlaying() && !(game instanceof Tutorial) && lane.director.canReplay;
 
 const keyboard = listenToKeyboard(isPlaying);
 const thrower = createThrower({
@@ -155,7 +162,7 @@ function endTutorial() {
   settings.change({ tutorialSeen: true });
   leaveGame(afterTutorial);
 }
-skipButton.onclick = () => (lane.director.isReplaying ? lane.director.stopReplay() : endTutorial());
+skipButton.onclick = () => (lane.director.isReplaying ? stopReplay() : endTutorial());
 
 const finish = createFinish(find('#finish'), rematch, () => leaveGame(setupScreen));
 
@@ -216,10 +223,26 @@ addEventListener('keydown', (event) => {
     pause();
   } else if (openMenu() === setupScreen) setup.goBack();
 });
-// Any of the usual ways to go on skips a replay.
-canvas.addEventListener('pointerdown', () => lane.director.stopReplay());
-addEventListener('keydown', ({ key }) => {
-  if (isPlaying() && (key === ' ' || key === 'Enter')) lane.director.stopReplay();
+
+/** Shows the last throw again. Whatever is being lined up starts over, or it would go off by itself. */
+function watchAgain() {
+  if (!canReplay()) return;
+  lane.director.replay();
+  thrower.reset();
+  canvas.focus();
+}
+function stopReplay() {
+  if (!lane.director.isReplaying) return;
+  lane.director.stopReplay();
+  thrower.reset();
+}
+againButton.onclick = watchAgain;
+// Any of the usual ways to go on skips a replay. This has to come before the pointer lines up the ball.
+canvas.addEventListener('pointerdown', stopReplay, { capture: true });
+addEventListener('keydown', ({ key, code, repeat, ctrlKey, metaKey, altKey }) => {
+  if (!isPlaying() || repeat || ctrlKey || metaKey || altKey) return;
+  if (code === 'KeyR' && !lane.director.isReplaying) watchAgain();
+  else if (code === 'KeyR' || key === ' ' || key === 'Enter') stopReplay();
 });
 // Keys and buttons let go somewhere else are never reported, which would throw the ball.
 addEventListener('blur', pause);
@@ -265,6 +288,7 @@ function showPhase(phase: Phase) {
 
 /** Swaps the result for the word Replay while one is on, with a way to skip it. */
 function showReplay() {
+  againButton.hidden = !canReplay();
   const isOn = lane.director.isReplaying;
   if (replayTag.hidden !== isOn) return;
   replayTag.hidden = !isOn;
@@ -330,7 +354,8 @@ function usePad(seconds: number) {
   const menu = openMenu();
   if (!menu) {
     if (news.pause) pause();
-    if (news.confirm) lane.director.stopReplay();
+    if (news.replay && !lane.director.isReplaying) watchAgain();
+    else if (news.replay || news.confirm) stopReplay();
     return news.controls;
   }
   if (news.down) stepFocus(menu, news.down);

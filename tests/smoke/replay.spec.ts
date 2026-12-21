@@ -60,3 +60,46 @@ test('a strike is shown again, can be skipped, and can be turned off', async ({ 
   await page.clock.runFor(1500);
   await expect(tag).toBeHidden();
 });
+
+test('any throw can be watched again, also while lining up the next one', async ({ page }) => {
+  await skipDrawing(page);
+  await startGame(page, ['Ada', 'Bo']);
+  const again = page.getByRole('button', { name: 'Replay' });
+  const tag = page.locator('#replay');
+  const hint = page.locator('#hint');
+  await page.clock.runFor(100);
+  await expect(again).toBeHidden();
+  // A few pins on one side, which is nothing special.
+  await page.mouse.move(700, 420);
+  await page.mouse.down();
+  await page.mouse.move(700, 620);
+  await page.mouse.up();
+  await page.clock.runFor(500);
+  await expect(again).toBeHidden();
+  for (let i = 0; i < 60 && !(await page.locator('#result').textContent()); i++) {
+    await page.clock.runFor(250);
+  }
+  await expect(page.locator('#result')).toContainText('down');
+  await page.clock.runFor(50);
+  await again.click();
+  await page.clock.runFor(50);
+  await expect(tag).toBeVisible();
+  await expect(again).toBeHidden();
+  await page.clock.runFor(12_000);
+  await expect(tag).toBeHidden();
+
+  await expect(hint).toBeVisible();
+  const board = await page.locator('#board').textContent();
+  await page.keyboard.press('r');
+  await page.clock.runFor(1000);
+  await expect(tag).toBeVisible();
+  await expect(hint).toBeHidden();
+  // Holding space to skip it must not throw the ball.
+  await page.keyboard.down('Space');
+  await page.clock.runFor(1000);
+  await expect(tag).toBeHidden();
+  await page.keyboard.up('Space');
+  await page.clock.runFor(200);
+  await expect(hint).toBeVisible();
+  expect(await page.locator('#board').textContent()).toBe(board);
+});

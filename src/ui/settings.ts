@@ -50,7 +50,7 @@ export function createSettingsPanel(dialog: HTMLDialogElement, settings: Setting
   body.append(
     line('Graphics', quality),
     box('Less motion', 'reducedMotion'),
-    box('Replay strikes and splits', 'replays'),
+    box('Always replay strikes and splits', 'replays'),
     box('Colorblind-safe colors', 'colorSafe'),
     element('h3', '', 'Controls'),
     slider('Speed of keys and sticks', 'sensitivity', [0.25, 2, 0.05]),

@@ -75,8 +75,8 @@ through the lint tools. Neither ends up in the game.
 
 - **Strikes and splits get slow motion and a replay.** Those are the two throws people talk about. The
   game knows them in advance by running a copy of the lane ahead of the real one.
-- **A replay comes by itself and is easy to skip.** Asking for it would need one more button on every
-  device. The settings can turn replays off.
+- **Any throw can be watched again.** The button is there from the moment the pins are still until the next
+  throw. Strikes and splits are also shown by themselves, which the settings can turn off.
 - **Less motion keeps slow motion and replays.** Both hold the camera still. Shaking and gliding go away.
 - **Stand-in sounds are worked out by the game.** There is nothing to download or license, and a
   recording replaces one by being named in a list.
