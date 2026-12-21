@@ -60,3 +60,10 @@ test('two strikes then an open frame', () => {
 test('a spare followed by a strike', () => {
   expect(totals([6, 4, 10])).toEqual([20, null]);
 });
+
+test('a strike in the tenth frame earns two fill balls', () => {
+  const nine = repeat(18, 0);
+  expect(isGameOver(play(...nine, 10, 7))).toBe(false);
+  expect(score(...nine, 10, 7, 2)).toBe(19);
+  expect(isGameOver(play(...nine, 10, 7, 2))).toBe(true);
+});
