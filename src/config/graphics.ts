@@ -7,10 +7,10 @@ export const graphics = {
   hills: ['#7fb552', '#6aa650'],
   tree: { trunk: '#9a5b3c', leaves: ['#5fa04e', '#77b255', '#e9a23b'] },
   cloud: '#fff9ec',
-  /** Outlines are a dark plum. Black looks harsh next to the warm colors. */
+  /** The darkest color, a plum. Black looks harsh next to the warm colors. */
   ink: '#43233a',
-  /** Outline width as a share of the distance to the camera, so it looks even near and far. */
-  inkWidth: 0.0016,
+  /** The width is a share of the distance to the camera, so it looks even near and far. 0 is none. */
+  outline: { color: '#43233a', width: 0.0016 },
   lane: { boards: ['#f0b566', '#e8a956'], body: '#b9693a', gutter: '#7c4a4a', marks: '#8c4630' },
   ball: { body: '#2f6f9f', band: '#fff6e3' },
   pin: { body: '#fff6e3', stripe: '#e2483d' },
@@ -44,7 +44,15 @@ export const graphics = {
     /** Meters sideways after one meter at full spin. More than the ball does, so it can be seen. */
     bend: 0.07,
   },
-  light: { sun: '#fff0cf', sunPower: 2.6, sky: '#d9f3ee', ground: '#c9a86a', fill: 1.5 },
+  /** `from` is where the sun is: right, up and towards the player. */
+  light: {
+    from: [-10, 14, 8],
+    sun: '#fff0cf',
+    sunPower: 2.6,
+    sky: '#d9f3ee',
+    ground: '#c9a86a',
+    fill: 1.5,
+  },
   /** The camera shakes when pins are hit hard. Never with reduced motion. */
   shake: {
     /** Meters, and degrees, at the very most. */
