@@ -32,10 +32,12 @@ export function createCourseView(follow: (drawing: Group, moment: Moment, body: 
       discard(old);
     }
     drawings = next.map(drawObstacle);
-    for (const { group: made } of drawings) {
+    drawings.forEach(({ group: made, live }, i) => {
+      // The wind has to be somewhere, also when nothing moves.
+      live?.(i);
       shade(made);
       group.add(made);
-    }
+    });
     course = next;
     last = null;
   };
