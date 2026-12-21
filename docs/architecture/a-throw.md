@@ -6,12 +6,13 @@ updated: 2026-12-20
 sources:
   - code: src/main.ts
   - code: src/modes/classic.ts
+  - code: src/modes/practice.ts
   - code: src/rules/match.ts
   - code: src/rules/scoring.ts
   - code: src/rules/split.ts
   - code: src/sim/bowling.ts
   - code: src/ui/scoreboard.ts
-verified_at: 13acf08
+verified_at: 5d59744
 ---
 
 # What happens in a throw
@@ -19,11 +20,11 @@ verified_at: 13acf08
 The lane, the rules and the page never talk to each other directly. `src/main.ts` holds them
 together.
 
-1. **Ready.** The pointer moves the ball and draws the aim arrow. Letting go calls `throwBall` on
-   `Bowling`.
+1. **Ready.** The player lines up the ball, as described in [[input-and-menus]]. Letting go calls
+   `throwBall` on `Bowling`.
 2. **Rolling.** `Bowling.step` runs the physics until everything still in play has been quiet for a
    moment.
-3. **Settled.** `Bowling` hands the list of standing pins to its judge, which is `Classic.judge`. That
+3. **Settled.** `Bowling` hands the list of standing pins to its judge, which is the `judge` of the game being played. That
    calls `recordThrow`, which returns a new match, a name for the throw (strike, spare, split and so
    on), and whether to set ten new pins. The page shows the name and the new score.
 4. **Racking.** The fallen pins are taken away. The rest are lifted and put back where they stood, or
@@ -36,6 +37,9 @@ together.
 > ⚠️ A pin that was taken away is disabled, not deleted, so `pins` always has ten entries in pin order.
 > Anything that loops over them has to check `isEnabled()`, or it will count or move pins that are not
 > there.
+
+Practice and the tutorial use the same steps. They name each throw as the first of a game, keep no
+score and always ask for new pins.
 
 ## Scores
 
