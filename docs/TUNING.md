@@ -70,7 +70,20 @@ Nothing was adjusted to get this. It follows from the official numbers.
 - Friction between pins, and between a pin and the ball.
 - How lively the side walls are.
 - The oil. Real lanes have a pattern that varies across the boards, and this one is even.
-- How much a ball can be spun. Full spin is 4 turns a second around the direction of travel. A throw at
-  7.9 m/s that is aimed out first then reaches the pocket at 2.5 to 4.1 degrees, depending on where it
-  starts. With no spin the most is 1 degree. In 216 throws spread over the lane, a quarter spin struck
-  43 times and no spin 25.
+- How much a ball can be spun. Bowlers do far more. In the game that was no fun: a pull that was not
+  quite straight ended in the gutter.
+
+## Spin
+
+Full spin is 1.2 turns a second around the direction of travel, and less spin does less than its share
+(`spinCurve`). Thrown straight, a ball drifts this far sideways on its way to the pins:
+
+| Spin    | Slow, 5.4 m/s | Normal, 7.9 m/s | Fast, 10.3 m/s |
+| ------- | ------------- | --------------- | -------------- |
+| Tenth   | 2 cm          | 1 cm            | 1 cm           |
+| Quarter | 9 cm          | 4 cm            | 2 cm           |
+| Half    | 26 cm         | 13 cm           | 7 cm           |
+| Full    | off the lane  | 35 cm           | 19 cm          |
+
+In 216 throws from all over the lane, no spin struck 26 times, a quarter 29, a half 27 and full spin 21.
+Before this it was 4 turns a second, and full spin struck 4 times.
