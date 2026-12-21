@@ -29,6 +29,14 @@ export const physics = {
     spacing: 0.305,
   },
 
+  /** When a pin counts as down. A pin that slid but still stands does not. */
+  fallen: {
+    /** Degrees away from upright. */
+    tilt: 20,
+    /** How far its base is below the lane, for pins that drop into a gutter or the pit. */
+    drop: 0.04,
+  },
+
   /** A throw is over once nothing that matters has moved for `quietTime`. */
   settle: {
     speed: 0.03,
