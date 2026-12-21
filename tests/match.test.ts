@@ -77,3 +77,15 @@ test('the highest score leads, and a tie has two leaders', () => {
   expect(scoreOf(match[0] as Player)).toBe(9);
   expect(leaders(match).map(({ name }) => name)).toEqual(['Ada']);
 });
+
+test('bonus points count on top, and the frames stay what they are', () => {
+  const first = recordThrow(start('Ada', 'Bo'), leave(7), 5);
+  expect(first.points).toBe(5);
+  const second = recordThrow(first.match, leave(7), 10);
+  const [ada, bo] = second.match;
+  expect(ada).toMatchObject({ rolls: [9, 0], bonus: 15 });
+  expect(scoreOf(ada as Player)).toBe(24);
+  expect(scoreOf(bo as Player)).toBe(0);
+  // A miss can still be worth something.
+  expect(recordThrow(start('Ada'), ALL, 5)).toMatchObject({ call: 'miss', points: 5 });
+});
