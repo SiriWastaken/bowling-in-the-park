@@ -134,7 +134,11 @@ export function createSound() {
         context = new AudioContext();
         // Ten pins at once would be far too loud. This presses the loudest moments down.
         const limiter = new DynamicsCompressorNode(context, { threshold: -14, ratio: 8 });
-        limiter.connect(context.destination);
+        // Browsers make it louder again afterwards, so this bends whatever is left over under 1.
+        const half = new GainNode(context, { gain: 0.5 });
+        const curve = Float32Array.from({ length: 1025 }, (_, i) => Math.tanh(i / 256 - 2));
+        const ceiling = new WaveShaperNode(context, { curve });
+        limiter.connect(half).connect(ceiling).connect(context.destination);
         const channel = () => new GainNode(context as AudioContext, { gain: 0 });
         channels = { music: channel(), effects: channel(), ambience: channel() };
         ducker = new GainNode(context);
