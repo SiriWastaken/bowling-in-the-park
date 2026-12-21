@@ -38,3 +38,26 @@ test('every kind of throw has a name', () => {
   // Leftovers after the second ball are never a split.
   expect(recordThrow(bowl(match, leave(1, 7, 10)), leave(7, 10)).call).toBe('open');
 });
+
+test('a strike in the last frame leaves the next pins standing', () => {
+  const nine = bowl(start('Ada'), ...Array<boolean[]>(18).fill(ALL));
+  const strike = recordThrow(nine, leave());
+  expect(strike.newPins).toBe(true);
+  const second = recordThrow(strike.match, leave(1, 2, 3));
+  expect(second.newPins).toBe(false);
+  const last = recordThrow(second.match, leave());
+  expect(last.call).toBe('spare');
+  expect(whoseTurn(last.match)).toBeNull();
+  expect(() => recordThrow(last.match, ALL)).toThrow('over');
+});
+
+test('pins cannot stand back up', () => {
+  expect(() => recordThrow(bowl(start('Ada'), leave(7)), leave(7, 10))).toThrow(RangeError);
+  expect(() => recordThrow(start('Ada'), [true])).toThrow(TypeError);
+});
+
+test('eight players finish a whole game', () => {
+  let match = start('A', 'B', 'C', 'D', 'E', 'F', 'G', 'H');
+  for (let i = 0; i < 8 * 12; i++) match = bowl(match, leave());
+  expect(whoseTurn(match)).toBeNull();
+});
