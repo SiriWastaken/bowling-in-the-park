@@ -18,9 +18,10 @@ const HOLES = [
   { across: 0, along: 0.95 },
 ];
 
-export function createBall(): Group {
+export function createBall() {
   const { radius } = physics.ball;
-  const body = outlined(new Mesh(new SphereGeometry(radius, 32, 24), toon(graphics.ball.body)));
+  const paint = toon(graphics.ball.body);
+  const body = outlined(new Mesh(new SphereGeometry(radius, 32, 24), paint));
 
   // The band is what makes the roll easy to see from behind.
   const band = new Mesh(
@@ -39,5 +40,8 @@ export function createBall(): Group {
     return hole;
   });
 
-  return new Group().add(body, band, ...holes);
+  return {
+    group: new Group().add(body, band, ...holes),
+    setColor: (color: string) => paint.color.set(color),
+  };
 }

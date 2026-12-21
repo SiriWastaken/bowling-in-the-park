@@ -17,11 +17,11 @@ export function createView(bowling: Bowling) {
   const ball = createBall();
   const pins = bowling.pins.map(createPin);
   const machine = createMachine();
-  const group = new Group().add(createPark(), createLane(), machine.group, ball, ...pins);
+  const group = new Group().add(createPark(), createLane(), machine.group, ball.group, ...pins);
 
   const update = () => {
-    follow(ball, bowling.ball);
-    machine.lookAt(ball.position);
+    follow(ball.group, bowling.ball);
+    machine.lookAt(ball.group.position);
     bowling.pins.forEach((body, i) => {
       const pin = pins[i];
       if (!pin) return;
@@ -30,5 +30,5 @@ export function createView(bowling: Bowling) {
     });
   };
   update();
-  return { group, update };
+  return { group, update, setBallColor: ball.setColor };
 }

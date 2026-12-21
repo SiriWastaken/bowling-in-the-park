@@ -18,7 +18,7 @@ function addControls(gui: GUI, config: object) {
 export function openPanel(rebuild: () => void) {
   const gui = new GUI({ title: 'Tuning' });
   addControls(gui.addFolder('physics'), physics);
-  addControls(gui.addFolder('gameplay').close(), gameplay);
+  addControls(gui.addFolder('pull').close(), gameplay.pull);
   gui.onFinishChange(rebuild);
   // The panel forgets on reload. Paste what you copy back into `src/config`.
   gui.add(
