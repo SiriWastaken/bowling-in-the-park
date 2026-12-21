@@ -1,3 +1,5 @@
+import { isBindings, type SavedBindings } from './input/gamepad';
+
 export const defaultSettings = {
   quality: 'high' as 'low' | 'medium' | 'high',
   /** 0 to 1. */
@@ -10,6 +12,7 @@ export const defaultSettings = {
   colorSafe: false,
   oneHanded: false,
   tutorialSeen: false,
+  pads: {} as SavedBindings,
 };
 
 export type Settings = typeof defaultSettings;
@@ -33,6 +36,7 @@ const QUALITIES: unknown[] = ['low', 'medium', 'high'];
 /** Whether a saved value can be used for this setting. */
 function fits(key: keyof Settings, value: unknown): boolean {
   if (key === 'quality') return QUALITIES.includes(value);
+  if (key === 'pads') return isObject(value) && Object.values(value).every(isBindings);
   const range = RANGES[key];
   if (range) return typeof value === 'number' && value >= range[0] && value <= range[1];
   return typeof value === 'boolean';

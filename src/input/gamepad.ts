@@ -96,3 +96,16 @@ export function rebind(bindings: Bindings, action: Action, input: Stick | number
   const other = (Object.keys(bindings) as Action[]).find((key) => at(bindings[key]) === at(input));
   return { ...bindings, ...(other && { [other]: bindings[action] }), [action]: input };
 }
+
+const isCount = (value: unknown) => Number.isInteger(value) && Number(value) >= 0;
+
+/** Whether something read from storage is a complete set of bindings. */
+export function isBindings(value: unknown): value is Bindings {
+  if (typeof value !== 'object' || value === null) return false;
+  const saved = value as Partial<Record<Action, unknown>>;
+  return (Object.keys(standardBindings) as Action[]).every((action) => {
+    if (!isStick(action)) return isCount(saved[action]);
+    const stick = saved[action] as Partial<Stick> | null | undefined;
+    return isCount(stick?.axis) && typeof stick?.flip === 'boolean';
+  });
+}
