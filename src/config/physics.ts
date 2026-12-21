@@ -49,8 +49,10 @@ export const physics = {
   /** The park floor, which catches anything that leaves the lane. */
   ground: { reach: 60, thickness: 1 },
   ball: {
-    radius: 0.108,
-    mass: 6.4,
+    /** USBC: 8.5 to 8.595 inches across. */
+    radius: 4.27 * inch,
+    /** 15 pounds. USBC allows up to 16. */
+    mass: 6.8,
     friction: 0.12,
     restitution: 0.1,
     /** Where it waits, measured back from the foul line. */
