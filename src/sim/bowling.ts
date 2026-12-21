@@ -31,8 +31,20 @@ export class Bowling {
   private phaseTime = 0;
   private newPins = true;
 
-  /** Without a judge every throw gets ten new pins. */
-  constructor(private readonly judge: Judge = () => true) {
+  /** Without a judge every throw gets ten new pins. Given another lane, it starts out as its twin. */
+  constructor(
+    private readonly judge: Judge = () => true,
+    twin?: Bowling,
+  ) {
+    if (twin) {
+      const world = RAPIER.World.restoreSnapshot(twin.world.takeSnapshot());
+      this.world = world;
+      this.ball = world.getRigidBody(twin.ball.handle);
+      this.pins = twin.pins.map((pin) => world.getRigidBody(pin.handle));
+      const { phase, settle, phaseTime, newPins } = twin;
+      Object.assign(this, { phase, settle, phaseTime, newPins });
+      return;
+    }
     this.world = new RAPIER.World({ x: 0, y: -physics.gravity, z: 0 });
     this.world.timestep = physics.timestep;
     addLane(this.world);
@@ -62,6 +74,14 @@ export class Bowling {
   /** How many pins are down. */
   get fallen(): number {
     return this.standing.filter((up) => !up).length;
+  }
+
+  /**
+   * A separate lane in exactly the same state. The same steps give it the same ending, so it can
+   * run ahead and tell what is about to happen. It has no judge, so nothing on it is ever scored.
+   */
+  copy(): Bowling {
+    return new Bowling(undefined, this);
   }
 
   /** Moves everything forward by one `physics.timestep`. */
