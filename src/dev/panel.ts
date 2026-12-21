@@ -20,4 +20,9 @@ export function openPanel(rebuild: () => void) {
   addControls(gui.addFolder('physics'), physics);
   addControls(gui.addFolder('gameplay').close(), gameplay);
   gui.onFinishChange(rebuild);
+  // The panel forgets on reload. Paste what you copy back into `src/config`.
+  gui.add(
+    { copy: () => navigator.clipboard.writeText(JSON.stringify(gui.save(), null, 2)) },
+    'copy',
+  );
 }
