@@ -88,3 +88,31 @@ test('the tenth frame gets new pins only after they are all down', () => {
   expect(pinsUp(play(...nine, 6, 4))).toBe(10);
   expect(() => play(...nine, 10, 7, 4)).toThrow(RangeError);
 });
+
+/** Scores a finished game the way people do it by hand, walking frame by frame. */
+function byHand(rolls: Rolls): number {
+  const at = (i: number) => rolls[i] ?? NaN;
+  let sum = 0;
+  let i = 0;
+  for (let frame = 0; frame < 10; frame++) {
+    const strike = at(i) === 10;
+    const two = at(i) + at(i + 1);
+    sum += strike || two === 10 ? two + at(i + 2) : two;
+    i += strike ? 1 : 2;
+  }
+  return sum;
+}
+
+test('5000 random games agree with scoring by hand', () => {
+  let seed = 1;
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let game = 0; game < 5000; game++) {
+    let rolls: Rolls = [];
+    while (!isGameOver(rolls)) {
+      const up = pinsUp(rolls);
+      // Clearing the pins often, so that strikes and spares follow each other.
+      rolls = addRoll(rolls, random() < 0.4 ? up : Math.floor(random() * (up + 1)));
+    }
+    expect(totals(rolls)[9]).toBe(byHand(rolls));
+  }
+});
