@@ -1,7 +1,7 @@
 import RAPIER, { type RigidBody, type Vector, type World } from '@dimforge/rapier3d-compat';
 import { physics } from '../config/physics';
 import { addBall, release, type Throw } from './ball';
-import { isOffLane } from './fallen';
+import { isDown, isOffLane } from './fallen';
 import { addLane } from './lane';
 import { laneEnd } from './layout';
 import { addPins } from './pins';
@@ -41,6 +41,16 @@ export class Bowling {
     this.settle = startSettle();
     this.phase = 'rolling';
     return true;
+  }
+
+  /** Which pins are still up, in pin order. */
+  get standing(): boolean[] {
+    return this.pins.map((pin) => !isDown(pin.translation().y, pin.rotation()));
+  }
+
+  /** How many pins are down. */
+  get fallen(): number {
+    return this.standing.filter((up) => !up).length;
   }
 
   /** Moves everything forward by one `physics.timestep`. */
