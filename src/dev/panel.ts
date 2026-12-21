@@ -3,11 +3,14 @@ import { audio } from '../config/audio';
 import { feel } from '../config/feel';
 import { gameplay } from '../config/gameplay';
 import { graphics } from '../config/graphics';
+import { obstacles } from '../config/obstacles';
 import { physics } from '../config/physics';
 
 /** Adds a control for every number in a config object, with a folder for each group. */
 function addControls(gui: GUI, config: object) {
   for (const [key, value] of Object.entries(config)) {
+    // A slider from nothing to nothing would be broken.
+    if (value === 0) continue;
     if (typeof value === 'number') {
       // Never reaches zero, which would stop the clock or make a shape with no size.
       gui.add(config as Record<string, number>, key, value / 4, value * 4);
@@ -21,6 +24,7 @@ function addControls(gui: GUI, config: object) {
 export function openPanel(rebuild: () => void) {
   const gui = new GUI({ title: 'Tuning' });
   addControls(gui.addFolder('physics'), physics);
+  addControls(gui.addFolder('obstacles').close(), obstacles);
   addControls(gui.addFolder('pull').close(), gameplay.pull);
   addControls(gui.addFolder('feel').close(), feel);
   addControls(gui.addFolder('shake').close(), graphics.shake);
