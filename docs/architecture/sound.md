@@ -24,7 +24,7 @@ To replace a sound with a recording, see [assets/sfx/README.md](../../assets/sfx
 about the code.
 
 - `src/audio/cues.ts` watches the lane and asks for sounds by name.
-- `src/audio/sound.ts` plays them. It loads the recordings named in `manifest.json`, and `src/audio/worker.ts` makes a
+- `src/audio/sound.ts` plays them. It loads the recordings named in `assets/sfx/manifest.json`, and `src/audio/worker.ts` makes a
   stand-in for everything else.
 - `src/audio/placeholders.ts` has a recipe for each stand-in and `src/audio/tune.ts` has the music. They are plain functions
   that return numbers, so unit tests can check that nothing is silent, too loud or clicks when it loops.
