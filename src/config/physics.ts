@@ -47,6 +47,23 @@ export const physics = {
   pins: {
     /** Center to center. */
     spacing: 0.305,
+    /**
+     * The outline of a pin from its base up. The drawing and the collision shape both use it, so
+     * what you see is what the ball hits.
+     */
+    profile: [
+      { y: 0, r: 0.026 },
+      { y: 0.02, r: 0.036 },
+      { y: 0.06, r: 0.05 },
+      { y: 0.114, r: 0.0605 },
+      { y: 0.16, r: 0.055 },
+      { y: 0.21, r: 0.035 },
+      { y: 0.254, r: 0.023 },
+      { y: 0.3, r: 0.027 },
+      { y: 0.343, r: 0.0325 },
+      { y: 0.37, r: 0.023 },
+      { y: 0.381, r: 0.008 },
+    ],
   },
 
   /** When a pin counts as down. A pin that slid but still stands does not. */
