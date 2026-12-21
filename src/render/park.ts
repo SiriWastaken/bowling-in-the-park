@@ -1,10 +1,37 @@
 import { CircleGeometry, Group, Mesh } from 'three';
 import { graphics, type TimeOfDay } from '../config/graphics';
 import { physics } from '../config/physics';
-import { type Outline, painted, paperwork, sheet } from './sheet';
+import { around, type Outline, painted, paperwork, rimmed, sheet } from './sheet';
 import { createSky } from './sky';
 import { toon } from './toon';
 import { createTrees } from './trees';
+
+/** A sheet lying on the ground. Its outline is a map, with the far side up. */
+const laid = (outline: (grow: number) => Outline, color: string, rim: number, height: number) =>
+  rimmed(outline, color, rim, 0.012)
+    .rotateX(-Math.PI / 2)
+    .translate(0, height, 0);
+
+/** Wavy patches in other greens: right, towards the player, size, and how much wider than deep. */
+const MEADOW: [x: number, z: number, size: number, wide: number][] = [
+  [-7, -3, 4.2, 1.4],
+  [8.5, -1.5, 4.6, 1.5],
+  [-12, -20, 6, 1.7],
+  [13, -24, 7, 1.6],
+  [-3, -34, 6, 2.6],
+];
+
+const createMeadow = () =>
+  MEADOW.map(([x, z, size, wide], i) => {
+    const { meadow } = graphics.park;
+    const edge = (grow: number) =>
+      around(
+        260,
+        (a) => size * (1 + 0.07 * Math.sin(a * 5 + i) + 0.04 * Math.sin(a * 11)) + grow,
+        wide,
+      );
+    return laid(edge, meadow[i % meadow.length] ?? '', 0.035, 0.004).translate(x, 0, z);
+  });
 
 /** Sheets of hills: distance, height, and how wavy. Their colors come with the time of day. */
 const HILLS: [z: number, height: number, wave: number][] = [
@@ -38,7 +65,12 @@ export function createPark() {
   const grass = painted(new CircleGeometry(238, 64).rotateX(-Math.PI / 2), graphics.park.grass);
   const hills = HILLS.map(createHill);
   const sky = createSky();
-  const still = paperwork(grass, ...createTrees(), ...hills.map(({ edge }) => edge));
+  const still = paperwork(
+    grass,
+    ...createMeadow(),
+    ...createTrees(),
+    ...hills.map(({ edge }) => edge),
+  );
   const group = new Group().add(still, sky.mesh, ...hills.map(({ front }) => front));
   group.position.y = -physics.pit.depth;
 
