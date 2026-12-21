@@ -77,6 +77,46 @@ function createPond(): BufferGeometry {
   return join(...layers).translate(POND.x, 0, POND.z);
 }
 
+/** A flower on a stem, `size` from its middle to the tip of a petal. */
+function createFlower(color: string, size: number, stem: number): BufferGeometry {
+  const { bright, trees } = graphics.park;
+  const petals = (grow: number) => around(50, (a) => size * (0.72 + 0.28 * Math.cos(a * 5)) + grow);
+  const middle = color === bright[1] ? bright[0] : bright[1];
+  return join(
+    sheet(
+      [
+        [-0.008, 0],
+        [-0.008, stem + size],
+        [0.008, stem + size],
+        [0.008, 0],
+      ],
+      trees.green[0] ?? '',
+      0.006,
+    ),
+    rimmed(petals, color, 0.008).translate(0, stem + size, 0.006),
+    sheet(
+      around(16, () => size * 0.3),
+      middle ?? '',
+      0.01,
+    ).translate(0, stem + size, 0.03),
+  );
+}
+
+/** Flowers in the grass on both sides, scattered by hand-picked steps so they never line up. */
+const createFlowers = () =>
+  Array.from({ length: 52 }, (_, i) => {
+    const { bright } = graphics.park;
+    const x = (i % 2 ? 1 : -1) * (1.45 + ((i * 2.37) % 6.5));
+    const z = 2 - ((i * 1.73) % 20);
+    const isWet = Math.hypot((x - POND.x) / 1.25, z - POND.z) < 3;
+    const size = 0.07 + (i % 4) * 0.012;
+    return isWet
+      ? null
+      : createFlower(bright[i % bright.length] ?? '', size, 0.12 + (i % 3) * 0.06)
+          .rotateY(Math.sin(i) * 0.5)
+          .translate(x, 0, z);
+  }).filter((flower) => flower !== null);
+
 /** Sheets of hills: distance, height, and how wavy. Their colors come with the time of day. */
 const HILLS: [z: number, height: number, wave: number][] = [
   [-62, 5.5, 0.09],
@@ -115,6 +155,7 @@ export function createPark() {
     createPath(),
     createPond(),
     ...createTrees(),
+    ...createFlowers(),
     ...hills.map(({ edge }) => edge),
   );
   const group = new Group().add(still, sky.mesh, ...hills.map(({ front }) => front));
