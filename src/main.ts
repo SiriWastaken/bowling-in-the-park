@@ -1,7 +1,6 @@
 import { listenToPointer } from './input/pointer';
 import { createAimArrow } from './render/aim';
 import { followBall, laneXAt } from './render/camera';
-import { createPark } from './render/park';
 import { createStage } from './render/stage';
 import { createView } from './render/view';
 import { limitThrow } from './sim/ball';
@@ -21,22 +20,27 @@ const result = createResult(find('#result'));
 
 const stage = createStage(canvas);
 await loadPhysics();
-const bowling = new Bowling();
-const view = createView(bowling);
-stage.add(view.group);
-stage.add(createPark());
-const moveCamera = followBall(stage.camera, bowling);
+
+/** A lane and everything that depends on its measurements. */
+function setUp() {
+  const bowling = new Bowling();
+  const view = createView(bowling);
+  stage.add(view.group);
+  return { bowling, view, moveCamera: followBall(stage.camera, bowling) };
+}
+
+const game = setUp();
 
 const arrow = createAimArrow();
 stage.add(arrow.group);
 
 listenToPointer(canvas, {
-  slide: (clientX) => bowling.aimFrom(laneXAt(stage.camera, clientX)),
+  slide: (clientX) => game.bowling.aimFrom(laneXAt(stage.camera, clientX)),
   pull: (pull) => {
-    const aiming = pull && bowling.phase === 'ready';
-    arrow.show(aiming ? limitThrow({ x: bowling.ball.translation().x, ...pull }) : null);
+    const aiming = pull && game.bowling.phase === 'ready';
+    arrow.show(aiming ? limitThrow({ x: game.bowling.ball.translation().x, ...pull }) : null);
   },
-  release: (pull) => bowling.throwBall({ x: bowling.ball.translation().x, ...pull }),
+  release: (pull) => game.bowling.throwBall({ x: game.bowling.ball.translation().x, ...pull }),
 });
 
 const stepsFor = createClock();
@@ -45,19 +49,19 @@ let last = performance.now();
 /** Keeps the words on the page in step with the lane. */
 function showPhase(phase: Phase) {
   hint.hidden = phase !== 'ready';
-  if (phase === 'settled') result.show(bowling.standing);
+  if (phase === 'settled') result.show(game.bowling.standing);
   if (phase === 'racking') result.clear();
 }
 
-let shown: Phase = bowling.phase;
+let shown: Phase = game.bowling.phase;
 
 function frame(now: number) {
   const seconds = (now - last) / 1000;
   last = now;
-  for (let i = stepsFor(seconds); i > 0; i--) bowling.step();
-  if (bowling.phase !== shown) showPhase((shown = bowling.phase));
-  view.update();
-  moveCamera(seconds);
+  for (let i = stepsFor(seconds); i > 0; i--) game.bowling.step();
+  if (game.bowling.phase !== shown) showPhase((shown = game.bowling.phase));
+  game.view.update();
+  game.moveCamera(seconds);
   stage.render();
   requestAnimationFrame(frame);
 }
