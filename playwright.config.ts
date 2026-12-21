@@ -2,6 +2,8 @@ import { defineConfig } from '@playwright/test';
 
 export default defineConfig({
   testDir: 'tests/smoke',
+  // Drawing on the CPU keeps several cores busy per page. More at once only makes them time out.
+  workers: 2,
   use: {
     baseURL: 'http://localhost:4173',
     viewport: { width: 1280, height: 720 },
