@@ -15,25 +15,34 @@ export function createCues(sound: Pick<Sound, 'play' | 'loop' | 'duck'>) {
 
   /** The rumble of the ball, and the clunk when it drops into a gutter. */
   function roll({ phase, ball }: Bowling, isQuiet: boolean, pitch: number) {
-    const { x, z } = ball.translation();
+    const { x, y, z } = ball.translation();
     const isOnWay = phase === 'rolling' && z > laneEnd();
-    const isInGutter = isOnWay && Math.abs(x) > physics.lane.width / 2;
+    const across = Math.abs(x) - physics.lane.width / 2;
+    // Obstacles can throw the ball all the way out of the lane.
+    const isInGrass = across > physics.gutter.width + physics.pit.wall;
+    const isInGutter = isOnWay && across > 0 && !isInGrass;
     if (isInGutter && !wasInGutter) sound.play('ball-gutter', { side: Math.sign(x) * 0.5 });
     wasInGutter = isInGutter;
 
     const speed = share(Math.abs(ball.linvel().z), audio.fastRoll);
-    const volume = isOnWay && !isQuiet ? speed * (isInGutter ? audio.gutterRoll : 1) : 0;
-    sound.loop('ball-roll-lane', volume, pitch * (0.75 + 0.4 * speed));
+    const isInAir = y > physics.ball.radius + audio.hop;
+    const volume =
+      isOnWay && !isQuiet && !isInAir ? speed * (isInGutter ? audio.gutterRoll : 1) : 0;
+    const rate = pitch * (0.75 + 0.4 * speed);
+    sound.loop('ball-roll-lane', isInGrass ? 0 : volume, rate);
+    sound.loop('ball-roll-grass', isInGrass ? volume : 0, rate);
   }
 
   return {
     /** Call once per drawn frame. */
     frame: (bowling: Bowling, director: Director, isPaused: boolean) => {
-      const { impacts, isReplaying, pace } = director;
+      const { impacts, isReplaying, news, pace } = director;
       const pitch = audio.slowPitch + (1 - audio.slowPitch) * pace;
       roll(bowling, isPaused || isReplaying, pitch);
       sound.duck(bowling.phase === 'rolling' || isReplaying);
       if (isPaused) return;
+
+      for (const { deed, x } of news) sound.play(deed, { pitch, side: x });
 
       const { heavy, full } = feel.impact;
       const { perFrame, voices, variety } = audio.pins;

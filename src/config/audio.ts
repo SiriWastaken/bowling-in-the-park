@@ -16,6 +16,8 @@ export const audio = {
   fastRoll: 9,
   /** The ball rolls quieter in the gutter. */
   gutterRoll: 0.4,
+  /** Higher off the lane than this, in meters, and the ball does not rumble. */
+  hop: 0.03,
   /** Pitch at the slowest time. Following time all the way down would be a growl. */
   slowPitch: 0.6,
 };
