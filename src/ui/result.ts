@@ -1,3 +1,4 @@
+import type { Outcome } from '../rules/match';
 import { pinSpots } from '../sim/layout';
 
 const SVG = 'http://www.w3.org/2000/svg';
@@ -20,17 +21,27 @@ function drawPins(standing: boolean[]): SVGElement {
   return svg;
 }
 
-function wordsFor(fallen: number): string {
-  if (fallen === 10) return 'Strike!';
-  return fallen === 0 ? 'Missed!' : `${fallen} down`;
+function wordsFor({ call, pins }: Outcome): string {
+  switch (call) {
+    case 'strike':
+      return 'Strike!';
+    case 'spare':
+      return 'Spare!';
+    case 'split':
+      return 'Split!';
+    case 'miss':
+      return 'Missed!';
+    case 'open':
+      return `${pins} down`;
+  }
 }
 
-/** Announces how many pins fell. */
+/** Announces what a throw did. */
 export function createResult(element: HTMLElement) {
   return {
-    show: (standing: boolean[]) => {
+    show: (outcome: Outcome, standing: boolean[]) => {
       const words = document.createElement('div');
-      words.textContent = wordsFor(standing.filter((up) => !up).length);
+      words.textContent = wordsFor(outcome);
       element.replaceChildren(words, drawPins(standing));
     },
     clear: () => element.replaceChildren(),

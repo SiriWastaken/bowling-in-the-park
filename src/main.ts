@@ -1,12 +1,17 @@
 import { listenToPointer } from './input/pointer';
+import { Classic } from './modes/classic';
 import { createAimArrow } from './render/aim';
 import { followBall, laneXAt } from './render/camera';
 import { createStage } from './render/stage';
 import { createView } from './render/view';
+import { createPlayer, type Match } from './rules/match';
 import { limitThrow } from './sim/ball';
 import { Bowling, loadPhysics, type Phase } from './sim/bowling';
 import { createClock } from './sim/clock';
+import { createFinish } from './ui/finish';
 import { createResult } from './ui/result';
+import { drawScoreboard } from './ui/scoreboard';
+import { createSetup } from './ui/setup';
 
 function find<T extends HTMLElement>(selector: string): T {
   const element = document.querySelector<T>(selector);
@@ -15,62 +20,112 @@ function find<T extends HTMLElement>(selector: string): T {
 }
 
 const canvas = find<HTMLCanvasElement>('#game');
+const board = find('#board');
 const hint = find('#hint');
+const setup = find<HTMLFormElement>('#setup');
 const result = createResult(find('#result'));
 
 const stage = createStage(canvas);
 await loadPhysics();
 
+/** The game being played, or null while the players are being chosen. */
+let game: Classic | null = null;
+
 /** A lane and everything that depends on its measurements. */
-function setUp() {
-  const bowling = new Bowling();
+function openLane() {
+  const bowling = new Bowling((standing) => game?.judge(standing) ?? true);
   const view = createView(bowling);
   stage.add(view.group);
   return { bowling, view, moveCamera: followBall(stage.camera, bowling) };
 }
 
-let game = setUp();
+let lane = openLane();
+let shown: Phase = lane.bowling.phase;
+
+function renewLane() {
+  stage.remove(lane.view.group);
+  lane.bowling.dispose();
+  lane = openLane();
+  shown = lane.bowling.phase;
+}
+
+function start(match: Match) {
+  game = new Classic(match);
+  renewLane();
+  setup.hidden = true;
+  board.hidden = false;
+  finish.hide();
+  nextBowler();
+  showPhase(shown);
+}
+
+/** The same players with nothing scored yet. */
+const rematch = () => game && start(game.match.map(({ name, color }) => createPlayer(name, color)));
+
+const finish = createFinish(find('#finish'), rematch, () => {
+  game = null;
+  finish.hide();
+  board.hidden = true;
+  setup.hidden = false;
+});
+
+createSetup(setup, start);
+
+/** Hands the ball to whoever is up. */
+function nextBowler() {
+  if (!game) return;
+  drawScoreboard(board, game.match, game.turn);
+  if (game.bowler) lane.view.setBallColor(game.bowler.color);
+}
+
+/** Keeps the page in step with the lane. */
+function showPhase(phase: Phase) {
+  board.dataset.phase = phase;
+  hint.hidden = phase !== 'ready' || !game?.bowler;
+  if (!game) return;
+  if (phase === 'settled' && game.last) result.show(game.last, lane.bowling.standing);
+  else result.clear();
+  if (phase === 'racking') nextBowler();
+  if (phase !== 'ready') return;
+  if (!game.bowler) finish.show(game.match);
+  else if (game.match.length > 1) hint.textContent = `${game.bowler.name}, pull back and let go`;
+  else hint.textContent = 'Pull back and let go';
+}
 
 if (new URLSearchParams(location.search).has('dev')) {
   const { openPanel } = await import('./dev/panel');
-  openPanel(() => {
-    stage.remove(game.view.group);
-    game.bowling.dispose();
-    game = setUp();
-  });
+  // New measurements need a new lane, and the game starts over with it.
+  openPanel(() => (game ? rematch() : renewLane()));
 }
 
 const arrow = createAimArrow();
 stage.add(arrow.group);
 
+const canThrow = () => lane.bowling.phase === 'ready' && Boolean(game?.bowler);
+
 listenToPointer(canvas, {
-  slide: (clientX) => game.bowling.aimFrom(laneXAt(stage.camera, clientX)),
-  pull: (pull) => {
-    const aiming = pull && game.bowling.phase === 'ready';
-    arrow.show(aiming ? limitThrow({ x: game.bowling.ball.translation().x, ...pull }) : null);
+  slide: (clientX) => {
+    if (canThrow()) lane.bowling.aimFrom(laneXAt(stage.camera, clientX));
   },
-  release: (pull) => game.bowling.throwBall({ x: game.bowling.ball.translation().x, ...pull }),
+  pull: (pull) => {
+    const aiming = pull && canThrow();
+    arrow.show(aiming ? limitThrow({ x: lane.bowling.ball.translation().x, ...pull }) : null);
+  },
+  release: (pull) => {
+    if (canThrow()) lane.bowling.throwBall({ x: lane.bowling.ball.translation().x, ...pull });
+  },
 });
 
 const stepsFor = createClock();
 let last = performance.now();
 
-/** Keeps the words on the page in step with the lane. */
-function showPhase(phase: Phase) {
-  hint.hidden = phase !== 'ready';
-  if (phase === 'settled') result.show(game.bowling.standing);
-  else result.clear();
-}
-
-let shown: Phase = game.bowling.phase;
-
 function frame(now: number) {
   const seconds = (now - last) / 1000;
   last = now;
-  for (let i = stepsFor(seconds); i > 0; i--) game.bowling.step();
-  if (game.bowling.phase !== shown) showPhase((shown = game.bowling.phase));
-  game.view.update();
-  game.moveCamera(seconds);
+  for (let i = stepsFor(seconds); i > 0; i--) lane.bowling.step();
+  if (lane.bowling.phase !== shown) showPhase((shown = lane.bowling.phase));
+  lane.view.update();
+  lane.moveCamera(seconds);
   stage.render();
   requestAnimationFrame(frame);
 }
