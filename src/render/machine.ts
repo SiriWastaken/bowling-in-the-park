@@ -12,17 +12,18 @@ const HEAD = 0.8;
 const EYE = 0.19;
 
 /** An eye that can look at a point, with a lid that keeps it from staring. */
-function createEye() {
+function createEye(side: number) {
   const ball = outlined(new Mesh(new SphereGeometry(EYE, 32, 24), toon(graphics.machine.eye)));
   const pupil = new Mesh(new SphereGeometry(EYE * 0.5, 24, 16), toon(graphics.ink));
   pupil.position.z = EYE * 0.62;
   const gaze = new Group().add(ball, pupil);
 
   const lid = new Mesh(
-    new SphereGeometry(EYE * 1.08, 32, 12, 0, Math.PI * 2, 0, Math.PI * 0.36),
+    new SphereGeometry(EYE * 1.08, 32, 12, 0, Math.PI * 2, 0, Math.PI * 0.3),
     toon(graphics.machine.shell),
   );
-  lid.rotation.x = 0.25;
+  // Lower on the outside, which looks friendly. The other way around looks angry.
+  lid.rotation.set(0.2, 0, -side * 0.3);
   return { group: new Group().add(gaze, outlined(lid)), gaze };
 }
 
@@ -65,9 +66,9 @@ export function createMachine() {
   const bow = createBow();
   bow.position.set(0, top + 0.09, front - 0.1);
 
-  const eyes = [-0.34, 0.34].map((x) => {
-    const eye = createEye();
-    eye.group.position.set(x, pit.ceiling + HEAD * 0.52, front + 0.06);
+  const eyes = [-1, 1].map((side) => {
+    const eye = createEye(side);
+    eye.group.position.set(side * 0.34, pit.ceiling + HEAD * 0.52, front + 0.06);
     return eye;
   });
 
