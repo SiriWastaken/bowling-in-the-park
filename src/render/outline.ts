@@ -1,13 +1,13 @@
 import { BackSide, Mesh, MeshBasicMaterial } from 'three';
 import { graphics } from '../config/graphics';
 
-let ink: MeshBasicMaterial | null = null;
+let edge: MeshBasicMaterial | null = null;
 
 /**
- * Draws a slightly bigger, inside-out copy in ink, which shows up as an outline. Needs a shape with
+ * Draws a slightly bigger, inside-out pale copy, which shows up as a cut edge. Needs a shape with
  * smooth normals: on a sharp corner the copy splits open.
  */
-function makeInk() {
+function makeEdge() {
   const material = new MeshBasicMaterial({ color: graphics.outline.color, side: BackSide });
   material.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader.replace(
@@ -20,8 +20,8 @@ function makeInk() {
   return material;
 }
 
-/** Gives a mesh an outline, if the look has any, and returns the same mesh. */
+/** Gives a mesh a pale edge and returns the same mesh. */
 export function outlined(mesh: Mesh): Mesh {
-  if (graphics.outline.width > 0) mesh.add(new Mesh(mesh.geometry, (ink ??= makeInk())));
+  mesh.add(new Mesh(mesh.geometry, (edge ??= makeEdge())));
   return mesh;
 }

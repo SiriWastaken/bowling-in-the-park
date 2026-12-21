@@ -9,8 +9,8 @@ export const graphics = {
   cloud: '#fff9ec',
   /** The darkest color, a plum. Black looks harsh next to the warm colors. */
   ink: '#43233a',
-  /** The width is a share of the distance to the camera, so it looks even near and far. 0 is none. */
-  outline: { color: '#43233a', width: 0.0016 },
+  /** The pale edge where the scissors went. The width is a share of the distance to the camera. */
+  outline: { color: '#fff4de', width: 0.0014 },
   lane: { boards: ['#f0b566', '#e8a956'], body: '#b9693a', gutter: '#7c4a4a', marks: '#8c4630' },
   ball: { body: '#2f6f9f', band: '#fff6e3' },
   pin: { body: '#fff6e3', stripe: '#e2483d' },
