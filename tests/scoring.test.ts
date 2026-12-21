@@ -73,3 +73,9 @@ test('a spare in the tenth frame earns one fill ball', () => {
   expect(isGameOver(play(...nine, 6, 4))).toBe(false);
   expect(score(...nine, 6, 4, 10)).toBe(20);
 });
+
+test('an open tenth frame ends the game after two balls', () => {
+  const finished = play(...repeat(18, 0), 6, 3);
+  expect(isGameOver(finished)).toBe(true);
+  expect(score(...finished)).toBe(9);
+});
