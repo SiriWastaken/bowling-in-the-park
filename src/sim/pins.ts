@@ -1,6 +1,6 @@
 import RAPIER, { type RigidBody, type World } from '@dimforge/rapier3d-compat';
 import { physics } from '../config/physics';
-import { pinSpots } from './layout';
+import { pinSpots, type Spot } from './layout';
 
 /** Points around the pin for each ring of its outline. */
 const SIDES = 16;
@@ -40,4 +40,24 @@ export function addPins(world: World): RigidBody[] {
     for (const part of parts) world.createCollider(part, body);
     return body;
   });
+}
+
+/** Holds the pins above their spots, 1 being fully lifted, 0 touching the lane. */
+export function holdPins(pins: RigidBody[], height: number) {
+  const spots = pinSpots();
+  pins.forEach((pin, i) => {
+    const { x, z } = spots[i] as Spot;
+    pin.setBodyType(RAPIER.RigidBodyType.KinematicPositionBased, true);
+    pin.setTranslation({ x, y: height * physics.rack.lift, z }, true);
+    pin.setRotation({ x: 0, y: 0, z: 0, w: 1 }, true);
+  });
+}
+
+/** Lets go of held pins. */
+export function dropPins(pins: RigidBody[]) {
+  for (const pin of pins) {
+    pin.setBodyType(RAPIER.RigidBodyType.Dynamic, true);
+    pin.setLinvel({ x: 0, y: 0, z: 0 }, true);
+    pin.setAngvel({ x: 0, y: 0, z: 0 }, true);
+  }
 }

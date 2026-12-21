@@ -101,4 +101,13 @@ export const physics = {
     /** Stop waiting after this long, even if a pin is still wobbling. */
     timeLimit: 15,
   },
+
+  /** The pinsetter. */
+  rack: {
+    /** How long the result stays up before the pins are cleared. */
+    pause: 1.8,
+    /** Height new pins come down from. High enough to start out of sight. */
+    lift: 0.9,
+    lowerTime: 0.9,
+  },
 };
