@@ -1,4 +1,12 @@
-import { Group, Mesh, SphereGeometry, TorusGeometry, type Vector3 } from 'three';
+import {
+  FrontSide,
+  Group,
+  Mesh,
+  MeshToonMaterial,
+  SphereGeometry,
+  TorusGeometry,
+  type Vector3,
+} from 'three';
 import { graphics } from '../config/graphics';
 import { physics } from '../config/physics';
 import { laneEnd } from '../sim/layout';
@@ -58,6 +66,15 @@ export function createMachine() {
     box(colors.inside, [-outer, outer], [-pit.depth, pit.ceiling], [back, back + pit.wall]),
     box(colors.inside, [-outer, outer], [-pit.depth, 0.01 - pit.depth], [back, laneEnd()], 0.004),
   ];
+  // Shadows are normally cast by the far side of a box. Here that is the ceiling over the pins, which
+  // would then be right at the edge of its own shadow and flicker.
+  for (const part of shell) {
+    part.traverse((drawn) => {
+      if (drawn instanceof Mesh && drawn.material instanceof MeshToonMaterial) {
+        drawn.material.shadowSide = FrontSide;
+      }
+    });
+  }
   const ribbon = box(
     colors.ribbon,
     [-0.07, 0.07],
