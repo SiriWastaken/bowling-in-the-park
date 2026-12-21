@@ -6,6 +6,7 @@ import { createStage } from './render/stage';
 import { createView } from './render/view';
 import { createPlayer, type Match } from './rules/match';
 import { limitThrow } from './sim/ball';
+import { defaultSettings, openSettings } from './settings';
 import { Bowling, loadPhysics, type Phase } from './sim/bowling';
 import { createClock } from './sim/clock';
 import { createFinish } from './ui/finish';
@@ -25,7 +26,13 @@ const hint = find('#hint');
 const setup = find<HTMLFormElement>('#setup');
 const result = createResult(find('#result'));
 
+const settings = openSettings(() => localStorage, {
+  ...defaultSettings,
+  reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
+});
+
 const stage = createStage(canvas);
+settings.watch(({ quality }) => stage.setQuality(quality));
 await loadPhysics();
 
 /** The game being played, or null while the players are being chosen. */
@@ -133,7 +140,7 @@ function frame(now: number) {
   for (let i = stepsFor(seconds); i > 0; i--) lane.bowling.step();
   if (lane.bowling.phase !== shown) showPhase((shown = lane.bowling.phase));
   lane.view.update();
-  lane.moveCamera(seconds);
+  lane.moveCamera(seconds, settings.current.reducedMotion);
   stage.render();
   requestAnimationFrame(frame);
 }
