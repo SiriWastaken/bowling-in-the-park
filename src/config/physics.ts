@@ -35,6 +35,8 @@ export const physics = {
     friction: 0.8,
     restitution: 0.15,
   },
+  /** The park floor, which catches anything that leaves the lane. */
+  ground: { reach: 60, thickness: 1 },
   ball: {
     radius: 0.108,
     mass: 6.4,

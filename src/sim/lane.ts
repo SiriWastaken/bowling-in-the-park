@@ -27,7 +27,7 @@ function addBox(
 
 /** Builds everything that never moves. */
 export function addLane(world: World) {
-  const { lane, gutter, pit } = physics;
+  const { lane, gutter, pit, ground } = physics;
   const half = lane.width / 2;
   const outer = half + gutter.width;
   addBox(world, lane, [-half, half], [-pit.depth, 0], [laneEnd(), lane.approach]);
@@ -47,6 +47,6 @@ export function addLane(world: World) {
   addBox(world, pit, width, [-pit.depth, pit.ceiling], [back - pit.wall, back]);
   addBox(world, pit, width, [pit.ceiling, pit.ceiling + pit.wall], [back - pit.wall, front]);
 
-  // The park. Reaches far enough to catch anything that leaves the lane.
-  addBox(world, pit, [-50, 50], [-pit.depth - 1, -pit.depth], [-60, 40]);
+  const reach: Range = [-ground.reach, ground.reach];
+  addBox(world, pit, reach, [-pit.depth - ground.thickness, -pit.depth], reach);
 }
