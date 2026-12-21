@@ -66,7 +66,7 @@ function openLane() {
   const bowling = new Bowling((standing) => game?.judge(standing) ?? true);
   const view = createView(bowling);
   stage.add(view.group);
-  const director = new Director(bowling, deservesMore);
+  const director = new Director(bowling, { deserves: deservesMore, wantsReplay: () => false });
   return { bowling, view, director, moveCamera: followBall(stage.camera, bowling) };
 }
 

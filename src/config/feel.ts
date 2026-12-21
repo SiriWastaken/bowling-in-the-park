@@ -11,4 +11,14 @@ export const feel = {
     /** and takes this long to speed up again. */
     recover: 0.4,
   },
+  /** Strikes and splits are shown again from another side. */
+  replay: {
+    /** How long the result stays up first. Has to be less than `physics.rack.pause`. */
+    wait: 1,
+    /** Speed of time. */
+    speed: 0.4,
+    /** It shows this much before the hit and this much after it. */
+    before: 0.5,
+    after: 1.3,
+  },
 };
