@@ -49,3 +49,8 @@ The smoke test needs a browser the first time: `npx playwright install chromium 
 
 Two rules hold it together. `rules` never imports from `sim`, `render` or `ui`, and the linter
 enforces that. `render` reads the state of the game and never changes it.
+
+## License
+
+[GPL-3.0-or-later](LICENSE). You can use, change and share the game, as long as what you share stays
+under the same license. Art and sound files are listed in [assets/LICENSES.md](assets/LICENSES.md).
