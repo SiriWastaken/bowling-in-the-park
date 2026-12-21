@@ -23,6 +23,8 @@ export const gameplay = {
     spinSpeed: 1.2,
     /** Seconds of holding from no power to full. */
     chargeTime: 1.6,
+    /** Seconds for the one-handed power meter to go up and come back down. */
+    swingTime: 3,
   },
 
   players: {
