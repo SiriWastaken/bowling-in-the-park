@@ -2,8 +2,9 @@
 
 Somebody gave you a bowling machine and left it in the middle of a park. You may as well bowl.
 
-This is a free 3D bowling game that runs in a browser. It is early. You can throw a ball at ten pins,
-see how many fell, and do it again. There is no scoring yet.
+This is a free 3D bowling game that runs in a browser. One to eight people take turns on the same
+screen for a full ten frames, with proper scoring. It is still early: there is no sound yet, and the
+look will change.
 
 ## Run it
 
@@ -47,7 +48,7 @@ The smoke test needs a browser the first time: `npx playwright install chromium 
 | `src/ui`        | Menus, scoreboard and other page elements                        |
 | `src/config`    | Every number you might want to tune                              |
 | `src/dev`       | The tuning panel and debug views                                 |
-| `assets`        | Sound files, and the license of anything that is not code        |
+| `assets`        | The font, and the license of anything that is not code           |
 | `tests`         | Unit tests, and the browser test in `tests/smoke`                |
 | `docs`          | Decisions, tuning notes and art                                  |
 
@@ -57,4 +58,4 @@ enforces that. `render` reads the state of the game and never changes it.
 ## License
 
 [GPL-3.0-or-later](LICENSE). You can use, change and share the game, as long as what you share stays
-under the same license. Art and sound files are listed in [assets/LICENSES.md](assets/LICENSES.md).
+under the same license. Fonts, art and sound are listed in [assets/LICENSES.md](assets/LICENSES.md).
