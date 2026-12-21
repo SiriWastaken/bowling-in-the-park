@@ -313,14 +313,14 @@ function aim(pad: ReturnType<typeof usePad>, seconds: number) {
   thrower.reset();
 }
 
-const stepsFor = createClock();
+const clock = createClock();
 let last = performance.now();
 
 function frame(now: number) {
   const seconds = (now - last) / 1000;
   last = now;
   aim(usePad(seconds), seconds);
-  if (!isPaused()) for (let i = stepsFor(seconds); i > 0; i--) lane.bowling.step();
+  if (!isPaused()) for (let i = clock.stepsFor(seconds); i > 0; i--) lane.bowling.step();
   if (lane.bowling.phase !== shown) showPhase((shown = lane.bowling.phase));
   showHint();
   lane.view.update();
