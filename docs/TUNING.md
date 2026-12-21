@@ -6,7 +6,7 @@ updated: 2026-12-20
 sources:
   - code: src/config/physics.ts
   - code: src/dev/panel.ts
-verified_at: 13acf08
+verified_at: 5d59744
 ---
 
 # Tuning

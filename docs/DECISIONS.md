@@ -10,7 +10,7 @@ sources:
   - code: src/sim/fallen.ts
   - code: src/sim/settle.ts
   - code: scripts/check.mjs
-verified_at: 13acf08
+verified_at: 5d59744
 ---
 
 # Decisions
