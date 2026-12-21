@@ -7,13 +7,13 @@ export const graphics = {
   hills: ['#7fb552', '#6aa650'],
   tree: { trunk: '#9a5b3c', leaves: ['#5fa04e', '#77b255', '#e9a23b'] },
   cloud: '#fff9ec',
-  /** The darkest color, a plum. Black looks harsh next to the warm colors. */
-  ink: '#43233a',
+  /** The darkest color, for the smallest things. */
+  ink: '#3a2352',
   /** The pale edge where the scissors went. The width is a share of the distance to the camera. */
   outline: { color: '#fff4de', width: 0.0014 },
-  lane: { boards: ['#f0b566', '#e8a956'], body: '#b9693a', gutter: '#7c4a4a', marks: '#8c4630' },
-  ball: { body: '#2f6f9f', band: '#fff6e3' },
-  pin: { body: '#fff6e3', stripe: '#e2483d' },
+  lane: { boards: ['#ffc870', '#f9b458'], body: '#17999c', gutter: '#4a3190', marks: '#c0357a' },
+  ball: { body: '#2f7fb8', band: '#fff4de' },
+  pin: { body: '#fffaf0', stripe: '#f2443c' },
   /** Sharpness is drawn pixels per screen pixel, at most. Shadows are the size of the shadow map. */
   quality: {
     low: { sharpness: 1, shadows: 0 },
@@ -37,8 +37,8 @@ export const graphics = {
     hoop: { wire: '#e2483d' },
   },
   aim: {
-    soft: '#f7c548',
-    hard: '#e2483d',
+    soft: '#ffc22e',
+    hard: '#f2443c',
     shortest: 0.5,
     longest: 2.4,
     /** Meters sideways after one meter at full spin. More than the ball does, so it can be seen. */
