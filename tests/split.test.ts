@@ -1,0 +1,9 @@
+import { expect, test } from 'vitest';
+import { isSplit } from '../src/rules/split';
+
+/** Stands the numbered pins up and leaves the rest down. */
+const leave = (...pins: number[]) => Array.from({ length: 10 }, (_, i) => pins.includes(i + 1));
+
+test.each([[[7, 9]], [[3, 10]], [[5, 6]]])('%j is a split in the USBC rules', (pins) => {
+  expect(isSplit(leave(...pins))).toBe(true);
+});
