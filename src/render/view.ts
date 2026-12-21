@@ -22,7 +22,12 @@ export function createView(bowling: Bowling) {
   const update = () => {
     follow(ball, bowling.ball);
     machine.lookAt(ball.position);
-    bowling.pins.forEach((body, i) => pins[i] && follow(pins[i], body));
+    bowling.pins.forEach((body, i) => {
+      const pin = pins[i];
+      if (!pin) return;
+      pin.visible = body.isEnabled();
+      follow(pin, body);
+    });
   };
   update();
   return { group, update };
