@@ -13,6 +13,7 @@ import {
   WebGLRenderer,
 } from 'three';
 import { graphics, type TimeOfDay } from '../config/graphics';
+import { setGrain } from './toon';
 
 export type Quality = keyof typeof graphics.quality;
 
@@ -91,8 +92,9 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
     // Building the shadows again is slow, and this is called for every change to any setting.
     if (quality === current) return;
     current = quality;
-    const { shadows, ...rest } = graphics.quality[quality];
+    const { shadows, grain, ...rest } = graphics.quality[quality];
     sharpness = rest.sharpness;
+    setGrain(grain);
     sunlight.castShadow = shadows > 0;
     sunlight.shadow.mapSize.set(shadows, shadows / 2);
     // Two dots of the shadow map, in meters. Any less and lit walls get stripes.

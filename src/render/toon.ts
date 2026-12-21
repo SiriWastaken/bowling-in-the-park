@@ -42,14 +42,24 @@ float bumps(vec3 p) {
 
 /** Paper is never one even color. It has soft clouds in it, and up close short fibers. */
 const grain = /* glsl */ `
-  float near = 1.0 - smoothstep(4.0, 30.0, vViewPosition.z);
+  if (hasGrain) {
+    float near = 1.0 - smoothstep(4.0, 30.0, vViewPosition.z);
   outgoingLight *= 1.0 + (bumps(vPlace * 5.0) - 0.5) * 0.09;
-  if (near > 0.0) outgoingLight *= 1.0 + (bumps(vPlace * vec3(60.0, 190.0, 60.0)) - 0.5) * 0.13 * near;`;
+  if (near > 0.0) outgoingLight *= 1.0 + (bumps(vPlace * vec3(60.0, 190.0, 60.0)) - 0.5) * 0.13 * near;
+  }`;
+
+/** Shared by everything, so switching it reaches the whole park at once. */
+const hasGrain = { value: true };
+
+export const setGrain = (on: boolean) => {
+  hasGrain.value = on;
+};
 
 /** Colored paper, which is what everything in the park is made of. */
 export function toon(color: string) {
   const material = new MeshToonMaterial({ color, gradientMap: (ramp ??= makeRamp()) });
   material.onBeforeCompile = (shader) => {
+    shader.uniforms.hasGrain = hasGrain;
     // The grain goes by the place on the thing, so it turns with a rolling ball.
     const place = 'varying vec3 vPlace;\n';
     shader.vertexShader = shader.vertexShader
@@ -60,7 +70,7 @@ export function toon(color: string) {
       );
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <gradientmap_pars_fragment>', colored)
-      .replace('void main() {', `${place}${noise}\nvoid main() {`)
+      .replace('void main() {', `${place}uniform bool hasGrain;\n${noise}\nvoid main() {`)
       .replace('#include <opaque_fragment>', `${grain}\n#include <opaque_fragment>`);
   };
   return material;

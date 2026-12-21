@@ -48,10 +48,10 @@ export const graphics = {
   times: { noon, sunset },
   /** Shading from shadow to light, in flat steps. */
   ramp: ['#83789c', '#d9cbd2', '#ffffff', '#ffffff'],
-  /** The darkest color, for the smallest things. */
-  ink: '#3a2352',
   /** The pale edge where the scissors went. The width is a share of the distance to the camera. */
   outline: { color: '#fff4de', width: 0.0014 },
+  /** The darkest color, for the smallest things. */
+  ink: '#3a2352',
   park: {
     grass: '#6ccb5f',
     /** Bigger patches lying on the grass. */
@@ -76,11 +76,14 @@ export const graphics = {
   lane: { boards: ['#ffc870', '#f9b458'], body: '#17999c', gutter: '#4a3190', marks: '#c0357a' },
   ball: { body: '#2f7fb8', band: '#fff4de' },
   pin: { body: '#fffaf0', stripe: '#f2443c' },
-  /** Sharpness is drawn pixels per screen pixel, at most. Shadows are the size of the shadow map. */
+  /**
+   * Sharpness is drawn pixels per screen pixel, at most. Shadows are the size of the shadow map.
+   * Grain is the texture of the paper, which has to be worked out for every pixel.
+   */
   quality: {
-    low: { sharpness: 1, shadows: 0 },
-    medium: { sharpness: 1.5, shadows: 2048 },
-    high: { sharpness: 2, shadows: 4096 },
+    low: { sharpness: 1, shadows: 0, grain: false },
+    medium: { sharpness: 1.5, shadows: 2048, grain: true },
+    high: { sharpness: 2, shadows: 4096, grain: true },
   },
   machine: {
     shell: '#f2443c',
