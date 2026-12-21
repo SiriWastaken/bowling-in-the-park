@@ -50,7 +50,8 @@ export const physics = {
     /** The floor and the rear cushion, which has to stop pins from coming back. */
     friction: 0.8,
     restitution: 0.05,
-    /** The side walls, which send pins back across the lane. USBC measured 0.6 to 0.66. */
+    /** The side walls, which send pins back across the lane. An estimate: the closest published
+     * figure is the 0.66 USBC measured on a well braced gutter. */
     kickback: { friction: 0.3, restitution: 0.63 },
   },
   /** The park floor, which catches anything that leaves the lane. */
