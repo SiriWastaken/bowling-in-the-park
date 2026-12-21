@@ -1,6 +1,6 @@
 import RAPIER, { type RigidBody, type Vector, type World } from '@dimforge/rapier3d-compat';
 import { physics } from '../config/physics';
-import { addBall, release, type Throw } from './ball';
+import { addBall, placeBall, release, type Throw } from './ball';
 import { isDown, isOffLane } from './fallen';
 import { addLane } from './lane';
 import { laneEnd } from './layout';
@@ -32,6 +32,11 @@ export class Bowling {
     addLane(this.world);
     this.ball = addBall(this.world);
     this.pins = addPins(this.world);
+  }
+
+  /** Slides the waiting ball sideways while the player lines up. */
+  aimFrom(x: number) {
+    if (this.phase === 'ready') placeBall(this.ball, x);
   }
 
   /** Throws the ball. Returns false, and does nothing, while the last throw is still going. */

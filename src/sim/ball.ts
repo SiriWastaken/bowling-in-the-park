@@ -40,17 +40,26 @@ export function limitThrow({ x, power, angle }: Throw): Throw {
   };
 }
 
+/** Sets the ball down on the approach, not moving. */
+export function placeBall(ball: RigidBody, x: number) {
+  const { radius, start } = physics.ball;
+  ball.setTranslation({ x: limitThrow({ x, power: 0, angle: 0 }).x, y: radius, z: start }, true);
+  ball.setRotation({ x: 0, y: 0, z: 0, w: 1 }, true);
+  ball.setLinvel({ x: 0, y: 0, z: 0 }, true);
+  ball.setAngvel({ x: 0, y: 0, z: 0 }, true);
+}
+
 /** Puts the ball on the approach and sends it down the lane. */
 export function release(ball: RigidBody, wanted: Throw) {
   const { x, power, angle } = limitThrow(wanted);
-  const { radius, start } = physics.ball;
+  const { radius } = physics.ball;
   const { minSpeed, maxSpeed, roll } = physics.throw;
   const speed = minSpeed + power * (maxSpeed - minSpeed);
   const heading = (angle * Math.PI) / 180;
   const vx = Math.sin(heading) * speed;
   const vz = -Math.cos(heading) * speed;
 
-  ball.setTranslation({ x, y: radius, z: start }, true);
+  placeBall(ball, x);
   ball.setLinvel({ x: vx, y: 0, z: vz }, true);
   ball.setAngvel({ x: (vz / radius) * roll, y: 0, z: (-vx / radius) * roll }, true);
 }
