@@ -14,6 +14,7 @@ export const graphics = {
   pin: { body: '#fff6e3', stripe: '#e2483d' },
   maxPixelRatio: 2,
   machine: { shell: '#e2574c', inside: '#5c2f45', eye: '#fff6e3', ribbon: '#f7c548' },
+  aim: { soft: '#f7c548', hard: '#e2483d', shortest: 0.5, longest: 2.4 },
   light: { sun: '#fff0cf', sunPower: 2.6, sky: '#d9f3ee', ground: '#c9a86a', fill: 1.5 },
   camera: {
     fov: 38,

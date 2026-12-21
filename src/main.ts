@@ -1,8 +1,10 @@
 import { listenToPointer } from './input/pointer';
+import { createAimArrow } from './render/aim';
 import { followBall, laneXAt } from './render/camera';
 import { createPark } from './render/park';
 import { createStage } from './render/stage';
 import { createView } from './render/view';
+import { limitThrow } from './sim/ball';
 import { Bowling, loadPhysics } from './sim/bowling';
 import { createClock } from './sim/clock';
 
@@ -17,8 +19,15 @@ stage.add(view.group);
 stage.add(createPark());
 const moveCamera = followBall(stage.camera, bowling);
 
+const arrow = createAimArrow();
+stage.add(arrow.group);
+
 listenToPointer(canvas, {
   slide: (clientX) => bowling.aimFrom(laneXAt(stage.camera, clientX)),
+  pull: (pull) => {
+    const aiming = pull && bowling.phase === 'ready';
+    arrow.show(aiming ? limitThrow({ x: bowling.ball.translation().x, ...pull }) : null);
+  },
   release: (pull) => bowling.throwBall({ x: bowling.ball.translation().x, ...pull }),
 });
 
