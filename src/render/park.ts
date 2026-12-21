@@ -1,4 +1,4 @@
-import { CircleGeometry, Group, Mesh } from 'three';
+import { type BufferGeometry, CatmullRomCurve3, CircleGeometry, Group, Mesh, Vector3 } from 'three';
 import { graphics, type TimeOfDay } from '../config/graphics';
 import { physics } from '../config/physics';
 import { around, type Outline, painted, paperwork, rimmed, sheet } from './sheet';
@@ -32,6 +32,35 @@ const createMeadow = () =>
       );
     return laid(edge, meadow[i % meadow.length] ?? '', 0.035, 0.004).translate(x, 0, z);
   });
+
+/** Comes in from the left, passes the bench and goes around behind the machine. */
+function createPath(): BufferGeometry {
+  const middle = new CatmullRomCurve3(
+    [
+      [-3.4, 6],
+      [-4.4, -1],
+      [-3, -6.5],
+      [-4.2, -13],
+      [-7.6, -19],
+      [-4, -25.5],
+      [3, -25],
+      [8, -21.5],
+      [17, -20],
+      [30, -26],
+    ].map(([x = 0, z = 0]) => new Vector3(x, 0, z)),
+  );
+  const edge = (grow: number): Outline => {
+    const side = (which: number) =>
+      Array.from({ length: 121 }, (_, i): [number, number] => {
+        const at = middle.getPoint(i / 120);
+        const { x, z } = middle.getTangent(i / 120);
+        const away = which * (0.5 + 0.05 * Math.sin(i * 0.9) + grow);
+        return [at.x - z * away, -(at.z + x * away)];
+      });
+    return [...side(-1), ...side(1).toReversed()];
+  };
+  return laid(edge, graphics.park.path, 0.04, 0.022);
+}
 
 /** Sheets of hills: distance, height, and how wavy. Their colors come with the time of day. */
 const HILLS: [z: number, height: number, wave: number][] = [
@@ -68,6 +97,7 @@ export function createPark() {
   const still = paperwork(
     grass,
     ...createMeadow(),
+    createPath(),
     ...createTrees(),
     ...hills.map(({ edge }) => edge),
   );
