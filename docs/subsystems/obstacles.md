@@ -17,7 +17,7 @@ sources:
   - code: src/render/burst.ts
   - code: tests/obstacles.test.ts
   - code: tests/solve.test.ts
-verified_at: e11fabd
+verified_at: 3d8a20e
 ---
 
 # Obstacles

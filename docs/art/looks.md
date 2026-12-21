@@ -13,7 +13,7 @@ sources:
   - code: src/render/trees.ts
   - code: src/render/drifters.ts
   - code: src/render/stage.ts
-verified_at: HEADSHA
+verified_at: 3d8a20e
 ---
 
 # How the game looks

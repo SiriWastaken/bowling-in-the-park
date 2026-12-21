@@ -14,7 +14,7 @@ sources:
   - code: src/rules/split.ts
   - code: src/sim/bowling.ts
   - code: src/ui/scoreboard.ts
-verified_at: e11fabd
+verified_at: 3d8a20e
 ---
 
 # What happens in a throw
