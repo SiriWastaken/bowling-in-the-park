@@ -12,7 +12,7 @@ import { physics } from '../config/physics';
 import { laneEnd } from '../sim/layout';
 import { box } from './box';
 import { outlined } from './outline';
-import { paperwork, sheet } from './sheet';
+import { paperwork, rimmed, sheet } from './sheet';
 import { toon } from './toon';
 
 /** Height of the part above the pins, where the face is. */
@@ -91,7 +91,7 @@ export function createMachine() {
     return eye;
   });
 
-  // Stripes of wrapping paper on both sides of the face.
+  // Stripes of wrapping paper on both sides of the face, and the tag it came with.
   const stripes = [-1, 1].flatMap((side) =>
     colors.stripes.map((color, i) =>
       sheet(
@@ -106,11 +106,25 @@ export function createMachine() {
       ).translate(side * (0.62 + i * 0.15), 0, front + 0.081),
     ),
   );
+  const tag = rimmed(
+    (grow) => [
+      [-0.1 - grow, -0.2 - grow],
+      [0.1 + grow, -0.2 - grow],
+      [0.1 + grow, 0.02],
+      [0, 0.1 + grow],
+      [-0.1 - grow, 0.02],
+    ],
+    colors.tag,
+    0.012,
+  )
+    .rotateZ(-0.45)
+    .translate(0.5, top, front + 0.1);
+
   return {
     group: new Group().add(
       ...shell,
       ribbon,
-      paperwork(...stripes),
+      paperwork(...stripes, tag),
       bow,
       ...eyes.map((eye) => eye.group),
     ),

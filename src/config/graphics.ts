@@ -26,6 +26,7 @@ export const graphics = {
     eye: '#fffaf0',
     ribbon: '#ffc22e',
     stripes: ['#ff8f6b', '#ffc22e'],
+    tag: '#1fc0b4',
   },
   bumper: { rail: '#8a62d8', stripe: '#ffe067' },
   obstacles: {
