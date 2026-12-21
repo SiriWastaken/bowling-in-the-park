@@ -52,8 +52,8 @@ export const physics = {
     start: 0.4,
   },
   pins: {
-    /** Center to center. */
-    spacing: 0.305,
+    /** Center to center. USBC: 12 inches. */
+    spacing: 12 * inch,
     mass: 1.5,
     /** Height of the narrowest point. Has to match a row in the outline. */
     neck: 0.254,
