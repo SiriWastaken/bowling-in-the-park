@@ -1,6 +1,15 @@
 import { expect, test } from 'vitest';
-import { toFrames } from '../src/rules/scoring';
+import { addRoll, isGameOver, toFrames, type Rolls } from '../src/rules/scoring';
 
 test('a strike ends its frame at once and other frames take two throws', () => {
   expect(toFrames([10, 3, 4, 0, 10, 5])).toEqual([[10], [3, 4], [0, 10], [5]]);
+});
+
+/** Plays a whole list of throws through the checks. */
+const play = (...pins: number[]) => pins.reduce<Rolls>(addRoll, []);
+
+test('no throw is accepted after the game is over', () => {
+  const finished = play(...Array<number>(20).fill(0));
+  expect(isGameOver(finished)).toBe(true);
+  expect(() => addRoll(finished, 0)).toThrow('over');
 });
