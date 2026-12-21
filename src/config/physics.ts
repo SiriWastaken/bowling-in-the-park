@@ -10,4 +10,22 @@ export const physics = {
   /** The most time one drawn frame may simulate, so a slow computer slows down and never freezes. */
   maxFrameTime: 0.1,
   gravity: 9.81,
+
+  lane: {
+    /** Foul line to the head pin. */
+    length: 18.3,
+    width: 1.05,
+    /** Floor in front of the foul line, where the ball starts. */
+    approach: 3,
+    /** Lane left behind the last row of pins. */
+    tail: 0.12,
+    thickness: 0.12,
+    friction: 0.12,
+    restitution: 0.1,
+  },
+  gutter: { width: 0.24, depth: 0.14 },
+  pins: {
+    /** Center to center. */
+    spacing: 0.305,
+  },
 };
