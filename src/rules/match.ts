@@ -1,0 +1,74 @@
+import { addRoll, framesDone, isGameOver, nextRack, type Rolls } from './scoring';
+import { isSplit } from './split';
+
+export interface Player {
+  name: string;
+  color: string;
+  rolls: Rolls;
+  /** Which throws left a split, as positions in `rolls`. */
+  splits: readonly number[];
+}
+
+/** Everyone on the lane, in the order they bowl. */
+export type Match = readonly Player[];
+
+export const createPlayer = (name: string, color: string): Player => ({
+  name,
+  color,
+  rolls: [],
+  splits: [],
+});
+
+/**
+ * Whose turn it is, as a position in the match, or null when everybody has finished. Players take
+ * turns by the frame, so it is the first one who is furthest behind.
+ */
+export function whoseTurn(match: Match): number | null {
+  const done = match.map(({ rolls }) => framesDone(rolls));
+  const turn = done.indexOf(Math.min(...done));
+  const player = match[turn];
+  return player && !isGameOver(player.rolls) ? turn : null;
+}
+
+/** What a throw is called. */
+export type Call = 'strike' | 'spare' | 'split' | 'miss' | 'open';
+
+export interface Outcome {
+  match: Match;
+  call: Call;
+  /** Pins this throw knocked over. */
+  pins: number;
+  /** Whether the pinsetter should bring ten new pins or leave the standing ones. */
+  newPins: boolean;
+}
+
+/**
+ * Scores a throw for whoever's turn it is.
+ *
+ * @param standing Which of the ten pins are still up, in pin order.
+ */
+export function recordThrow(match: Match, standing: readonly boolean[]): Outcome {
+  const turn = whoseTurn(match);
+  const player = turn === null ? undefined : match[turn];
+  if (!player) throw new RangeError('The game is over');
+  if (standing.length !== 10) throw new TypeError('A throw needs to know about all ten pins');
+
+  const { up, fresh } = nextRack(player.rolls);
+  const left = standing.filter(Boolean).length;
+  const pins = up - left;
+  const rolls = addRoll(player.rolls, pins);
+  const split = fresh && isSplit(standing);
+  const splits = split ? [...player.splits, player.rolls.length] : player.splits;
+
+  let call: Call = 'open';
+  if (left === 0) call = fresh ? 'strike' : 'spare';
+  else if (pins === 0) call = 'miss';
+  else if (split) call = 'split';
+
+  return {
+    match: match.map((other) => (other === player ? { ...player, rolls, splits } : other)),
+    call,
+    pins,
+    newPins: nextRack(rolls).fresh,
+  };
+}
