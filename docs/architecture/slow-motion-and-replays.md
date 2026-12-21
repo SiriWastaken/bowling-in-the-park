@@ -2,7 +2,7 @@
 title: Slow motion, replays and cameras
 type: architecture
 created: 2026-12-20
-updated: 2026-12-20
+updated: 2026-12-21
 sources:
   - code: src/sim/director.ts
   - code: src/sim/forecast.ts
@@ -14,7 +14,7 @@ sources:
   - code: src/render/view.ts
   - code: src/config/feel.ts
   - code: tests/copy.test.ts
-verified_at: 2eb19b4
+verified_at: a84854f
 ---
 
 # Slow motion, replays and cameras
@@ -47,14 +47,24 @@ steps, and `clock.part` says how much of each.
 
 ## Replays
 
-`Recording` keeps the place and rotation of the ball and the pins for every step. During a replay the
-lane stands still, and only what is drawn goes back in time. Hits are kept with their time, so the crash
-can be heard and felt again.
+`Recording` keeps the place and rotation of the ball, the pins and the obstacles for every step. During a
+replay the lane stands still, and only what is drawn goes back in time. Hits, and what obstacles did, are
+kept with their time, so they can be heard again.
+
+There are two ways in. After a strike or a split it starts by itself, right before the pins. The Replay
+button calls `replay()`, which starts when the ball is let go and works for any throw. `scene` says
+whether the ball is still on its way (`ride`, at normal speed) or at the pins (`pins`, slowly).
+
+> ⚠️ Every `Moment` carries the course it belongs to. By the time a throw is watched again the lane can
+> have another one, and the places in the recording would be given to the wrong things.
+
+> ⚠️ Whatever was taken away is written down at 50 m under the lane. Ask `isPresent` before drawing
+> something or moving the camera to it.
 
 ## Cameras
 
 `shotFor` picks one of four: `aim`, `follow`, `deck` (the pins) and `replay`. The camera glides from one
-to the next, but cuts to and from a replay. With reduced motion everything is a cut, nothing follows the
+to the next, but cuts to and from a replay. A replay of the way down the lane uses `follow`. With reduced motion everything is a cut, nothing follows the
 ball and nothing shakes.
 
 > ⚠️ A click is turned into a place on the lane through the camera. If the camera shakes while somebody

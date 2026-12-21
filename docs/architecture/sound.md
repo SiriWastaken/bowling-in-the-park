@@ -2,7 +2,7 @@
 title: Sound
 type: architecture
 created: 2026-12-20
-updated: 2026-12-20
+updated: 2026-12-21
 sources:
   - code: src/audio/sound.ts
   - code: src/audio/cues.ts
@@ -15,7 +15,7 @@ sources:
   - code: src/config/audio.ts
   - code: src/ui/clicks.ts
   - code: tests/smoke/sound.spec.ts
-verified_at: 2eb19b4
+verified_at: a84854f
 ---
 
 # Sound
@@ -28,6 +28,12 @@ about the code.
   stand-in for everything else.
 - `src/audio/placeholders.ts` has a recipe for each stand-in and `src/audio/tune.ts` has the music. They are plain functions
   that return numbers, so unit tests can check that nothing is silent, too loud or clicks when it loops.
+
+A name can have several takes, and `play` picks one at random. What an obstacle does has the same name in
+`src/sim/obstacles.ts` and in the list of sounds, so a new one needs only a recipe or a recording.
+
+> ⚠️ Pick recordings of knocks by where their energy is. In a real strike nine tenths of it is between 500
+> and 2000 Hz, and anything with much below 200 Hz sounds like a door.
 
 > ⚠️ Browsers keep a page silent until the player presses something. `wake` has to be called from a real
 > click, tap or key. A controller button counts in some browsers and not in others, so there is a note
