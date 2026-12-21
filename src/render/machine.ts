@@ -1,4 +1,4 @@
-import { Group, Mesh, SphereGeometry, type Vector3 } from 'three';
+import { Group, Mesh, SphereGeometry, TorusGeometry, type Vector3 } from 'three';
 import { graphics } from '../config/graphics';
 import { physics } from '../config/physics';
 import { laneEnd } from '../sim/layout';
@@ -26,6 +26,20 @@ function createEye() {
   return { group: new Group().add(gaze, outlined(lid)), gaze };
 }
 
+/** The bow it was gifted with. Built around the knot. */
+function createBow(): Group {
+  const cloth = toon(graphics.machine.ribbon);
+  const bow = new Group().add(outlined(new Mesh(new SphereGeometry(0.09, 24, 16), cloth)));
+  for (const side of [-1, 1]) {
+    const loop = outlined(new Mesh(new TorusGeometry(0.15, 0.055, 16, 32), cloth));
+    loop.position.set(side * 0.22, 0.07, 0);
+    loop.rotation.z = side * 0.35;
+    loop.scale.set(1.25, 0.75, 1);
+    bow.add(loop);
+  }
+  return bow;
+}
+
 /** The bowling machine. The pins stand in its mouth and its eyes follow the ball. */
 export function createMachine() {
   const { lane, gutter, pit } = physics;
@@ -42,6 +56,15 @@ export function createMachine() {
     box(colors.shell, [-edge - 0.06, edge + 0.06], [pit.ceiling, top], [back, front + 0.08], 0.16),
     box(colors.inside, [-outer, outer], [-pit.depth, pit.ceiling], [back, back + pit.wall]),
   ];
+  const ribbon = box(
+    colors.ribbon,
+    [-0.07, 0.07],
+    [pit.ceiling - 0.01, top + 0.01],
+    [back - 0.01, front + 0.1],
+  );
+  const bow = createBow();
+  bow.position.set(0, top + 0.09, front - 0.1);
+
   const eyes = [-0.34, 0.34].map((x) => {
     const eye = createEye();
     eye.group.position.set(x, pit.ceiling + HEAD * 0.52, front + 0.06);
@@ -49,7 +72,7 @@ export function createMachine() {
   });
 
   return {
-    group: new Group().add(...shell, ...eyes.map((eye) => eye.group)),
+    group: new Group().add(...shell, ribbon, bow, ...eyes.map((eye) => eye.group)),
     lookAt: (target: Vector3) => {
       for (const { gaze } of eyes) gaze.lookAt(target);
     },
