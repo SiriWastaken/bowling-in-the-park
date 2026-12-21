@@ -3,12 +3,25 @@
   src: url('../../assets/fonts/titan-one.woff2') format('woff2');
 }
 
+:root {
+  --ink: #43233a;
+  --cream: #fff6e3;
+  --sun: #f7c548;
+  --red: #e2483d;
+}
+
 html,
 body {
   height: 100%;
   margin: 0;
   overflow: hidden;
+  color: var(--ink);
+  font-family: 'Titan One', ui-rounded, 'Trebuchet MS', sans-serif;
   background: #8fd6d2;
+}
+
+[hidden] {
+  display: none !important;
 }
 
 #game {
@@ -19,13 +32,17 @@ body {
 }
 
 #result,
-#hint {
-  color: #fff6e3;
-  font-family: 'Titan One', ui-rounded, 'Trebuchet MS', sans-serif;
+#hint,
+h1 {
+  color: var(--cream);
   /* An ink outline drawn behind the letters, to match the outlines in the scene. */
-  -webkit-text-stroke: 0.22em #43233a;
+  -webkit-text-stroke: 0.22em var(--ink);
   paint-order: stroke fill;
   user-select: none;
+}
+
+#result,
+#hint {
   position: fixed;
   right: 0;
   left: 0;
@@ -55,13 +72,13 @@ body {
 }
 
 #result circle {
-  fill: #43233a;
-  stroke: #43233a;
+  fill: var(--ink);
+  stroke: var(--ink);
   stroke-width: 0.035;
 }
 
 #result circle.standing {
-  fill: #fff6e3;
+  fill: var(--cream);
 }
 
 #result > * {
