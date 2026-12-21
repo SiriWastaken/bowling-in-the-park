@@ -53,8 +53,10 @@ export const physics = {
     radius: 4.27 * inch,
     /** 15 pounds. USBC allows up to 16. */
     mass: 6.8,
-    friction: 0.12,
-    restitution: 0.1,
+    /** USBC: at most 0.32. */
+    friction: 0.3,
+    /** USBC: 0.65 to 0.75. */
+    restitution: 0.7,
     /** Where it waits, measured back from the foul line. */
     start: 0.4,
   },
