@@ -68,4 +68,6 @@ Nothing was adjusted to get this. It follows from the official numbers.
 - Friction between pins, and between a pin and the ball.
 - How lively the side walls are.
 - The oil. Real lanes have a pattern that varies across the boards, and this one is even.
-- The ball cannot hook yet, because a throw has no sideways spin.
+- How much a ball can be spun. Full spin is 2 turns a second around the direction of travel, picked so
+  that a normal throw reaches the pins at about 4 degrees. In 216 throws spread over the lane, a half
+  spin struck 43 times and no spin 25.
