@@ -518,6 +518,11 @@ header {
 }
 
 @media (max-width: 48rem) {
+  /* The buttons stack here, so the panel below is taller. */
+  .over {
+    max-height: calc(100vh - 17rem);
+  }
+
   .over .row {
     flex-wrap: wrap;
   }
