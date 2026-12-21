@@ -60,7 +60,11 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
   };
   addEventListener('resize', fit);
 
+  let current: Quality | null = null;
   const setQuality = (quality: Quality) => {
+    // Building the shadows again is slow, and this is called for every change to any setting.
+    if (quality === current) return;
+    current = quality;
     const { shadows, ...rest } = graphics.quality[quality];
     sharpness = rest.sharpness;
     sunlight.castShadow = shadows > 0;
