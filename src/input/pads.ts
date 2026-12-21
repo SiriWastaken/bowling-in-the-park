@@ -20,12 +20,13 @@ export interface PadNews {
   confirm: boolean;
   back: boolean;
   pause: boolean;
+  replay: boolean;
   /** Steps through a menu: up and down, left and right. */
   down: number;
   across: number;
 }
 
-const BUTTONS = ['confirm', 'back', 'pause'] as const;
+const BUTTONS = ['confirm', 'back', 'pause', 'replay'] as const;
 /** The four-way pad on controllers with the standard layout. */
 const ARROWS = { up: 12, down: 13, left: 14, right: 15 };
 
@@ -49,7 +50,7 @@ export function createRepeater(first = 0.4, next = 0.15) {
 
 /** Looks at the controllers once per frame. */
 export function createPadReader(pads: () => readonly Pad[] = connectedPads) {
-  let before = { confirm: true, back: true, pause: true };
+  let before = { confirm: true, back: true, pause: true, replay: true };
   const down = createRepeater();
   const across = createRepeater();
 

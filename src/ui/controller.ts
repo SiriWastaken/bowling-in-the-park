@@ -22,6 +22,7 @@ const ACTIONS: [Action, string][] = [
   ['spin', 'Spin'],
   ['throw', 'Throw'],
   ['pause', 'Pause'],
+  ['replay', 'Watch again'],
   ['menu', 'Up and down in menus'],
   ['confirm', 'Choose'],
   ['back', 'Go back'],

@@ -102,6 +102,7 @@ test('a controller with an unknown layout has to be set up first', async ({ page
   await push(3);
   await pad.press(4);
   await pad.press(8);
+  await pad.press(6);
   await push(1);
   await pad.press(2);
   await pad.press(3);

@@ -55,3 +55,17 @@ test('a setting that is newer than what was saved gets its default, and the rest
   const saved = JSON.stringify({ version: 1, pads, tutorialSeen: true });
   expect(parseSettings(saved)).toEqual({ ...defaultSettings, pads, tutorialSeen: true });
 });
+
+test('a controller set up before there was a replay button keeps its setup', () => {
+  const { replay, ...before } = standardBindings;
+  const read = (bindings: object) =>
+    parseSettings(JSON.stringify({ version: 1, pads: { Odd: bindings } })).pads.Odd;
+  expect(read(before)).toEqual({ ...before, replay });
+  // Its usual button is throwing the ball here, so it takes the next free one.
+  expect(read({ ...before, throw: 3, back: 4 })).toEqual({
+    ...before,
+    throw: 3,
+    back: 4,
+    replay: 5,
+  });
+});

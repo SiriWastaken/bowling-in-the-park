@@ -1,4 +1,4 @@
-import { isBindings, type SavedBindings } from './input/gamepad';
+import { addReplay, isBindings, type SavedBindings } from './input/gamepad';
 
 export const defaultSettings = {
   quality: 'high' as 'low' | 'medium' | 'high',
@@ -53,6 +53,11 @@ export function parseSettings(text: string | null, defaults = defaultSettings): 
     return { ...defaults };
   }
   if (!isObject(saved) || saved.version !== VERSION) return { ...defaults };
+  if (isObject(saved.pads)) {
+    saved.pads = Object.fromEntries(
+      Object.entries(saved.pads).map(([pad, bindings]) => [pad, addReplay(bindings)]),
+    );
+  }
   const usable = Object.entries(saved).filter(
     ([key, value]) => key in defaults && fits(key as keyof Settings, value),
   );

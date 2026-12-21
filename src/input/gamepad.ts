@@ -17,6 +17,8 @@ export interface Bindings {
   confirm: number;
   back: number;
   pause: number;
+  /** Shows the last throw again. */
+  replay: number;
 }
 
 /** The left stick, right stick and right trigger of a controller with the standard layout. */
@@ -28,6 +30,7 @@ export const standardBindings: Bindings = {
   confirm: 0,
   back: 1,
   pause: 9,
+  replay: 3,
 };
 
 /** The parts of the browser's `Gamepad` this file reads. */
@@ -103,6 +106,18 @@ export function rebind(bindings: Bindings, action: Action, input: Stick | number
     isSameInput(bindings[key], input),
   );
   return { ...bindings, ...(other && { [other]: bindings[action] }), [action]: input };
+}
+
+/**
+ * Brings bindings from before there was a replay button up to date. It gets a button that has no other
+ * job, so nothing the player chose changes.
+ */
+export function addReplay(saved: unknown): unknown {
+  if (typeof saved !== 'object' || saved === null || 'replay' in saved) return saved;
+  const taken: unknown[] = Object.values(saved);
+  let replay = standardBindings.replay;
+  while (taken.includes(replay)) replay++;
+  return { ...saved, replay };
 }
 
 const isCount = (value: unknown) => Number.isInteger(value) && Number(value) >= 0;
