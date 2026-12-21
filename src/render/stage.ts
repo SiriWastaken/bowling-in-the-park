@@ -26,6 +26,9 @@ export interface Stage {
   render(): void;
 }
 
+/** Meters of shadow to each side of the middle of the lane, along the lane. */
+const SHADOW_REACH = 18;
+
 /** Shadows falling on round things get a ragged edge, so those only cast them. */
 const isRound = (shape: BufferGeometry) =>
   shape instanceof SphereGeometry ||
@@ -44,8 +47,13 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
   sunlight.position.set(-10, 14, 8);
   // The shadow area covers the lane, the machine and the nearest trees.
   sunlight.target.position.set(0, 0, -9);
-  Object.assign(sunlight.shadow.camera, { left: -18, right: 18, top: 12, bottom: -12, far: 60 });
-  sunlight.shadow.normalBias = 0.02;
+  Object.assign(sunlight.shadow.camera, {
+    left: -SHADOW_REACH,
+    right: SHADOW_REACH,
+    top: 12,
+    bottom: -12,
+    far: 60,
+  });
   scene.add(sunlight.target, sunlight, new HemisphereLight(sky, ground, fill));
 
   const { fov, near, far } = graphics.camera;
@@ -69,6 +77,8 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
     sharpness = rest.sharpness;
     sunlight.castShadow = shadows > 0;
     sunlight.shadow.mapSize.set(shadows, shadows / 2);
+    // Two dots of the shadow map, in meters. Any less and lit walls get stripes.
+    if (shadows > 0) sunlight.shadow.normalBias = (2 * SHADOW_REACH * 2) / shadows;
     // The old shadow map keeps its size until it is thrown away.
     sunlight.shadow.map?.dispose();
     sunlight.shadow.map = null;
