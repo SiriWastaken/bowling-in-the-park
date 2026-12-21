@@ -35,6 +35,15 @@ const isRound = (shape: BufferGeometry) =>
   shape instanceof LatheGeometry ||
   shape instanceof TorusGeometry;
 
+/** Lets everything in a thing cast shadows, and catch them where that looks right. */
+export function shade(thing: Object3D) {
+  thing.traverse((part) => {
+    const drawn = part instanceof Mesh && part.material instanceof MeshToonMaterial;
+    part.castShadow = drawn;
+    part.receiveShadow = drawn && !isRound(part.geometry);
+  });
+}
+
 /** Sets up the renderer, scene and camera on a canvas that fills the page. */
 export function createStage(canvas: HTMLCanvasElement): Stage {
   const renderer = new WebGLRenderer({ canvas, antialias: true });
@@ -87,11 +96,7 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
   fit();
 
   const add = (thing: Object3D) => {
-    thing.traverse((part) => {
-      const drawn = part instanceof Mesh && part.material instanceof MeshToonMaterial;
-      part.castShadow = drawn;
-      part.receiveShadow = drawn && !isRound(part.geometry);
-    });
+    shade(thing);
     scene.add(thing);
   };
 
