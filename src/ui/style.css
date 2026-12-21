@@ -1,3 +1,8 @@
+@font-face {
+  font-family: 'Titan One';
+  src: url('../../assets/fonts/titan-one.woff2') format('woff2');
+}
+
 html,
 body {
   height: 100%;
@@ -16,7 +21,7 @@ body {
 #result,
 #hint {
   color: #fff6e3;
-  font-family: 'Arial Rounded MT Bold', ui-rounded, 'Varela Round', 'Trebuchet MS', sans-serif;
+  font-family: 'Titan One', ui-rounded, 'Trebuchet MS', sans-serif;
   /* An ink outline drawn behind the letters, to match the outlines in the scene. */
   -webkit-text-stroke: 0.22em #43233a;
   paint-order: stroke fill;

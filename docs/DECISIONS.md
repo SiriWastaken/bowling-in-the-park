@@ -40,5 +40,6 @@ through the lint tools. Neither ends up in the game.
   there so the game is pleasant to work on. The art direction is still to be chosen, and the colors
   are all in `src/config/graphics.ts` so they are easy to replace.
 - **The machine has a face, a ribbon and a bow.** It was a gift, and the pins stand in its mouth.
-- **Text uses fonts already on the computer.** Shipping one would add an asset, and assets here are CC0
-  only.
+- **Text is set in Titan One.** It is chunky enough to sit next to the outlines and its numbers stay
+  readable on the scoreboard. It is one file in `assets/fonts`, so there is no font package to keep
+  up to date. Its license ships with the game in `licenses/`.
