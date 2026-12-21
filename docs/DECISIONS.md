@@ -13,7 +13,7 @@ sources:
   - code: src/obstacles/solve.ts
   - code: src/modes/park-rules.ts
   - code: scripts/check.mjs
-verified_at: e11fabd
+verified_at: 78ea825
 ---
 
 # Decisions

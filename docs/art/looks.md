@@ -13,7 +13,7 @@ sources:
   - code: src/render/toon.ts
   - code: src/render/outline.ts
   - code: src/config/graphics.ts
-verified_at: 9078094
+verified_at: 78ea825
 ---
 
 # Three looks to choose from
