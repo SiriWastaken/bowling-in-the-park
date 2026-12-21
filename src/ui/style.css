@@ -42,3 +42,19 @@ body {
   font-size: clamp(2.5rem, 9vw, 5.5rem);
   line-height: 1;
 }
+
+#result svg {
+  display: block;
+  width: 1.6em;
+  margin: 0.15em auto 0;
+}
+
+#result circle {
+  fill: #43233a;
+  stroke: #43233a;
+  stroke-width: 0.035;
+}
+
+#result circle.standing {
+  fill: #fff6e3;
+}
