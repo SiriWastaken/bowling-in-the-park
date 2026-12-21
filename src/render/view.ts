@@ -1,15 +1,28 @@
-import { Group, type Object3D } from 'three';
-import type { RigidBody } from '@dimforge/rapier3d-compat';
+import { Group, type Object3D, Quaternion, Vector3 } from 'three';
 import type { Bowling } from '../sim/bowling';
+import { type Moment, POSE, readPoses } from '../sim/recording';
 import { createBall } from './ball';
 import { createLane } from './lane';
 import { createMachine } from './machine';
 import { createPark } from './park';
 import { createPin } from './pin';
 
-function follow(drawing: Object3D, body: RigidBody) {
-  drawing.position.copy(body.translation());
-  drawing.quaternion.copy(body.rotation());
+/** Nothing moves this many meters in one step. It was put somewhere else, so it must not glide. */
+const JUMP = 0.3;
+
+const place = new Vector3();
+const turn = new Quaternion();
+
+/** Puts a drawing where its body was at a moment. */
+function follow(drawing: Object3D, { from, to, mix }: Moment, body: number) {
+  const start = body * POSE;
+  drawing.position.fromArray(from, start);
+  drawing.quaternion.fromArray(from, start + 3);
+  place.fromArray(to, start);
+  turn.fromArray(to, start + 3);
+  const share = drawing.position.distanceTo(place) > JUMP ? 1 : mix;
+  drawing.position.lerp(place, share);
+  drawing.quaternion.slerp(turn, share);
 }
 
 /** Draws the park with one lane in it and keeps it matching the simulation. */
@@ -19,16 +32,16 @@ export function createView(bowling: Bowling) {
   const machine = createMachine();
   const group = new Group().add(createPark(), createLane(), machine.group, ball.group, ...pins);
 
-  const update = () => {
-    follow(ball.group, bowling.ball);
+  /** Draws a moment. Steps are further apart than frames in slow motion, so it can be between two. */
+  const update = (moment: Moment) => {
+    follow(ball.group, moment, 0);
     machine.lookAt(ball.group.position);
-    bowling.pins.forEach((body, i) => {
-      const pin = pins[i];
-      if (!pin) return;
-      pin.visible = body.isEnabled();
-      follow(pin, body);
+    pins.forEach((pin, i) => {
+      pin.visible = bowling.pins[i]?.isEnabled() ?? false;
+      follow(pin, moment, i + 1);
     });
   };
-  update();
+  const now = readPoses(bowling);
+  update({ from: now, to: now, mix: 0 });
   return { group, update, setBallColor: ball.setColor };
 }
