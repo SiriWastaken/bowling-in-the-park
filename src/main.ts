@@ -352,7 +352,13 @@ function frame(now: number) {
   showReplay();
   showHint();
   lane.view.update(lane.director.moment);
-  lane.moveCamera(lane.bowling, lane.director.isReplaying, seconds, settings.current.reducedMotion);
+  lane.moveCamera(
+    lane.bowling,
+    lane.director.impacts,
+    lane.director.isReplaying,
+    seconds,
+    settings.current.reducedMotion,
+  );
   stage.render();
   requestAnimationFrame(frame);
 }

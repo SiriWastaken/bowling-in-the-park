@@ -1,7 +1,9 @@
 import { MathUtils, type PerspectiveCamera, Vector3 } from 'three';
+import { feel } from '../config/feel';
 import { graphics } from '../config/graphics';
 import { physics } from '../config/physics';
 import type { Bowling } from '../sim/bowling';
+import type { Impact } from '../sim/impacts';
 
 /** `aim` waits behind the ball, `follow` rides along, `deck` watches the pins. */
 export type Shot = 'aim' | 'follow' | 'deck' | 'replay';
@@ -49,7 +51,29 @@ function viewOf(shot: Shot, ballZ: number, aspect: number): View {
 export function createCameraman(camera: PerspectiveCamera) {
   const now = viewOf('aim', 0, 1);
   let last: Shot | null = null;
-  return (bowling: Bowling, isReplaying: boolean, seconds: number, still: boolean) => {
+  /** How much it shakes, 0 to 1, and for how long it has. */
+  let shaking = 0;
+  let time = 0;
+
+  const shake = (seconds: number) => {
+    const { move, turn, fade } = graphics.shake;
+    time += seconds;
+    shaking = Math.max(0, shaking - seconds / fade);
+    // Squared, so small knocks barely show. The waves are out of step, which keeps it from swaying.
+    const size = shaking ** 2;
+    camera.position.x += Math.sin(time * 71) * move * size;
+    camera.position.y += Math.sin(time * 83 + 1) * move * size;
+    camera.rotateZ(MathUtils.degToRad(Math.sin(time * 59 + 2) * turn * size));
+  };
+
+  /** @param impacts Pins hit since the last frame. */
+  return (
+    bowling: Bowling,
+    impacts: Impact[],
+    isReplaying: boolean,
+    seconds: number,
+    still: boolean,
+  ) => {
     const shot = shotFor(bowling, isReplaying, still);
     const next = viewOf(shot, bowling.ball.translation().z, camera.aspect);
     const isCut = still || last === null || (shot !== last && [shot, last].includes('replay'));
@@ -59,6 +83,11 @@ export function createCameraman(camera: PerspectiveCamera) {
     last = shot;
     camera.position.copy(now.from);
     camera.lookAt(now.to);
+    for (const { force } of impacts)
+      shaking = Math.max(shaking, Math.min(1, force / feel.impact.full));
+    // While aiming, a shake would move the ball away from under the mouse.
+    if (still || shot === 'aim') shaking = 0;
+    shake(seconds);
   };
 }
 

@@ -27,6 +27,14 @@ export const graphics = {
     /** Meters sideways after one meter at full spin. More than the ball does, so it can be seen. */ bend: 0.12,
   },
   light: { sun: '#fff0cf', sunPower: 2.6, sky: '#d9f3ee', ground: '#c9a86a', fill: 1.5 },
+  /** The camera shakes when pins are hit hard. Never with reduced motion. */
+  shake: {
+    /** Meters, and degrees, at the very most. */
+    move: 0.05,
+    turn: 1.1,
+    /** Seconds until it is still again after the hardest hit. */
+    fade: 0.7,
+  },
   camera: {
     fov: 38,
     near: 0.1,
