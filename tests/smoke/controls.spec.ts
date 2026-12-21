@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import { skipDrawing } from './start';
+import { plugIn, skipDrawing } from './start';
 
 const hint = (page: Page) => page.locator('#hint');
 
@@ -48,34 +48,6 @@ test('the keyboard is enough to practice, pause and leave', async ({ page }) => 
   await page.getByRole('button', { name: 'Leave this game' }).press('Enter');
   await expect(page.getByRole('button', { name: 'Play' })).toBeFocused();
 });
-
-/** Plugs in a made-up controller and returns a way to use it. */
-async function plugIn(page: Page, mapping = 'standard') {
-  await page.addInitScript((layout) => {
-    const buttons = Array.from({ length: 17 }, () => ({ value: 0, pressed: false }));
-    const pad = { id: 'Made-up pad', mapping: layout, axes: [0, 0, 0, 0], buttons };
-    Object.assign(window, { pad });
-    navigator.getGamepads = () => [pad] as unknown as Gamepad[];
-  }, mapping);
-  const set = async (kind: 'axes' | 'buttons', index: number, value: number, time = 100) => {
-    await page.evaluate(
-      ([kind, index, value]) => {
-        const { pad } = window as unknown as { pad: Record<string, unknown[]> };
-        const list = pad[kind] ?? [];
-        list[index] = kind === 'axes' ? value : { value, pressed: value > 0 };
-      },
-      [kind, index, value] as const,
-    );
-    await page.clock.runFor(time);
-  };
-  return {
-    set,
-    press: async (button: number) => {
-      await set('buttons', button, 1);
-      await set('buttons', button, 0);
-    },
-  };
-}
 
 test('a controller can open practice, throw and pause', async ({ page }) => {
   await skipDrawing(page);
