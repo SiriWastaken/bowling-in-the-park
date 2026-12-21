@@ -27,6 +27,13 @@ export const gameplay = {
     swingTime: 3,
   },
 
+  pad: {
+    /** Sticks rarely rest at exactly zero. Anything below this counts as the middle. */
+    deadZone: 0.15,
+    /** How far down a button or trigger has to be. */
+    press: 0.3,
+  },
+
   players: {
     most: 8,
     nameLength: 12,
