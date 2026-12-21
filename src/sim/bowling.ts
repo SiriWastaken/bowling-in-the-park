@@ -1,9 +1,11 @@
 import RAPIER, { type RigidBody, type Vector, type World } from '@dimforge/rapier3d-compat';
 import { physics } from '../config/physics';
+import type { Course } from '../obstacles/course';
 import { addBall, catchGutterBall, oilBall, placeBall, release, type Throw } from './ball';
 import { isDown, isOffLane } from './fallen';
 import { addLane } from './lane';
 import { laneEnd, pinSpots } from './layout';
+import { type News, Obstacles } from './obstacles';
 import { addPins, dropPins, holdPins } from './pins';
 import { hasSettled, startSettle, trackSettle } from './settle';
 
@@ -18,8 +20,16 @@ const size = ({ x, y, z }: Vector) => Math.hypot(x, y, z);
 const isMoving = (body: RigidBody) =>
   size(body.linvel()) > physics.settle.speed || size(body.angvel()) > physics.settle.spin;
 
-/** Looks at the pins still up after a throw and says whether to set ten new ones. */
-export type Judge = (standing: boolean[]) => boolean;
+/** What a lane asks the game that is played on it. */
+export interface House {
+  /** Looks at the pins still up after a throw, and says whether to set ten new ones. */
+  judge(standing: boolean[], points: number): boolean;
+  /** What stands in the way of the next rack of ten pins. */
+  course(): Course;
+}
+
+/** Nothing in the way, and ten new pins every time. */
+const EMPTY: House = { judge: () => true, course: () => [] };
 
 /** One lane with a ball and ten pins. Knows nothing about players, frames or drawing. */
 export class Bowling {
@@ -30,19 +40,26 @@ export class Bowling {
   private settle = startSettle();
   private phaseTime = 0;
   private newPins = true;
+  /** Seconds since the lane was built. The moving obstacles go by it. */
+  private clock = 0;
+  private obstacles: Obstacles;
+  /** What the obstacles did in the last step. */
+  news: News[] = [];
+  /** Points collected during this throw. */
+  points = 0;
+  private readonly house: House;
 
-  /** Without a judge every throw gets ten new pins. Given another lane, it starts out as its twin. */
-  constructor(
-    private readonly judge: Judge = () => true,
-    twin?: Bowling,
-  ) {
+  /** Given another lane, it starts out as its twin. */
+  constructor(house: Partial<House> = {}, twin?: Bowling) {
+    this.house = { ...EMPTY, ...house };
     if (twin) {
       const world = RAPIER.World.restoreSnapshot(twin.world.takeSnapshot());
       this.world = world;
       this.ball = world.getRigidBody(twin.ball.handle);
       this.pins = twin.pins.map((pin) => world.getRigidBody(pin.handle));
-      const { phase, settle, phaseTime, newPins } = twin;
-      Object.assign(this, { phase, settle, phaseTime, newPins });
+      this.obstacles = new Obstacles(world, twin.course, twin.obstacles);
+      const { phase, settle, phaseTime, newPins, clock, points } = twin;
+      Object.assign(this, { phase, settle, phaseTime, newPins, clock, points });
       return;
     }
     this.world = new RAPIER.World({ x: 0, y: -physics.gravity, z: 0 });
@@ -50,6 +67,17 @@ export class Bowling {
     addLane(this.world);
     this.ball = addBall(this.world);
     this.pins = addPins(this.world);
+    this.obstacles = new Obstacles(this.world, this.house.course());
+  }
+
+  /** What is in the way now. */
+  get course(): Course {
+    return this.obstacles.course;
+  }
+
+  /** Everything that can move: the ball, the ten pins, and then the obstacles in order. */
+  get bodies(): RigidBody[] {
+    return [this.ball, ...this.pins, ...this.obstacles.bodies];
   }
 
   /** Slides the waiting ball sideways while the player lines up. */
@@ -62,6 +90,7 @@ export class Bowling {
     if (this.phase !== 'ready') return false;
     release(this.ball, wanted);
     this.settle = startSettle();
+    this.points = 0;
     this.enter('rolling');
     return true;
   }
@@ -86,18 +115,23 @@ export class Bowling {
    * run ahead and tell what is about to happen. It has no judge, so nothing on it is ever scored.
    */
   copy(): Bowling {
-    return new Bowling(undefined, this);
+    return new Bowling({}, this);
   }
 
   /** Moves everything forward by one `physics.timestep`. */
   step() {
     oilBall(this.ball);
     catchGutterBall(this.ball);
+    this.clock += physics.timestep;
+    this.news = this.obstacles.act(this.ball, this.clock);
+    const before = this.ball.linvel();
     this.world.step();
+    this.news.push(...this.obstacles.bumps(this.ball, before));
+    for (const { points } of this.news) this.points += points;
     if (this.phase === 'rolling') {
       this.settle = trackSettle(this.settle, this.isBusy(), physics.timestep);
       if (hasSettled(this.settle)) {
-        this.newPins = this.judge(this.standing);
+        this.newPins = this.house.judge(this.standing, this.points);
         this.enter('settled');
       }
     }
@@ -119,6 +153,9 @@ export class Bowling {
   private clearFallen() {
     const standing = this.standing;
     this.pins.forEach((pin, i) => pin.setEnabled(this.newPins || standing[i] === true));
+    if (!this.newPins) return;
+    this.obstacles.remove();
+    this.obstacles = new Obstacles(this.world, this.house.course());
   }
 
   private setPins() {

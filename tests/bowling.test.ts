@@ -84,7 +84,7 @@ test('a ball that drops into the gutter never counts a pin', () => {
 });
 
 test('the second ball faces the pins the first one left, where it left them', () => {
-  const bowling = new Bowling(() => false);
+  const bowling = new Bowling({ judge: () => false });
   bowling.throwBall({ x: 0.35, power: 0.6, angle: 0 });
   while (bowling.phase === 'rolling') bowling.step();
   const left = bowling.standing;
@@ -104,10 +104,12 @@ test('the second ball faces the pins the first one left, where it left them', ()
 
 test('bowling a whole game feeds the rules throws they accept', () => {
   let match: Match = [createPlayer('Ada', '#fff'), createPlayer('Bo', '#fff')];
-  const bowling = new Bowling((standing) => {
-    const outcome = recordThrow(match, standing);
-    match = outcome.match;
-    return outcome.newPins;
+  const bowling = new Bowling({
+    judge: (standing) => {
+      const outcome = recordThrow(match, standing);
+      match = outcome.match;
+      return outcome.newPins;
+    },
   });
   for (let i = 0; whoseTurn(match) !== null; i++) {
     bowling.throwBall({ x: ((i * 7) % 9) / 15 - 0.27, power: (i % 4) / 3, angle: 0 });

@@ -1,4 +1,3 @@
-import type { RigidBody } from '@dimforge/rapier3d-compat';
 import { physics } from '../config/physics';
 import type { Bowling } from './bowling';
 
@@ -8,12 +7,12 @@ export const POSE = 7;
 /** The height written down for something that has been taken away. Nothing real gets that low. */
 const AWAY = -50;
 
-/** Where the ball and then the ten pins are, `POSE` numbers each. */
+/** Where the ball, the ten pins and the obstacles are, `POSE` numbers each. */
 export type Poses = Float32Array;
 
-export function readPoses({ ball, pins }: Bowling): Poses {
-  const poses = new Float32Array((pins.length + 1) * POSE);
-  [ball, ...pins].forEach((body: RigidBody, i) => {
+export function readPoses({ bodies }: Bowling): Poses {
+  const poses = new Float32Array(bodies.length * POSE);
+  bodies.forEach((body, i) => {
     const place = body.translation();
     const turn = body.rotation();
     poses.set(

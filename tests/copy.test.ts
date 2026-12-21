@@ -17,7 +17,7 @@ const ending = ({ ball, pins }: Bowling) =>
 test('a copy made mid-throw ends exactly like the original, second balls included', () => {
   let count = 0;
   // Keeps the pins that are left every other time.
-  const bowling = new Bowling(() => count++ % 2 === 1);
+  const bowling = new Bowling({ judge: () => count++ % 2 === 1 });
   for (const wanted of throws) {
     bowling.throwBall(wanted);
     const copy = bowling.copy();

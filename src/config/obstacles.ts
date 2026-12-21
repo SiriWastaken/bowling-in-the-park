@@ -56,7 +56,7 @@ export const obstacles = {
     /** Length of lane the wind blows across. */
     length: 2,
     /** Meters per second, per second. */
-    push: 1.3,
+    push: 0.6,
   },
   booster: { cost: 1, from: 1, width: 0.36, length: 0.8, push: 16, fastest: 12 },
   /** Break. The ball keeps the `keeps` share of its speed. */

@@ -80,7 +80,7 @@ const wantsReplay = () => settings.current.replays && !(game instanceof Tutorial
 
 /** A lane and everything that depends on its measurements. */
 function openLane() {
-  const bowling = new Bowling((standing) => game?.judge(standing) ?? true);
+  const bowling = new Bowling({ judge: (standing) => game?.judge(standing) ?? true });
   const view = createView(bowling);
   stage.add(view.group);
   const director = new Director(bowling, { deserves: deservesMore, wantsReplay });
