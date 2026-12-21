@@ -12,10 +12,13 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "eslint": "^10.17.0",
+    "prettier": "^3.10.3",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.76.0"
   },
   "scripts": {
-    "typecheck": "tsc"
+    "typecheck": "tsc",
+    "format": "prettier --write .",
+    "lint": "eslint --cache --cache-location node_modules/.cache/eslint/ . && prettier --check --log-level warn ."
   }
 }

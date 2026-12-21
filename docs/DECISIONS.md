@@ -6,7 +6,8 @@ Why the project is the way it is. Newest entries go at the bottom of each sectio
 
 Every package needs a reason to be here and a license that works with the GPL.
 
-| Package | License | Why |
-| --- | --- | --- |
-| `typescript` 6.0 | Apache-2.0 | Strict types. Held at 6.0 because `typescript-eslint` does not support 7 yet. |
-| `eslint`, `@eslint/js`, `typescript-eslint` | MIT | Lint rules, including the one that keeps the scoring code away from graphics and physics. |
+| Package                                     | License    | Why                                                                                       |
+| ------------------------------------------- | ---------- | ----------------------------------------------------------------------------------------- |
+| `typescript` 6.0                            | Apache-2.0 | Strict types. Held at 6.0 because `typescript-eslint` does not support 7 yet.             |
+| `eslint`, `@eslint/js`, `typescript-eslint` | MIT        | Lint rules, including the one that keeps the scoring code away from graphics and physics. |
+| `prettier`                                  | MIT        | One code style, no arguments about it.                                                    |
