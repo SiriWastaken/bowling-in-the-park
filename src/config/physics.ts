@@ -47,6 +47,15 @@ export const physics = {
   pins: {
     /** Center to center. */
     spacing: 0.305,
+    mass: 1.5,
+    /** Height of the narrowest point. Has to match a row in the outline. */
+    neck: 0.254,
+    /** Share of the mass above the neck. More makes pins tip more easily. */
+    headShare: 0.16,
+    friction: 0.4,
+    restitution: 0.45,
+    /** Slows the endless rolling a perfectly round pin would do. */
+    spinDamping: 0.4,
     /**
      * The outline of a pin from its base up. The drawing and the collision shape both use it, so
      * what you see is what the ball hits.

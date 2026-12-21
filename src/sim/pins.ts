@@ -1,0 +1,39 @@
+import RAPIER, { type RigidBody, type World } from '@dimforge/rapier3d-compat';
+import { physics } from '../config/physics';
+import { pinSpots } from './layout';
+
+/** Points around the pin for each ring of its outline. */
+const SIDES = 16;
+
+function hull(rings: typeof physics.pins.profile) {
+  const points = rings.flatMap(({ y, r }) =>
+    Array.from({ length: SIDES }, (_, i) => {
+      const angle = (i / SIDES) * Math.PI * 2;
+      return [Math.cos(angle) * r, y, Math.sin(angle) * r];
+    }).flat(),
+  );
+  const shape = RAPIER.ColliderDesc.convexHull(new Float32Array(points));
+  if (!shape) throw new Error('The pin outline does not make a solid shape');
+  return shape;
+}
+
+/** Sets up ten pins. Each body's origin is the middle of its base. */
+export function addPins(world: World): RigidBody[] {
+  const { profile, neck, mass, headShare, friction, restitution, spinDamping } = physics.pins;
+  // A hull cannot curve inwards, so a pin is one hull below the neck and one above.
+  const parts = [
+    hull(profile.filter(({ y }) => y <= neck)).setMass(mass * (1 - headShare)),
+    hull(profile.filter(({ y }) => y >= neck)).setMass(mass * headShare),
+  ].map((part) => part.setFriction(friction).setRestitution(restitution));
+
+  return pinSpots().map(({ x, z }) => {
+    const body = world.createRigidBody(
+      RAPIER.RigidBodyDesc.dynamic()
+        .setTranslation(x, 0, z)
+        .setAngularDamping(spinDamping)
+        .setCcdEnabled(true),
+    );
+    for (const part of parts) world.createCollider(part, body);
+    return body;
+  });
+}
