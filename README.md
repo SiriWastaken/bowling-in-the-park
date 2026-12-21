@@ -16,6 +16,20 @@ npm install && npm run dev
 
 Then open the address it prints. A short tutorial shows you how to bowl.
 
+## Ways to play
+
+| Mode       | What it is                                                    |
+| ---------- | ------------------------------------------------------------- |
+| Classic    | Ten frames, ten pins and nothing in the way                   |
+| Bumpers    | Classic with rails over the gutters                           |
+| Park Rules | Classic with the park on the lane, and more of it every frame |
+| Practice   | One bowler, ten new pins for every throw and no score         |
+
+Park Rules puts flower pots, hedges, ducks, roundabouts, mud, trampolines, fans, speed pads, crates and
+fences between you and the pins. A star is worth 5 bonus points and a hoop 10. Every frame has its own
+lane, the same one for everybody, and there is always a way through. Add `?seed=5` to the address, or any
+other number, to get the same lanes again.
+
 ## Controls
 
 |                 | Move and aim                                | Power              | Spin          |
