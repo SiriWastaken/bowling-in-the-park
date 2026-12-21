@@ -118,3 +118,26 @@ test('bowling a whole game feeds the rules throws they accept', () => {
   for (const { rolls } of match) expect(totals(rolls)[9]).toBeGreaterThan(20);
   // Forty throws take a while when the computer is busy with something else.
 });
+
+test('with bumpers up no throw ends in the gutter, and they are not a trampoline', () => {
+  const { width } = physics.lane;
+  for (const [x, angle, power, spin] of [
+    [0.4, 4, 1, 0],
+    [-0.4, -4, 0.5, 0],
+    [0, 4, 0.2, 1],
+    [0.3, 3, 0, -1],
+  ] as const) {
+    const bowling = new Bowling({ hasBumpers: true });
+    bowling.throwBall({ x, angle, power, spin });
+    let hop = 0;
+    while (bowling.ball.translation().z > -physics.lane.length && bowling.phase === 'rolling') {
+      bowling.step();
+      hop = Math.max(hop, bowling.ball.translation().y - physics.ball.radius);
+      expect(Math.abs(bowling.ball.translation().x)).toBeLessThan(width / 2);
+    }
+    while (bowling.phase === 'rolling') bowling.step();
+    expect(hop).toBeLessThan(0.05);
+    expect(bowling.fallen).toBeGreaterThan(0);
+    bowling.dispose();
+  }
+});

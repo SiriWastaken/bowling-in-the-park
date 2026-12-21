@@ -38,6 +38,8 @@ export const physics = {
     /** USBC: 3 1/2 inches beside the back row. Real gutters start shallower. */
     depth: 3.5 * inch,
   },
+  /** Rails that fill the gutters when they are up. An estimate: soft enough to not shoot the ball back. */
+  bumpers: { height: 0.16, friction: 0.1, restitution: 0.45 },
   /** The machine around the pins. Its floor is the ground the lane stands on. */
   pit: {
     length: 1.2,

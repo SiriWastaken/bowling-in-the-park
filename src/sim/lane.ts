@@ -16,8 +16,8 @@ function addBox(world: World, surface: Surface, [x0, x1]: Range, [y0, y1]: Range
 }
 
 /** Builds everything that never moves. */
-export function addLane(world: World) {
-  const { lane, gutter, pit, ground } = physics;
+export function addLane(world: World, hasBumpers: boolean) {
+  const { lane, gutter, bumpers, pit, ground } = physics;
   const half = lane.width / 2;
   const outer = half + gutter.width;
   // One piece on purpose. A ball crossing from one box to the next trips on the seam and jumps.
@@ -27,6 +27,16 @@ export function addLane(world: World) {
     const across = (a: number, b: number) => [a * side, b * side].sort((p, q) => p - q) as Range;
     addBox(world, lane, across(half, outer), [-pit.depth, -gutter.depth], [laneEnd(), 0]);
     addBox(world, lane, across(outer, outer + pit.wall), [-pit.depth, 0], [laneEnd(), 0]);
+    // They stop at the head pin, so that pins can still fly off the side walls.
+    if (hasBumpers) {
+      addBox(
+        world,
+        bumpers,
+        across(half, outer),
+        [-gutter.depth, bumpers.height],
+        [-lane.length, 0],
+      );
+    }
   }
 
   const front = -lane.length + pit.lead;
