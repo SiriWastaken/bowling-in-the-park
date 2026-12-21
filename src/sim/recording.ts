@@ -1,0 +1,53 @@
+import type { RigidBody } from '@dimforge/rapier3d-compat';
+import { physics } from '../config/physics';
+import type { Bowling } from './bowling';
+
+/** Numbers kept for each body: three for its place and four for its rotation. */
+export const POSE = 7;
+
+/** Where the ball and then the ten pins are, `POSE` numbers each. */
+export type Poses = Float32Array;
+
+export function readPoses({ ball, pins }: Bowling): Poses {
+  const poses = new Float32Array((pins.length + 1) * POSE);
+  [ball, ...pins].forEach((body: RigidBody, i) => {
+    const place = body.translation();
+    const turn = body.rotation();
+    poses.set([place.x, place.y, place.z, turn.x, turn.y, turn.z, turn.w], i * POSE);
+  });
+  return poses;
+}
+
+/** A moment between two steps. `mix` is how far it is from the first to the second, 0 to 1. */
+export interface Moment {
+  from: Poses;
+  to: Poses;
+  mix: number;
+}
+
+/** Everything that moved during one throw, step by step. */
+export class Recording {
+  private steps: Poses[] = [];
+
+  /** Starts over with where things are when the ball is let go. */
+  start(poses: Poses) {
+    this.steps = [poses];
+  }
+
+  add(poses: Poses) {
+    this.steps.push(poses);
+  }
+
+  /** Seconds from letting go to the last step. */
+  get length(): number {
+    return Math.max(0, this.steps.length - 1) * physics.timestep;
+  }
+
+  /** The moment this many seconds after letting go, or null if nothing was recorded. */
+  at(seconds: number): Moment | null {
+    const place = Math.min(Math.max(0, seconds / physics.timestep), this.steps.length - 1);
+    const from = this.steps[Math.floor(place)];
+    const to = this.steps[Math.ceil(place)];
+    return from && to ? { from, to, mix: place % 1 } : null;
+  }
+}
