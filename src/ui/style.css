@@ -40,7 +40,7 @@ body {
   gap: 0.35em;
   align-items: center;
   justify-content: center;
-  font-size: clamp(2.5rem, 9vw, 5.5rem);
+  font-size: clamp(2.5rem, 12vmin, 5.5rem);
   line-height: 1;
   -webkit-text-stroke-width: 0.16em;
 }
