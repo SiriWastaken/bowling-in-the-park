@@ -31,4 +31,4 @@ test('a copy made mid-throw ends exactly like the original, second balls include
     while (bowling.phase !== 'ready') bowling.step();
   }
   bowling.dispose();
-}, 20_000);
+});
