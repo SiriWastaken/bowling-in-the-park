@@ -1,8 +1,9 @@
 import { gameplay } from '../config/gameplay';
 import { createPlayer, type Match } from '../rules/match';
+import { menuButton } from './dialog';
 import { element } from './element';
 
-const { most, nameLength, colors } = gameplay.players;
+const { most, nameLength } = gameplay.players;
 
 /** One line of the form. The color is a position in the list of colors. */
 interface Entry {
@@ -10,14 +11,24 @@ interface Entry {
   color: number;
 }
 
+interface SetupActions {
+  start(match: Match): void;
+  back(): void;
+  /** The ball colors to pick from. */
+  colors(): readonly { name: string; value: string }[];
+}
+
 /** The form that asks who is bowling. */
-export function createSetup(form: HTMLFormElement, start: (match: Match) => void) {
+export function createSetup(form: HTMLFormElement, { start, back, colors }: SetupActions) {
   const entries: Entry[] = [{ name: '', color: 0 }];
   const list = element('ol', 'players');
-  const add = element('button', 'add', 'Add a player');
-  add.type = 'button';
+  const add = menuButton('Add a player', () => {
+    const free = colors().findIndex((_, i) => entries.every(({ color }) => color !== i));
+    entries.push({ name: '', color: free });
+    draw();
+    list.querySelector<HTMLElement>('li:last-child input')?.focus();
+  });
   form.append(
-    element('h1', '', 'Bowling in the Park'),
     element(
       'div',
       'card',
@@ -25,12 +36,13 @@ export function createSetup(form: HTMLFormElement, start: (match: Match) => void
       list,
       add,
       element('button', 'go', 'Start bowling'),
+      menuButton('Back', back),
     ),
   );
 
   /** Moves a player to the next color. Whoever had it takes the old one, so no two match. */
   const recolor = (entry: Entry) => {
-    const next = (entry.color + 1) % colors.length;
+    const next = (entry.color + 1) % colors().length;
     const owner = entries.find(({ color }) => color === next);
     if (owner) owner.color = entry.color;
     entry.color = next;
@@ -38,7 +50,7 @@ export function createSetup(form: HTMLFormElement, start: (match: Match) => void
 
   const line = (entry: Entry, i: number) => {
     const fallback = `Player ${i + 1}`;
-    const color = colors[entry.color] ?? { name: '', value: '' };
+    const color = colors()[entry.color] ?? { name: '', value: '' };
     const ball = element('button', 'ball');
     ball.type = 'button';
     ball.style.background = color.value;
@@ -74,20 +86,14 @@ export function createSetup(form: HTMLFormElement, start: (match: Match) => void
     add.hidden = entries.length === most;
   };
 
-  add.onclick = () => {
-    const free = colors.findIndex((_, i) => entries.every(({ color }) => color !== i));
-    entries.push({ name: '', color: free });
-    draw();
-    list.querySelector<HTMLElement>('li:last-child input')?.focus();
-  };
-
   form.onsubmit = (event) => {
     event.preventDefault();
     start(
       entries.map(({ name, color }, i) =>
-        createPlayer(name.trim() || `Player ${i + 1}`, colors[color]?.value ?? ''),
+        createPlayer(name.trim() || `Player ${i + 1}`, colors()[color]?.value ?? ''),
       ),
     );
   };
   draw();
+  return { draw };
 }

@@ -7,14 +7,20 @@
     <link rel="stylesheet" href="/src/ui/style.css" />
   </head>
   <body>
-    <canvas id="game"></canvas>
+    <canvas id="game" tabindex="-1"></canvas>
     <header>
       <section id="board" hidden></section>
       <p id="hint" hidden></p>
     </header>
     <div id="result" role="status"></div>
-    <section id="finish" hidden></section>
-    <form id="setup"></form>
+    <button id="pause" aria-label="Pause" hidden></button>
+    <button id="skip" hidden>Skip this</button>
+    <section id="finish" class="screen" hidden></section>
+    <section id="menu" class="screen"></section>
+    <form id="setup" class="screen" hidden></form>
+    <dialog id="paused"></dialog>
+    <dialog id="about"></dialog>
+    <dialog id="settings"></dialog>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

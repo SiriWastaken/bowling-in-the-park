@@ -1,17 +1,27 @@
-import { listenToPointer } from './input/pointer';
+import { gameplay } from './config/gameplay';
+import { bindingsFor, standardBindings } from './input/gamepad';
+import { listenToKeyboard } from './input/keyboard';
+import { connectedPads, createPadReader } from './input/pads';
+import { createThrower } from './input/thrower';
 import { Classic } from './modes/classic';
+import { Practice } from './modes/practice';
+import { Tutorial } from './modes/tutorial';
 import { createAimArrow } from './render/aim';
 import { followBall, laneXAt } from './render/camera';
 import { createStage } from './render/stage';
 import { createView } from './render/view';
 import { createPlayer, type Match } from './rules/match';
-import { limitThrow } from './sim/ball';
 import { defaultSettings, openSettings } from './settings';
 import { Bowling, loadPhysics, type Phase } from './sim/bowling';
 import { createClock } from './sim/clock';
+import { createControllerSettings } from './ui/controller';
 import { createFinish } from './ui/finish';
+import { hintFor } from './ui/hints';
+import { createAbout, createMenu, createPause } from './ui/menu';
+import { listenForArrows, openMenu, pressFocused, stepFocus, stepValue } from './ui/navigate';
 import { createResult } from './ui/result';
 import { drawScoreboard } from './ui/scoreboard';
+import { createSettingsPanel } from './ui/settings';
 import { createSetup } from './ui/setup';
 
 function find<T extends HTMLElement>(selector: string): T {
@@ -23,23 +33,27 @@ function find<T extends HTMLElement>(selector: string): T {
 const canvas = find<HTMLCanvasElement>('#game');
 const board = find('#board');
 const hint = find('#hint');
-const setup = find<HTMLFormElement>('#setup');
+const pauseButton = find('#pause');
+const skipButton = find('#skip');
+const menuScreen = find('#menu');
+const setupScreen = find<HTMLFormElement>('#setup');
+const pausePanel = find<HTMLDialogElement>('#paused');
+const aboutPanel = find<HTMLDialogElement>('#about');
+const settingsPanel = find<HTMLDialogElement>('#settings');
 const result = createResult(find('#result'));
 
 const settings = openSettings(() => localStorage, {
   ...defaultSettings,
   reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
 });
+const colors = () =>
+  settings.current.colorSafe ? gameplay.players.safeColors : gameplay.players.colors;
 
 const stage = createStage(canvas);
-settings.watch(({ quality, reducedMotion }) => {
-  stage.setQuality(quality);
-  document.documentElement.classList.toggle('still', reducedMotion);
-});
 await loadPhysics();
 
-/** The game being played, or null while the players are being chosen. */
-let game: Classic | null = null;
+/** What is being played, or null in the menus. */
+let game: Classic | Practice | null = null;
 
 /** A lane and everything that depends on its measurements. */
 function openLane() {
@@ -52,6 +66,9 @@ function openLane() {
 let lane = openLane();
 let shown: Phase = lane.bowling.phase;
 
+const arrow = createAimArrow();
+stage.add(arrow.group);
+
 function renewLane() {
   stage.remove(lane.view.group);
   lane.bowling.dispose();
@@ -59,27 +76,125 @@ function renewLane() {
   shown = lane.bowling.phase;
 }
 
-function start(match: Match) {
-  game = new Classic(match);
-  renewLane();
-  setup.hidden = true;
-  board.hidden = false;
+const isPaused = () => document.querySelector('dialog[open]') !== null;
+const isPlaying = () => game !== null && openMenu() === null;
+const canThrow = () => isPlaying() && lane.bowling.phase === 'ready' && Boolean(game?.bowler);
+
+const keyboard = listenToKeyboard(isPlaying);
+const thrower = createThrower({
+  canvas,
+  keyboard,
+  laneXAt: (clientX) => laneXAt(stage.camera, clientX),
+  settings: () => settings.current,
+});
+
+/** Shows one screen, or none while playing. */
+function show(screen: HTMLElement | null) {
+  for (const each of [menuScreen, setupScreen]) each.hidden = each !== screen;
   finish.hide();
+  thrower.reset();
+  if (screen) stepFocus(screen, 0);
+  // Otherwise the space bar would press the button that was clicked last.
+  else canvas.focus();
+}
+
+function play(next: Classic | Practice) {
+  game = next;
+  renewLane();
+  show(null);
   nextBowler();
   showPhase(shown);
 }
 
-/** The same players with nothing scored yet. */
-const rematch = () => game && start(game.match.map(({ name, color }) => createPlayer(name, color)));
-
-const finish = createFinish(find('#finish'), rematch, () => {
+function leaveGame(screen: HTMLElement) {
   game = null;
-  finish.hide();
-  board.hidden = true;
-  setup.hidden = false;
-});
+  renewLane();
+  showPhase(shown);
+  show(screen);
+}
 
-createSetup(setup, start);
+const alone = (): Match => [createPlayer('You', colors()[0]?.value ?? '')];
+
+/** The same players with nothing scored yet. */
+const rematch = () =>
+  play(new Classic((game?.match ?? []).map(({ name, color }) => createPlayer(name, color))));
+
+/** Where to go after the tutorial. */
+let afterTutorial = setupScreen as HTMLElement;
+
+function playTutorial(next: HTMLElement) {
+  afterTutorial = next;
+  play(new Tutorial(alone()));
+}
+
+function endTutorial() {
+  settings.change({ tutorialSeen: true });
+  leaveGame(afterTutorial);
+}
+skipButton.onclick = endTutorial;
+
+const finish = createFinish(find('#finish'), rematch, () => leaveGame(setupScreen));
+
+const openSettingsPanel = () => {
+  controller.draw();
+  settingsPanel.showModal();
+};
+createMenu(menuScreen, {
+  play: () => (settings.current.tutorialSeen ? show(setupScreen) : playTutorial(setupScreen)),
+  practice: () => play(new Practice(alone())),
+  settings: openSettingsPanel,
+  about: () => aboutPanel.showModal(),
+});
+const setup = createSetup(setupScreen, {
+  start: (match) => play(new Classic(match)),
+  back: () => show(menuScreen),
+  colors,
+});
+createPause(pausePanel, {
+  settings: openSettingsPanel,
+  quit: () => {
+    pausePanel.close();
+    leaveGame(menuScreen);
+  },
+});
+createAbout(aboutPanel, () => {
+  aboutPanel.close();
+  playTutorial(menuScreen);
+});
+const controller = createControllerSettings(createSettingsPanel(settingsPanel, settings), settings);
+
+function pause() {
+  if (!isPlaying()) return;
+  thrower.reset();
+  pausePanel.showModal();
+}
+pauseButton.onclick = pause;
+pausePanel.addEventListener('close', () => {
+  if (!game) return;
+  thrower.reset();
+  canvas.focus();
+});
+// While a button is being chosen, Escape only stops that.
+settingsPanel.addEventListener('cancel', (event) => {
+  if (!controller.isListening) return;
+  event.preventDefault();
+  controller.stop();
+});
+addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape') return;
+  if (isPlaying()) {
+    event.preventDefault();
+    pause();
+  } else if (openMenu() === setupScreen) show(menuScreen);
+});
+// Keys and buttons let go somewhere else are never reported, which would throw the ball.
+addEventListener('blur', pause);
+addEventListener('gamepaddisconnected', () => {
+  if (thrower.device === 'pad') pause();
+  controller.draw();
+});
+addEventListener('gamepadconnected', controller.draw);
+listenForArrows();
 
 /** Whose line is marked on the scoreboard. Moves on once the pins are being set again. */
 let marked: number | null = null;
@@ -94,10 +209,11 @@ function nextBowler() {
 
 /** Keeps the page in step with the lane. */
 function showPhase(phase: Phase) {
+  board.hidden = !(game instanceof Classic);
   board.classList.toggle('over', phase === 'ready' && game?.turn === null);
-  hint.hidden = phase !== 'ready' || !game?.bowler;
-  if (!game) return;
-  if (phase === 'settled' && game.last) {
+  pauseButton.hidden = !game;
+  skipButton.hidden = !(game instanceof Tutorial);
+  if (phase === 'settled' && game?.last) {
     result.show(game.last, lane.bowling.standing);
     drawScoreboard(board, game.match, marked);
   } else {
@@ -105,34 +221,92 @@ function showPhase(phase: Phase) {
   }
   if (phase === 'racking') nextBowler();
   if (phase !== 'ready') return;
-  if (!game.bowler) finish.show(game.match);
-  else if (game.match.length > 1) hint.textContent = `${game.bowler.name}, pull back and let go`;
-  else hint.textContent = 'Pull back and let go';
+  if (game instanceof Tutorial && !game.lesson) endTutorial();
+  else if (game && !game.bowler) {
+    pauseButton.hidden = true;
+    finish.show(game.match);
+  }
 }
+
+/** Tells the bowler what to do, in the words of whatever they are holding. */
+function showHint() {
+  hint.hidden = !canThrow();
+  if (hint.hidden || !game) return;
+  const pad = connectedPads()[0];
+  const text = hintFor({
+    device: thrower.device,
+    stage: thrower.stage,
+    lesson: game instanceof Tutorial ? game.lesson : null,
+    bindings: (pad && bindingsFor(pad, settings.current.pads)) ?? standardBindings,
+    isStandard: pad?.mapping === 'standard',
+  });
+  const name = game.match.length > 1 ? game.bowler?.name : null;
+  const words = name ? `${name}, ${text.charAt(0).toLowerCase()}${text.slice(1)}` : text;
+  if (hint.textContent !== words) hint.textContent = words;
+}
+
+settings.watch(({ quality, reducedMotion }) => {
+  stage.setQuality(quality);
+  document.documentElement.classList.toggle('still', reducedMotion);
+});
+let palette = colors();
+settings.watch(() => {
+  const before = palette;
+  palette = colors();
+  if (palette === before) return;
+  setup.draw();
+  if (!game) return;
+  // Everyone keeps their place in the list of colors.
+  game.match = game.match.map((player) => {
+    const place = before.findIndex(({ value }) => value === player.color);
+    return { ...player, color: palette[place]?.value ?? player.color };
+  });
+  drawScoreboard(board, game.match, marked);
+  if (game.bowler) lane.view.setBallColor(game.bowler.color);
+});
 
 if (new URLSearchParams(location.search).has('dev')) {
   const { openPanel } = await import('./dev/panel');
   // New measurements need a new lane, and the game starts over with it.
-  openPanel(() => (game ? rematch() : renewLane()));
+  openPanel(() => (game instanceof Classic ? rematch() : renewLane()));
 }
 
-const arrow = createAimArrow();
-stage.add(arrow.group);
+const readPads = createPadReader();
 
-const canThrow = () => lane.bowling.phase === 'ready' && Boolean(game?.bowler);
+/** Moves through menus with a controller, and returns what it asks of a throw. */
+function usePad(seconds: number) {
+  controller.update(seconds);
+  const news = readPads(settings.current.pads, seconds);
+  if (!news || controller.isListening) return null;
+  const menu = openMenu();
+  if (!menu) {
+    if (news.pause) pause();
+    return news.controls;
+  }
+  if (news.down) stepFocus(menu, news.down);
+  if (news.across) stepValue(news.across);
+  if (news.confirm) pressFocused(menu);
+  if (news.back || (news.pause && menu === pausePanel)) {
+    if (menu instanceof HTMLDialogElement) menu.close();
+    else if (menu === setupScreen) show(menuScreen);
+  }
+  return null;
+}
 
-listenToPointer(canvas, {
-  slide: (clientX) => {
-    if (canThrow()) lane.bowling.aimFrom(laneXAt(stage.camera, clientX));
-  },
-  pull: (pull) => {
-    const aiming = pull && canThrow();
-    arrow.show(aiming ? limitThrow({ x: lane.bowling.ball.translation().x, ...pull }) : null);
-  },
-  release: (pull) => {
-    if (canThrow()) lane.bowling.throwBall({ x: lane.bowling.ball.translation().x, ...pull });
-  },
-});
+function aim(pad: ReturnType<typeof usePad>, seconds: number) {
+  if (!canThrow()) {
+    thrower.ignore();
+    return arrow.show(null);
+  }
+  const { x, aim: aimed, thrown } = thrower.update(pad, seconds);
+  lane.bowling.aimFrom(x);
+  if (game instanceof Tutorial) game.slid(x);
+  arrow.show(aimed);
+  if (!thrown) return;
+  lane.bowling.throwBall(thrown);
+  if (game instanceof Tutorial) game.threw(thrown);
+  thrower.reset();
+}
 
 const stepsFor = createClock();
 let last = performance.now();
@@ -140,11 +314,14 @@ let last = performance.now();
 function frame(now: number) {
   const seconds = (now - last) / 1000;
   last = now;
-  for (let i = stepsFor(seconds); i > 0; i--) lane.bowling.step();
+  aim(usePad(seconds), seconds);
+  if (!isPaused()) for (let i = stepsFor(seconds); i > 0; i--) lane.bowling.step();
   if (lane.bowling.phase !== shown) showPhase((shown = lane.bowling.phase));
+  showHint();
   lane.view.update();
   lane.moveCamera(seconds, settings.current.reducedMotion);
   stage.render();
   requestAnimationFrame(frame);
 }
+show(menuScreen);
 requestAnimationFrame(frame);

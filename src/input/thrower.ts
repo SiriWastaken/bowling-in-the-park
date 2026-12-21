@@ -54,6 +54,8 @@ export function createThrower({ canvas, keyboard, laneXAt, settings }: Parts) {
       pull = released = null;
       keyboard.clear();
     },
+    /** Call once per frame while no throw can be made, or the next one would go off by itself. */
+    ignore: () => (released = null),
     /** Call once per frame while a throw can be made. */
     update: (pad: Controls | null, seconds: number) => {
       if (released) {

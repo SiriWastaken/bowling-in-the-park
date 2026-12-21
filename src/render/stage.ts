@@ -70,7 +70,7 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
     sunlight.shadow.map = null;
     fit();
   };
-  setQuality('high');
+  fit();
 
   const add = (thing: Object3D) => {
     thing.traverse((part) => {

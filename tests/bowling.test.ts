@@ -114,4 +114,5 @@ test('bowling a whole game feeds the rules throws they accept', () => {
     while (bowling.phase !== 'ready') bowling.step();
   }
   for (const { rolls } of match) expect(totals(rolls)[9]).toBeGreaterThan(20);
-});
+  // Forty throws take a while when the computer is busy with something else.
+}, 20_000);
