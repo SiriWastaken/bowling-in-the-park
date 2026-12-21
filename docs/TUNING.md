@@ -16,12 +16,7 @@ config file.
 - **The lane is solid down to the ground.** When it was a thin slab, the ball could bounce off the
   back of the pit and roll away underneath it.
 
-## Where the numbers stand
-
-A sweep of 204 throws, using four powers, three angles and seventeen starting positions:
-
-| Pins down | 0   | 1   | 2   | 3   | 4   | 5   | 6   | 7   | 8   | 9   | 10  |
-| --------- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Throws    | 8   | 8   | 1   | 23  | 11  | 12  | 35  | 34  | 26  | 27  | 19  |
-
-A throw took 5.6 seconds to settle on average and 10.8 at most. Nobody has tuned these for feel yet.
+- **The lane is one piece.** Splitting it where the oil ends made the ball trip on the seam and jump.
+  The ball itself gets slippery or grippy instead, depending on where it is.
+- **When two things touch, the duller and more slippery one decides.** The engine averages by
+  default, which made a ball bounce off a pin less than half as hard as it should.
