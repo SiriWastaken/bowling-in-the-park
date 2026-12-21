@@ -2,7 +2,7 @@
 title: Input and menus
 type: architecture
 created: 2026-12-20
-updated: 2026-12-20
+updated: 2026-12-21
 sources:
   - code: src/main.ts
   - code: src/settings.ts
@@ -18,7 +18,7 @@ sources:
   - code: src/ui/dialog.ts
   - code: src/modes/tutorial.ts
   - code: tests/smoke/start.ts
-verified_at: 2eb19b4
+verified_at: a84854f
 ---
 
 # Input and menus
@@ -51,6 +51,9 @@ one on top, and the game only listens for throws when there is none.
 > ⚠️ Closing a menu gives the focus to the canvas. Otherwise the space bar presses the button that was
 > clicked last.
 
+> ⚠️ On the setup screen the mode that is on is marked with `aria-pressed`, which is also what colors the
+> button. A test or a controller can read it there.
+
 ## Settings
 
 `openSettings` loads and saves them, and `watch` calls back at once and after every change.
@@ -62,6 +65,9 @@ one on top, and the game only listens for throws when there is none.
 
 > ⚠️ A controller can only reach buttons inside a screen or a panel. Anything on its own over the game,
 > such as the button that skips the tutorial, needs a twin in the pause panel.
+
+> ⚠️ Saved buttons from before the replay button existed are complete to an old version of the game.
+> `addReplay` gives them one. Another new button needs the same, or those players lose their setup.
 
 ## Browser tests
 

@@ -2,17 +2,19 @@
 title: What happens in a throw
 type: architecture
 created: 2026-12-20
-updated: 2026-12-20
+updated: 2026-12-21
 sources:
   - code: src/main.ts
   - code: src/modes/classic.ts
+  - code: src/modes/bumpers.ts
+  - code: src/modes/park-rules.ts
   - code: src/modes/practice.ts
   - code: src/rules/match.ts
   - code: src/rules/scoring.ts
   - code: src/rules/split.ts
   - code: src/sim/bowling.ts
   - code: src/ui/scoreboard.ts
-verified_at: 2eb19b4
+verified_at: a84854f
 ---
 
 # What happens in a throw
@@ -24,7 +26,7 @@ together.
    `throwBall` on the `Director`, which passes it on to `Bowling`.
 2. **Rolling.** The `Director` turns real time into calls of `Bowling.step`, fewer of them in slow
    motion. That runs the physics until everything still in play has been quiet for a
-   moment.
+   moment. It also ends when the ball can no longer get to the pins.
 3. **Settled.** `Bowling` hands the list of standing pins to its judge, which is the `judge` of the game being played. That
    calls `recordThrow`, which returns a new match, a name for the throw (strike, spare, split and so
    on), and whether to set ten new pins. The page shows the name and the new score.
@@ -40,6 +42,11 @@ together.
 > Anything that loops over them has to check `isEnabled()`, or it will count or move pins that are not
 > there.
 
+The lane asks the game three things: what a throw means (`judge`), what is in the way (`course`), and
+whether the bumpers are up. A mode is a class in `src/modes` that answers them. The setup screen and
+`newGame` in `src/main.ts` have to know about a new one as well. In Park Rules the judge is also told how
+many bonus points the ball picked up. See [[obstacles]].
+
 Practice and the tutorial use the same steps. They name each throw as the first of a game, keep no
 score and always ask for new pins.
 
@@ -47,7 +54,8 @@ score and always ask for new pins.
 
 A player is a name, a color and a list of throws. Frames, totals and turns are worked out from that
 list each time by `src/rules/scoring.ts`. The tenth frame needs no special list: it is the frame that
-is allowed to have three throws.
+is allowed to have three throws. Bonus points are a number next to that list, and only `scoreOf` adds
+them.
 
 > ⚠️ Ten pins standing does not mean a new rack. After a gutter ball there are ten pins up, and
 > knocking them all down is a spare. `nextRack` says which it is.

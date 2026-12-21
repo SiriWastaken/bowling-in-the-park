@@ -2,7 +2,7 @@
 title: Traps in the physics
 type: subsystem
 created: 2026-12-20
-updated: 2026-12-20
+updated: 2026-12-21
 sources:
   - code: src/sim/ball.ts
   - code: src/sim/lane.ts
@@ -11,7 +11,7 @@ sources:
   - code: tests/ball.test.ts
   - code: tests/pin.test.ts
   - code: tests/bowling.test.ts
-verified_at: 2eb19b4
+verified_at: a84854f
 ---
 
 # Traps in the physics
@@ -39,6 +39,9 @@ Each of these went wrong once. The numbers, and how they compare with real bowli
 > ⚠️ A ball in the gutter must not touch pins. The gutter is shallow enough for it to brush the corner
 > pin, and by the rules that pin would not count. `catchGutterBall` turns those collisions off and
 > `placeBall` turns them back on.
+
+> ⚠️ That includes a ball that fell off the side into the grass, and one that bounced back from an
+> obstacle. Once a throw is over the ball stops counting, or it could knock pins down while they are scored.
 
 > ⚠️ Spin turns the ball around its direction of travel. Turning it like a spinning top looks right and
 > does nothing, because the spot that touches the lane then does not move.
