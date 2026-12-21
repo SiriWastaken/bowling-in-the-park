@@ -33,12 +33,12 @@ const MELODY = [
 
 /** Two chords for each bar: a bass note, then what is strummed over it. */
 const CHORDS: Record<string, string[]> = {
-  F: ['f2', 'a3', 'c4', 'f4'],
-  Dm: ['d2', 'a3', 'd4', 'f4'],
-  Bb: ['bb1', 'bb3', 'd4', 'f4'],
-  C: ['c2', 'g3', 'c4', 'e4'],
-  Am: ['a1', 'a3', 'c4', 'e4'],
-  Gm: ['g1', 'g3', 'bb3', 'd4'],
+  F: ['f3', 'a3', 'c4', 'f4'],
+  Dm: ['d3', 'a3', 'd4', 'f4'],
+  Bb: ['bb2', 'bb3', 'd4', 'f4'],
+  C: ['c3', 'g3', 'c4', 'e4'],
+  Am: ['a2', 'a3', 'c4', 'e4'],
+  Gm: ['g2', 'g3', 'bb3', 'd4'],
 };
 const HARMONY =
   'F F  Dm Dm  Bb Bb  C C  F F  Dm Dm  Bb C  F F  Bb Bb  C C  Am Am  Dm Dm  Gm Gm  C C  F F  C C';
@@ -123,7 +123,7 @@ export function playTune(): Samples {
     const beat = half * 2;
     add(
       beat,
-      play(0.8, (t) => bass(t, pitchOf(root) * 2)),
+      play(0.8, (t) => bass(t, pitchOf(root))),
       0.3,
     );
     strings.forEach((note, i) => {
