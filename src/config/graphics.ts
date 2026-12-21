@@ -1,7 +1,11 @@
 /** Colors and camera numbers. Provisional until the art direction is chosen. */
 export const graphics = {
-  sky: '#9adcf0',
-  grass: '#8fcb5b',
+  sky: '#8fd6d2',
+  grass: '#9ac653',
+  /** Outlines are a dark plum. Black looks harsh next to the warm colors. */
+  ink: '#43233a',
+  /** Outline width as a share of the distance to the camera, so it looks even near and far. */
+  inkWidth: 0.0016,
   maxPixelRatio: 2,
   camera: { fov: 38, near: 0.1, far: 300 },
 };
