@@ -43,7 +43,7 @@ const CHORDS: Record<string, string[]> = {
 const HARMONY =
   'F F  Dm Dm  Bb Bb  C C  F F  Dm Dm  Bb C  F F  Bb Bb  C C  Am Am  Dm Dm  Gm Gm  C C  F F  C C';
 
-const STEPS: Record<string, number> = { c: 0, d: 2, e: 4, f: 5, g: 7, a: 9, bb: 10, b: 11 };
+const STEPS: Record<string, number> = { c: 0, d: 2, eb: 3, e: 4, f: 5, g: 7, a: 9, bb: 10, b: 11 };
 
 /** The pitch of a note such as `bb4`, in hertz. */
 export function pitchOf(note: string): number {
