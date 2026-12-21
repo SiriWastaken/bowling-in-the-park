@@ -2,8 +2,8 @@
 
 Somebody gave you a bowling machine and left it in the middle of a park. You may as well bowl.
 
-This is a free 3D bowling game that runs in a browser. It is early: there is a scene to look at and
-not much else yet.
+This is a free 3D bowling game that runs in a browser. It is early. You can throw a ball at ten pins,
+see how many fell, and do it again. There is no scoring yet.
 
 ## Run it
 
@@ -13,7 +13,11 @@ You need [Node](https://nodejs.org) 22.13 or newer.
 npm install && npm run dev
 ```
 
-Then open the address it prints.
+Then open the address it prints. Move the mouse to line up, drag back to aim and build power, and let
+go to throw. Dragging works with a finger too.
+
+Add `?dev` to the address to open a panel for tuning the physics. [docs/TUNING.md](docs/TUNING.md)
+explains it.
 
 ## Scripts
 
