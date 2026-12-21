@@ -52,3 +52,42 @@ export function parseSettings(text: string | null, defaults = defaultSettings): 
   );
   return { ...defaults, ...Object.fromEntries(usable) };
 }
+
+const KEY = 'bowling-in-the-park';
+
+/**
+ * Loads the settings and keeps them saved. Storage can be switched off or full, and then the game
+ * still works but forgets them on reload.
+ */
+export function openSettings(storage: () => Storage, defaults = defaultSettings) {
+  let text: string | null = null;
+  try {
+    text = storage().getItem(KEY);
+  } catch {
+    // Private windows and strict privacy settings can refuse this.
+  }
+  let current = parseSettings(text, defaults);
+  const listeners: ((settings: Settings) => void)[] = [];
+
+  return {
+    get current(): Readonly<Settings> {
+      return current;
+    },
+    change: (changes: Partial<Settings>) => {
+      current = { ...current, ...changes };
+      try {
+        storage().setItem(KEY, JSON.stringify({ version: VERSION, ...current }));
+      } catch {
+        // Same as above.
+      }
+      for (const listener of listeners) listener(current);
+    },
+    /** Calls the listener now and after every change. */
+    watch: (listener: (settings: Settings) => void) => {
+      listeners.push(listener);
+      listener(current);
+    },
+  };
+}
+
+export type SettingsStore = ReturnType<typeof openSettings>;
