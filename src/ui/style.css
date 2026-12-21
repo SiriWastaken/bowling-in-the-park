@@ -443,6 +443,10 @@ header {
 
 /* A phone on its side has room for two columns of players but not for eight rows. */
 @media (max-height: 32rem) and (min-width: 40rem) {
+  h1 {
+    font-size: 1.8rem;
+  }
+
   .card {
     width: min(42rem, 100%);
   }
