@@ -39,3 +39,18 @@ export function limitThrow({ x, power, angle }: Throw): Throw {
     angle: clamp(angle, -limits.maxAngle, limits.maxAngle),
   };
 }
+
+/** Puts the ball on the approach and sends it down the lane. */
+export function release(ball: RigidBody, wanted: Throw) {
+  const { x, power, angle } = limitThrow(wanted);
+  const { radius, start } = physics.ball;
+  const { minSpeed, maxSpeed, roll } = physics.throw;
+  const speed = minSpeed + power * (maxSpeed - minSpeed);
+  const heading = (angle * Math.PI) / 180;
+  const vx = Math.sin(heading) * speed;
+  const vz = -Math.cos(heading) * speed;
+
+  ball.setTranslation({ x, y: radius, z: start }, true);
+  ball.setLinvel({ x: vx, y: 0, z: vz }, true);
+  ball.setAngvel({ x: (vz / radius) * roll, y: 0, z: (-vx / radius) * roll }, true);
+}
