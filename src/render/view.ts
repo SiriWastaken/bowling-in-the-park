@@ -15,10 +15,12 @@ function follow(drawing: Object3D, body: RigidBody) {
 export function createView(bowling: Bowling) {
   const ball = createBall();
   const pins = bowling.pins.map(createPin);
-  const group = new Group().add(createLane(), createMachine(), ball, ...pins);
+  const machine = createMachine();
+  const group = new Group().add(createLane(), machine.group, ball, ...pins);
 
   const update = () => {
     follow(ball, bowling.ball);
+    machine.lookAt(ball.position);
     bowling.pins.forEach((body, i) => pins[i] && follow(pins[i], body));
   };
   update();
