@@ -59,7 +59,7 @@ let last = performance.now();
 function showPhase(phase: Phase) {
   hint.hidden = phase !== 'ready';
   if (phase === 'settled') result.show(game.bowling.standing);
-  if (phase === 'racking') result.clear();
+  else result.clear();
 }
 
 let shown: Phase = game.bowling.phase;
