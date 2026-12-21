@@ -60,3 +60,12 @@ test('a second throw has to wait for the first', () => {
   expect(bowling.throwBall({ x: 0, power: 0.5, angle: 0 })).toBe(true);
   expect(bowling.throwBall({ x: 0, power: 0.5, angle: 0 })).toBe(false);
 });
+
+test('the pinsetter puts everything back for the next throw', () => {
+  const { bowling } = bowl({ x: 0, power: 0.6, angle: 0 });
+  run(bowling, physics.rack.pause + physics.rack.lowerTime + 1);
+  expect(bowling.phase).toBe('ready');
+  expect(bowling.fallen).toBe(0);
+  expect(bowling.ball.translation().z).toBeCloseTo(physics.ball.start, 1);
+  expect(bowling.throwBall({ x: 0, power: 0.6, angle: 0 })).toBe(true);
+});
