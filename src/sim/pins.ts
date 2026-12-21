@@ -2,13 +2,11 @@ import RAPIER, { type RigidBody, type World } from '@dimforge/rapier3d-compat';
 import { physics } from '../config/physics';
 import { pinSpots, type Spot } from './layout';
 
-/** Points around the pin for each ring of its outline. */
-const SIDES = 16;
-
 function hull(rings: typeof physics.pins.profile) {
+  const sides = Math.round(physics.pins.sides);
   const points = rings.flatMap(({ y, r }) =>
-    Array.from({ length: SIDES }, (_, i) => {
-      const angle = (i / SIDES) * Math.PI * 2;
+    Array.from({ length: sides }, (_, i) => {
+      const angle = (i / sides) * Math.PI * 2;
       return [Math.cos(angle) * r, y, Math.sin(angle) * r];
     }).flat(),
   );

@@ -55,6 +55,8 @@ export const physics = {
     headShare: 0.16,
     friction: 0.4,
     restitution: 0.45,
+    /** Points around each ring of the collision shape. More is rounder and slower. */
+    sides: 16,
     /** Slows the endless rolling a perfectly round pin would do. */
     spinDamping: 0.4,
     /**
