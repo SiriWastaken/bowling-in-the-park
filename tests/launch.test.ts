@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import { gameplay } from '../src/config/gameplay';
+import { physics } from '../src/config/physics';
 import { type Controls, idle, newLaunch, stepLaunch } from '../src/input/launch';
 
 /** Holds the controls for a while, in small steps, and says what came of it. */
@@ -27,4 +28,17 @@ test('a button still down from the last throw does nothing until it is let go', 
   const stuck = hold(newLaunch(), { hold: true }, 1);
   expect(stuck.launch.power).toBe(0);
   expect(hold(stuck.launch, {}, 0.05).thrown).toBe(false);
+});
+
+test('position, aim, spin and power stop at their limits', () => {
+  const { launch } = hold(ready(), { slide: 1, aim: 1, spin: 1, hold: true }, 10);
+  expect(launch.x).toBeCloseTo(physics.lane.width / 2 - physics.ball.radius);
+  expect(launch).toMatchObject({ angle: physics.throw.maxAngle, spin: 1, power: 1 });
+});
+
+test('a stick sets the spin and takes it away again', () => {
+  const spun = hold(ready(), { spinTo: -0.7 }, 0.05).launch;
+  expect(spun.spin).toBe(-0.7);
+  expect(hold(spun, {}, 0.05).launch.spin).toBe(-0.7);
+  expect(hold(spun, { spinTo: 0 }, 0.05).launch.spin).toBe(0);
 });
