@@ -116,3 +116,26 @@ test('a controller with an unknown layout has to be set up first', async ({ page
   await page.getByRole('button', { name: 'Settings' }).click();
   await expect(page.locator('[data-action="throw"]')).toHaveText('button 5');
 });
+
+test('one-handed throwing takes four presses and no holding', async ({ page }) => {
+  await skipDrawing(page);
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByLabel('One-handed throwing').check();
+  await page.getByRole('button', { name: 'Done' }).click();
+  await page.getByRole('button', { name: 'Practice' }).click();
+  await page.clock.runFor(100);
+  for (const step of ['move the ball', 'to aim', 'to spin', 'as long as you want']) {
+    await page.keyboard.down('ArrowRight');
+    await page.clock.runFor(200);
+    await page.keyboard.up('ArrowRight');
+    await page.clock.runFor(100);
+    await expect(hint(page)).toContainText(step);
+    await page.keyboard.down('Space');
+    await page.clock.runFor(50);
+    await page.keyboard.up('Space');
+    await page.clock.runFor(50);
+  }
+  await expect(hint(page)).toBeHidden();
+  await waitForCall(page);
+});
