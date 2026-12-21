@@ -14,8 +14,18 @@ You need [Node](https://nodejs.org) 22.13 or newer.
 npm install && npm run dev
 ```
 
-Then open the address it prints. Move the mouse to line up, drag back to aim and build power, and let
-go to throw. Dragging works with a finger too.
+Then open the address it prints. A short tutorial shows you how to bowl.
+
+## Controls
+
+|                 | Move and aim                                | Power              | Spin          |
+| --------------- | ------------------------------------------- | ------------------ | ------------- |
+| Mouse and touch | Point at a spot, then pull back sideways    | Pull back further  | Bend the pull |
+| Keyboard        | A and D, then the left and right arrows     | Hold space         | Q and E       |
+| Controller      | Left stick, and again while holding a throw | Hold right trigger | Right stick   |
+
+Let go to throw. Escape pauses. A controller's buttons can be changed in the settings, which also have
+a one-handed way to throw, colorblind-safe colors, less motion and three levels of graphics.
 
 Add `?dev` to the address to open a panel for tuning the physics. [docs/TUNING.md](docs/TUNING.md)
 explains it.
