@@ -1,7 +1,12 @@
-import { Group, Mesh } from 'three';
+import { BoxGeometry, type BufferGeometry, Group, Mesh } from 'three';
 import { graphics, type TimeOfDay } from '../config/graphics';
-import { around, paperwork, sheet } from './sheet';
+import { around, join, type Outline, painted, paperwork, rimmed, sheet } from './sheet';
 import { toon } from './toon';
+
+const bright = (i: number) => {
+  const { bright: colors } = graphics.park;
+  return colors[i % colors.length] ?? '';
+};
 
 /** Right, up, away, size, and how fast it goes in meters per second. */
 const CLOUDS: [x: number, y: number, z: number, size: number, speed: number][] = [
@@ -26,6 +31,43 @@ const puffy = (size: number) => (grow: number) =>
     1.9,
   );
 
+/** Flags hang on strings along both sides of the lane. */
+const FLAGS = { x: 1.9, first: -1.5, step: 4, spans: 4, height: 1.48, each: 8 };
+
+function createPoles(): BufferGeometry {
+  const { x, first, step, spans } = FLAGS;
+  return join(
+    ...[-1, 1].flatMap((side) =>
+      Array.from({ length: spans + 1 }, (_, i) =>
+        painted(new BoxGeometry(0.055, 1.52, 0.055), bright(i * 2 + 4)).translate(
+          side * x,
+          0.76,
+          first - i * step,
+        ),
+      ),
+    ),
+  );
+}
+
+/** One string of flags, hanging from its own origin so that it can swing. */
+function createSpan(side: number, span: number): Mesh {
+  const { x, first, step, height, each } = FLAGS;
+  const flags = Array.from({ length: each }, (_, i) => {
+    const share = (i + 0.5) / each;
+    const flag = (grow: number): Outline => [
+      [-0.17 - grow, grow],
+      [0.17 + grow, grow],
+      [0, -0.32 - grow * 2],
+    ];
+    return rimmed(flag, bright(i + span * 3), 0.018)
+      .rotateY(-side * (Math.PI / 2 - 0.35))
+      .translate(0, -Math.sin(share * Math.PI) * 0.34, -share * step);
+  });
+  const mesh = paperwork(...flags);
+  mesh.position.set(side * x, height, first - span * step);
+  return mesh;
+}
+
 /**
  * Everything in the park that moves a little. None of it is ever near the ball.
  */
@@ -38,17 +80,25 @@ export function createDrifters() {
     cloud.position.set(x, y, z);
     return cloud;
   });
+  const spans = [-1, 1].flatMap((side) =>
+    Array.from({ length: FLAGS.spans }, (_, i) => createSpan(side, i)),
+  );
+  let time = 0;
 
   const update = (seconds: number) => {
+    time += seconds;
     clouds.forEach((cloud, i) => {
       cloud.position.x += (CLOUDS[i]?.[4] ?? 0) * seconds;
       if (cloud.position.x > FAR) cloud.position.x -= 2 * FAR;
+    });
+    spans.forEach((span, i) => {
+      span.rotation.z = 0.1 * Math.sin(time * 1.3 + i * 0.8) + 0.04 * Math.sin(time * 3.1 + i);
     });
   };
   update(0);
 
   return {
-    group: new Group().add(...clouds),
+    group: new Group().add(paperwork(createPoles()), ...clouds, ...spans),
     setTime: (time: TimeOfDay) => cloudPaint.color.set(graphics.times[time].clouds),
     update,
   };
