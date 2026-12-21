@@ -1,0 +1,42 @@
+import { beforeAll, expect, test } from 'vitest';
+import { feel } from '../src/config/feel';
+import { Bowling, loadPhysics } from '../src/sim/bowling';
+import { Director } from '../src/sim/director';
+
+beforeAll(loadPhysics);
+
+/** A strike, and one that leaves pins. */
+const STRIKE = { x: 0.06, power: 0.5, angle: 0 };
+
+function watch(deserves: boolean) {
+  const bowling = new Bowling();
+  const asked: boolean[][] = [];
+  const director = new Director(bowling, (standing) => {
+    asked.push(standing);
+    return deserves;
+  });
+  director.throwBall(STRIKE);
+  let slowest = 1;
+  let seconds = 0;
+  while (bowling.phase === 'rolling') {
+    director.advance(1 / 60);
+    slowest = Math.min(slowest, director.pace);
+    seconds += 1 / 60;
+  }
+  const ending = bowling.pins.map((pin) => [pin.translation(), pin.rotation()]);
+  const { standing } = bowling;
+  director.dispose();
+  bowling.dispose();
+  return { asked, ending, standing, slowest, seconds };
+}
+
+test('slow motion takes longer and changes nothing about the throw', () => {
+  const normal = watch(false);
+  const slow = watch(true);
+  expect(normal.slowest).toBe(1);
+  expect(slow.slowest).toBeCloseTo(feel.slow.speed, 1);
+  expect(slow.seconds).toBeGreaterThan(normal.seconds + 0.5);
+  expect(slow.ending).toEqual(normal.ending);
+  // Asked once, about the pins that were really left.
+  expect(slow.asked).toEqual([slow.standing]);
+});
