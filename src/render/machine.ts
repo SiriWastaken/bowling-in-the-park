@@ -12,6 +12,7 @@ import { physics } from '../config/physics';
 import { laneEnd } from '../sim/layout';
 import { box } from './box';
 import { outlined } from './outline';
+import { paperwork, sheet } from './sheet';
 import { toon } from './toon';
 
 /** Height of the part above the pins, where the face is. */
@@ -90,8 +91,29 @@ export function createMachine() {
     return eye;
   });
 
+  // Stripes of wrapping paper on both sides of the face.
+  const stripes = [-1, 1].flatMap((side) =>
+    colors.stripes.map((color, i) =>
+      sheet(
+        [
+          [-0.028, pit.ceiling + 0.06],
+          [-0.028, top - 0.06],
+          [0.028, top - 0.06],
+          [0.028, pit.ceiling + 0.06],
+        ],
+        color,
+        0.004,
+      ).translate(side * (0.62 + i * 0.15), 0, front + 0.081),
+    ),
+  );
   return {
-    group: new Group().add(...shell, ribbon, bow, ...eyes.map((eye) => eye.group)),
+    group: new Group().add(
+      ...shell,
+      ribbon,
+      paperwork(...stripes),
+      bow,
+      ...eyes.map((eye) => eye.group),
+    ),
     lookAt: ({ x, y, z }: Vector3) => {
       // Once the ball is in its mouth it squints down, since eyes cannot turn backwards.
       for (const { gaze } of eyes) gaze.lookAt(x, y, Math.max(z, front + 0.7));
