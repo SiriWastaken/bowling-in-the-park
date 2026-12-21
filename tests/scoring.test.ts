@@ -67,3 +67,9 @@ test('a strike in the tenth frame earns two fill balls', () => {
   expect(score(...nine, 10, 7, 2)).toBe(19);
   expect(isGameOver(play(...nine, 10, 7, 2))).toBe(true);
 });
+
+test('a spare in the tenth frame earns one fill ball', () => {
+  const nine = repeat(18, 0);
+  expect(isGameOver(play(...nine, 6, 4))).toBe(false);
+  expect(score(...nine, 6, 4, 10)).toBe(20);
+});
