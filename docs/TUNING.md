@@ -36,3 +36,26 @@ Sizes, weights and bounce come from the USBC
 | Bounce of a dropped ball               | 0.30 (our setting)      | 0.298      |
 | Speed at the pins, released at 8.9 m/s | 7.88 m/s in theory      | 7.83 m/s   |
 | Time to the pins, released at 8.9 m/s  | 2.207 s in theory       | 2.200 s    |
+
+### Strikes
+
+Each figure is the share of strikes in 24 throws at about 7.6 m/s, by the board the ball crosses at
+the head pin and the angle it comes in at. Board 20 is the middle.
+
+| Angle | 20  | 19  | 18   | 17.5 | 17   | 16  | 15  | 13  |
+| ----- | --- | --- | ---- | ---- | ---- | --- | --- | --- |
+| 0°    | 17% | 29% | 67%  | 79%  | 67%  | 4%  | 54% | 0%  |
+| 2°    | 67% | 50% | 67%  | 96%  | 58%  | 21% | 46% | 0%  |
+| 4°    | 50% | 54% | 100% | 100% | 88%  | 42% | 46% | 0%  |
+| 6°    | 8%  | 33% | 100% | 100% | 100% | 46% | 58% | 0%  |
+
+Real bowling has the same sweet spot. Coaches quoting USBC research put it at board 17.5 with an
+angle of 4 to 6 degrees, and say it strikes about 85% of the time. The game is a little kinder.
+Nothing was adjusted to get this. It follows from the official numbers.
+
+### Still guesses
+
+- Friction between pins, and between a pin and the ball.
+- How lively the side walls are.
+- The oil. Real lanes have a pattern that varies across the boards, and this one is even.
+- The ball cannot hook yet, because a throw has no sideways spin.
