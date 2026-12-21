@@ -10,29 +10,32 @@ interface PointerActions {
 
 /** A first, simple throw for mouse and touch: line up, pull back, let go. */
 export function listenToPointer(canvas: HTMLCanvasElement, actions: PointerActions) {
-  let start: PointerEvent | null = null;
+  /** Where the pointer has been since it went down. Empty while it is up. */
+  let path: { x: number; y: number }[] = [];
 
-  const read = (event: PointerEvent) =>
-    start && readPull(event.clientX - start.clientX, event.clientY - start.clientY, innerHeight);
+  const read = (event: PointerEvent) => {
+    path.push({ x: event.clientX, y: event.clientY });
+    return readPull(path, innerHeight);
+  };
 
   const stop = () => {
-    start = null;
+    path = [];
     actions.pull(null);
   };
 
   canvas.addEventListener('pointerdown', (event) => {
     if (!event.isPrimary || event.button !== 0) return;
     canvas.setPointerCapture(event.pointerId);
-    start = event;
+    path = [{ x: event.clientX, y: event.clientY }];
     actions.slide(event.clientX);
   });
   canvas.addEventListener('pointermove', (event) => {
     if (!event.isPrimary) return;
-    if (start) actions.pull(read(event));
+    if (path.length > 0) actions.pull(read(event));
     else actions.slide(event.clientX);
   });
   canvas.addEventListener('pointerup', (event) => {
-    if (!event.isPrimary) return;
+    if (!event.isPrimary || path.length === 0) return;
     const pull = read(event);
     stop();
     if (pull) actions.release(pull);

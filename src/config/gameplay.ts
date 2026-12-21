@@ -7,6 +7,10 @@ export const gameplay = {
     cancel: 0.03,
     /** Degrees of aim for a sideways pull of one screen height. */
     aim: 12,
+    /** A pull that bows out less than this share of its length is meant to be straight. */
+    straight: 0.06,
+    /** Bowing out this much is full spin. */
+    fullSpin: 0.25,
   },
 
   players: {
