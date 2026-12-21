@@ -13,7 +13,7 @@ import {
   Scene,
   WebGLRenderer,
 } from 'three';
-import { graphics } from '../config/graphics';
+import { graphics, type TimeOfDay } from '../config/graphics';
 
 export type Quality = keyof typeof graphics.quality;
 
@@ -23,6 +23,7 @@ export interface Stage {
   remove(thing: Object3D): void;
   camera: PerspectiveCamera;
   setQuality(quality: Quality): void;
+  setTime(time: TimeOfDay): void;
   render(): void;
 }
 
@@ -53,9 +54,7 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
   const scene = new Scene();
   scene.background = new Color(graphics.sky);
 
-  const { from, sun, sunPower, sky, ground, fill } = graphics.light;
-  const sunlight = new DirectionalLight(sun, sunPower);
-  sunlight.position.fromArray(from);
+  const sunlight = new DirectionalLight();
   // The shadow area covers the lane, the machine and the nearest trees.
   sunlight.target.position.set(0, 0, -9);
   Object.assign(sunlight.shadow.camera, {
@@ -65,7 +64,17 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
     bottom: -12,
     far: 60,
   });
-  scene.add(sunlight.target, sunlight, new HemisphereLight(sky, ground, fill));
+  const skylight = new HemisphereLight();
+  scene.add(sunlight.target, sunlight, skylight);
+  const setTime = (time: TimeOfDay) => {
+    const { from, light, power, above, below, fill } = graphics.times[time];
+    sunlight.color.set(light);
+    sunlight.intensity = power;
+    sunlight.position.fromArray(from);
+    skylight.color.set(above);
+    skylight.groundColor.set(below);
+    skylight.intensity = fill;
+  };
 
   const { fov, near, far } = graphics.camera;
   const camera = new PerspectiveCamera(fov, 1, near, far);
@@ -107,6 +116,7 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
     remove: (thing) => scene.remove(thing),
     camera,
     setQuality,
+    setTime,
     render: () => renderer.render(scene, camera),
   };
 }

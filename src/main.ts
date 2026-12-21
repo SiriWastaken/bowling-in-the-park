@@ -332,8 +332,9 @@ function showHint() {
   if (hint.textContent !== words) hint.textContent = words;
 }
 
-settings.watch(({ quality, reducedMotion }) => {
+settings.watch(({ quality, reducedMotion, time }) => {
   stage.setQuality(quality);
+  stage.setTime(time);
   document.documentElement.classList.toggle('still', reducedMotion);
 });
 let palette = colors();

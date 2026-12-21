@@ -97,15 +97,6 @@ export const graphics = {
     /** Meters sideways after one meter at full spin. More than the ball does, so it can be seen. */
     bend: 0.07,
   },
-  /** `from` is where the sun is: right, up and towards the player. */
-  light: {
-    from: [-10, 14, 8],
-    sun: '#fff0cf',
-    sunPower: 2.6,
-    sky: '#d9f3ee',
-    ground: '#c9a86a',
-    fill: 1.5,
-  },
   /** The camera shakes when pins are hit hard. Never with reduced motion. */
   shake: {
     /** Meters, and degrees, at the very most. */
