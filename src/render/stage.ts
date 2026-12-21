@@ -2,6 +2,9 @@ import {
   Color,
   DirectionalLight,
   HemisphereLight,
+  Mesh,
+  MeshToonMaterial,
+  type Object3D,
   PerspectiveCamera,
   Scene,
   WebGLRenderer,
@@ -9,7 +12,9 @@ import {
 import { graphics } from '../config/graphics';
 
 export interface Stage {
-  scene: Scene;
+  /** Puts something in the scene and lets it cast and catch shadows. */
+  add(thing: Object3D): void;
+  remove(thing: Object3D): void;
   camera: PerspectiveCamera;
   render(): void;
 }
@@ -17,13 +22,20 @@ export interface Stage {
 /** Sets up the renderer, scene and camera on a canvas that fills the page. */
 export function createStage(canvas: HTMLCanvasElement): Stage {
   const renderer = new WebGLRenderer({ canvas, antialias: true });
+  renderer.shadowMap.enabled = true;
   const scene = new Scene();
   scene.background = new Color(graphics.sky);
 
   const { sun, sunPower, sky, ground, fill } = graphics.light;
   const sunlight = new DirectionalLight(sun, sunPower);
-  sunlight.position.set(-8, 14, 6);
-  scene.add(sunlight, new HemisphereLight(sky, ground, fill));
+  sunlight.position.set(-14, 18, -1);
+  // The shadow area covers the lane, the machine and the nearest trees.
+  sunlight.target.position.set(0, 0, -9);
+  sunlight.castShadow = true;
+  sunlight.shadow.mapSize.set(4096, 2048);
+  Object.assign(sunlight.shadow.camera, { left: -18, right: 18, top: 12, bottom: -12, far: 60 });
+  sunlight.shadow.normalBias = 0.02;
+  scene.add(sunlight.target, sunlight, new HemisphereLight(sky, ground, fill));
 
   const { fov, near, far } = graphics.camera;
   const camera = new PerspectiveCamera(fov, 1, near, far);
@@ -37,5 +49,18 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
   addEventListener('resize', fit);
   fit();
 
-  return { scene, camera, render: () => renderer.render(scene, camera) };
+  const add = (thing: Object3D) => {
+    thing.traverse((part) => {
+      const drawn = part instanceof Mesh && part.material instanceof MeshToonMaterial;
+      part.castShadow = part.receiveShadow = drawn;
+    });
+    scene.add(thing);
+  };
+
+  return {
+    add,
+    remove: (thing) => scene.remove(thing),
+    camera,
+    render: () => renderer.render(scene, camera),
+  };
 }

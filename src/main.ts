@@ -13,7 +13,8 @@ const stage = createStage(canvas);
 await loadPhysics();
 const bowling = new Bowling();
 const view = createView(bowling);
-stage.scene.add(view.group, createPark());
+stage.add(view.group);
+stage.add(createPark());
 stage.camera.position.set(0, graphics.camera.height, physics.ball.start + graphics.camera.behind);
 stage.camera.rotation.x = (-graphics.camera.tilt * Math.PI) / 180;
 
