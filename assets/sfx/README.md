@@ -2,8 +2,8 @@
 
 Every sound in the game is a stand-in, worked out by `src/audio/placeholders.ts`. To replace one:
 
-1. Put the recording in this folder. MP3, WAV, M4A and FLAC play in every current browser. OGG does
-   not play in older versions of Safari.
+1. Put the recording in this folder. WAV and MP3 are the safe choices. OGG and FLAC work too, but not in
+   every browser.
 2. Add a line to `manifest.json` with the event and the file name:
 
    ```json
@@ -15,7 +15,7 @@ Every sound in the game is a stand-in, worked out by `src/audio/placeholders.ts`
 
 3. Add the file to `assets/LICENSES.md`.
 
-The change shows up with the next `npm run build`, or right away in `npm run dev`. No code has to
+The change shows up with the next `npm run build`, or after reloading the page in `npm run dev`. No code has to
 change. A mistake never leaves the game silent: the stand-in plays and the browser console says what is
 wrong.
 
