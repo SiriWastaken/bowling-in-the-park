@@ -58,3 +58,19 @@ body {
 #result circle.standing {
   fill: #fff6e3;
 }
+
+#result > * {
+  animation: pop 0.35s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+
+@keyframes pop {
+  from {
+    scale: 0.6;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #result > * {
+    animation: none;
+  }
+}

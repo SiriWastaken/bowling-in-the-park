@@ -29,7 +29,9 @@ function wordsFor(fallen: number): string {
 export function createResult(element: HTMLElement) {
   return {
     show: (standing: boolean[]) => {
-      element.replaceChildren(wordsFor(standing.filter((up) => !up).length), drawPins(standing));
+      const words = document.createElement('div');
+      words.textContent = wordsFor(standing.filter((up) => !up).length);
+      element.replaceChildren(words, drawPins(standing));
     },
     clear: () => element.replaceChildren(),
   };
