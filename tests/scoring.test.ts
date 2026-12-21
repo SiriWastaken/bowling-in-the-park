@@ -52,3 +52,7 @@ test('nine then a miss each frame is 90', () => {
 test('a strike counts the next two throws', () => {
   expect(totals([10, 3, 4])).toEqual([17, 24]);
 });
+
+test('two strikes then an open frame', () => {
+  expect(totals([10, 10, 3, 4])).toEqual([23, 40, 47]);
+});
