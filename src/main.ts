@@ -13,8 +13,7 @@ import { createView } from './render/view';
 import { createPlayer, type Match } from './rules/match';
 import { defaultSettings, openSettings } from './settings';
 import { Bowling, loadPhysics, type Phase } from './sim/bowling';
-import { type Moment, readPoses } from './sim/recording';
-import { createClock } from './sim/clock';
+import { Director } from './sim/director';
 import { createControllerSettings } from './ui/controller';
 import { createFinish } from './ui/finish';
 import { hintFor } from './ui/hints';
@@ -56,14 +55,19 @@ await loadPhysics();
 /** What is being played, or null in the menus. */
 let game: Classic | Practice | null = null;
 
+/** Whether a throw is worth slowing down for. */
+function deservesMore(standing: boolean[]): boolean {
+  const call = game?.bowler ? game.preview(standing).call : null;
+  return call === 'strike' || call === 'split';
+}
+
 /** A lane and everything that depends on its measurements. */
 function openLane() {
   const bowling = new Bowling((standing) => game?.judge(standing) ?? true);
   const view = createView(bowling);
   stage.add(view.group);
-  const now = readPoses(bowling);
-  const moment: Moment = { from: now, to: now, mix: 0 };
-  return { bowling, view, moment, moveCamera: followBall(stage.camera, bowling) };
+  const director = new Director(bowling, deservesMore);
+  return { bowling, view, director, moveCamera: followBall(stage.camera, bowling) };
 }
 
 let lane = openLane();
@@ -74,6 +78,7 @@ stage.add(arrow.group);
 
 function renewLane() {
   stage.remove(lane.view.group);
+  lane.director.dispose();
   lane.bowling.dispose();
   lane = openLane();
   shown = lane.bowling.phase;
@@ -311,22 +316,9 @@ function aim(pad: ReturnType<typeof usePad>, seconds: number) {
   if (game instanceof Tutorial) game.slid(x);
   arrow.show(aimed);
   if (!thrown) return;
-  lane.bowling.throwBall(thrown);
+  lane.director.throwBall(thrown);
   if (game instanceof Tutorial) game.threw(thrown);
   thrower.reset();
-}
-
-const clock = createClock();
-
-/** Moves the lane forward and works out what to draw. */
-function runLane(seconds: number) {
-  const { bowling, moment } = lane;
-  for (let i = clock.stepsFor(seconds); i > 0; i--) {
-    bowling.step();
-    moment.from = moment.to;
-    moment.to = readPoses(bowling);
-  }
-  moment.mix = clock.part;
 }
 
 let last = performance.now();
@@ -335,10 +327,10 @@ function frame(now: number) {
   const seconds = (now - last) / 1000;
   last = now;
   aim(usePad(seconds), seconds);
-  if (!isPaused()) runLane(seconds);
+  if (!isPaused()) lane.director.advance(seconds);
   if (lane.bowling.phase !== shown) showPhase((shown = lane.bowling.phase));
   showHint();
-  lane.view.update(lane.moment);
+  lane.view.update(lane.director.moment);
   lane.moveCamera(seconds, settings.current.reducedMotion);
   stage.render();
   requestAnimationFrame(frame);
