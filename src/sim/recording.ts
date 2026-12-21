@@ -5,6 +5,9 @@ import type { Bowling } from './bowling';
 /** Numbers kept for each body: three for its place and four for its rotation. */
 export const POSE = 7;
 
+/** The height written down for something that has been taken away. Nothing real gets that low. */
+const AWAY = -50;
+
 /** Where the ball and then the ten pins are, `POSE` numbers each. */
 export type Poses = Float32Array;
 
@@ -13,10 +16,16 @@ export function readPoses({ ball, pins }: Bowling): Poses {
   [ball, ...pins].forEach((body: RigidBody, i) => {
     const place = body.translation();
     const turn = body.rotation();
-    poses.set([place.x, place.y, place.z, turn.x, turn.y, turn.z, turn.w], i * POSE);
+    poses.set(
+      [place.x, body.isEnabled() ? place.y : AWAY, place.z, turn.x, turn.y, turn.z, turn.w],
+      i * POSE,
+    );
   });
   return poses;
 }
+
+/** Whether something was there at all. */
+export const isPresent = (poses: Poses, body: number) => (poses[body * POSE + 1] ?? AWAY) > AWAY;
 
 /** A moment between two steps. `mix` is how far it is from the first to the second, 0 to 1. */
 export interface Moment {

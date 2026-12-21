@@ -1,7 +1,7 @@
 import { beforeAll, expect, test } from 'vitest';
 import { physics } from '../src/config/physics';
 import { Bowling, loadPhysics } from '../src/sim/bowling';
-import { POSE, readPoses, Recording } from '../src/sim/recording';
+import { isPresent, POSE, readPoses, Recording } from '../src/sim/recording';
 
 beforeAll(loadPhysics);
 
@@ -26,5 +26,16 @@ test('plays back what happened, and the moments in between', () => {
   // Before the start and after the end it holds still.
   expect(recording.at(-1)?.from).toEqual(recording.at(0)?.from);
   expect(recording.at(99)?.to).toEqual(last?.to);
+  bowling.dispose();
+});
+
+test('remembers which pins were there', () => {
+  const bowling = new Bowling();
+  const before = readPoses(bowling);
+  bowling.pins[3]?.setEnabled(false);
+  const after = readPoses(bowling);
+  expect(isPresent(before, 4)).toBe(true);
+  expect(isPresent(after, 4)).toBe(false);
+  expect(isPresent(after, 5)).toBe(true);
   bowling.dispose();
 });

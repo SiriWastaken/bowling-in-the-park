@@ -1,6 +1,6 @@
 import { Group, type Object3D, Quaternion, Vector3 } from 'three';
 import type { Bowling } from '../sim/bowling';
-import { type Moment, POSE, readPoses } from '../sim/recording';
+import { isPresent, type Moment, POSE, readPoses } from '../sim/recording';
 import { createBall } from './ball';
 import { createLane } from './lane';
 import { createMachine } from './machine';
@@ -37,7 +37,7 @@ export function createView(bowling: Bowling) {
     follow(ball.group, moment, 0);
     machine.lookAt(ball.group.position);
     pins.forEach((pin, i) => {
-      pin.visible = bowling.pins[i]?.isEnabled() ?? false;
+      pin.visible = isPresent(moment.to, i + 1);
       follow(pin, moment, i + 1);
     });
   };
