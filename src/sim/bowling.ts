@@ -1,7 +1,15 @@
 import RAPIER, { type RigidBody, type Vector, type World } from '@dimforge/rapier3d-compat';
 import { physics } from '../config/physics';
 import type { Course } from '../obstacles/course';
-import { addBall, catchGutterBall, oilBall, placeBall, release, type Throw } from './ball';
+import {
+  addBall,
+  catchGutterBall,
+  oilBall,
+  placeBall,
+  release,
+  stopCounting,
+  type Throw,
+} from './ball';
 import { isDown, isOffLane } from './fallen';
 import { addLane } from './lane';
 import { laneEnd, pinSpots } from './layout';
@@ -131,6 +139,8 @@ export class Bowling {
     if (this.phase === 'rolling') {
       this.settle = trackSettle(this.settle, this.isBusy(), physics.timestep);
       if (hasSettled(this.settle)) {
+        // If the ball did start rolling again now, the pins would not match the score.
+        if (this.ball.translation().z > -physics.lane.length) stopCounting(this.ball);
         this.newPins = this.house.judge(this.standing, this.points);
         this.enter('settled');
       }
@@ -175,11 +185,18 @@ export class Bowling {
     this.enter('ready');
   }
 
+  /** Whether the ball can still get to the pins. Not once it bounced back or rolls through the grass. */
+  private isBallComing(): boolean {
+    const { y, z } = this.ball.translation();
+    return (
+      z > laneEnd() && y > -physics.gutter.depth && -this.ball.linvel().z > physics.settle.crawl
+    );
+  }
+
   /** Whether anything that could still change the result is moving. */
   private isBusy(): boolean {
-    const ballInPlay = this.ball.translation().z > laneEnd() && isMoving(this.ball);
     return (
-      ballInPlay ||
+      this.isBallComing() ||
       this.pins.some((pin) => pin.isEnabled() && !isOffLane(pin.translation().y) && isMoving(pin))
     );
   }

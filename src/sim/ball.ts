@@ -23,11 +23,14 @@ export function oilBall(ball: RigidBody) {
   ball.collider(0).setFriction(onOil ? friction : physics.ball.friction);
 }
 
+/** From here on the ball passes through pins. */
+export const stopCounting = (ball: RigidBody) => ball.collider(0).setCollisionGroups(MISSES_PINS);
+
 /** USBC rule 6b: once a ball leaves the lane ahead of the pins, nothing it knocks over counts. */
 export function catchGutterBall(ball: RigidBody) {
   const { x, z } = ball.translation();
   const { width, length } = physics.lane;
-  if (Math.abs(x) > width / 2 && z > -length) ball.collider(0).setCollisionGroups(MISSES_PINS);
+  if (Math.abs(x) > width / 2 && z > -length) stopCounting(ball);
 }
 
 /** Everything the player decides about a throw. */

@@ -149,6 +149,8 @@ export const physics = {
     speed: 0.03,
     spin: 0.3,
     quietTime: 0.6,
+    /** A ball that comes forward slower than this is not going to make it. */
+    crawl: 0.3,
     /** Stop waiting after this long, even if a pin is still wobbling. */
     timeLimit: 15,
   },
