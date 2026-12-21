@@ -10,7 +10,7 @@ sources:
   - code: src/sim/fallen.ts
   - code: src/sim/settle.ts
   - code: scripts/check.mjs
-verified_at: de64dec
+verified_at: 2eb19b4
 ---
 
 # Decisions
@@ -72,6 +72,14 @@ through the lint tools. Neither ends up in the game.
 - **Less motion cuts the camera.** It jumps to the pins when the ball is halfway, and back for the next
   throw. The setting starts out as whatever the computer asks for.
 - **Practice is a small version for now.** Ten new pins for every throw, and nothing to choose.
+
+- **Strikes and splits get slow motion and a replay.** Those are the two throws people talk about. The
+  game knows them in advance by running a copy of the lane ahead of the real one.
+- **A replay comes by itself and is easy to skip.** Asking for it would need one more button on every
+  device. The settings can turn replays off.
+- **Less motion keeps slow motion and replays.** Both hold the camera still. Shaking and gliding go away.
+- **Stand-in sounds are worked out by the game.** There is nothing to download or license, and a
+  recording replaces one by being named in a list.
 
 ## Look
 

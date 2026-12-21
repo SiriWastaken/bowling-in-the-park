@@ -6,13 +6,15 @@ updated: 2026-12-20
 sources:
   - code: src/config/physics.ts
   - code: src/dev/panel.ts
-verified_at: de64dec
+verified_at: 2eb19b4
 ---
 
 # Tuning
 
-Every number the physics uses is in [`src/config/physics.ts`](../src/config/physics.ts). To change
-them while playing, run `npm run dev` and add `?dev` to the address. Changing a number rebuilds the
+Every number the physics uses is in [`src/config/physics.ts`](../src/config/physics.ts). Slow motion and
+replays are in [`feel.ts`](../src/config/feel.ts), cameras and shaking in
+[`graphics.ts`](../src/config/graphics.ts) and the mix of the sounds in
+[`audio.ts`](../src/config/audio.ts), all in the same folder. To change most of them while playing, run `npm run dev` and add `?dev` to the address. Changing a number rebuilds the
 lane. Reloading the page forgets your changes, so press **copy** and move the ones you like into the
 config file.
 
