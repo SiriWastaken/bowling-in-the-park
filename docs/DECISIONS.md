@@ -107,14 +107,13 @@ through the lint tools. Neither ends up in the game.
 
 ## Look
 
-- **The current look is a placeholder.** Flat three-step shading, plum outlines and a warm palette are
-  there so the game is pleasant to work on. The art direction is still to be chosen, and the colors
-  are all in `src/config/graphics.ts` so they are easy to replace.
-- **The three proposals differ in how things are made.** Ink on newsprint, clay and paper lead to other
-  shapes, shadows and edges. Three sets of colors on the same trees would not have been much of a choice.
-  They are in [[looks]].
-- **The proposals are not in the finished game.** They live in `src/dev`. The one that is chosen moves to
-  `src/render`, and the others are deleted.
+- **Everything is cut from colored paper.** It was chosen from three proposals, which are in [[looks]] as
+  pictures. They differed in how things are made and not only in color. The code of the other two is gone.
+- **It is as colorful as it can be.** The first paper look was all sunset tones. Trees now come in six
+  colors, and the lane has a turquoise frame. The boards stay a calm yellow, so that the ball and
+  whatever is in the way stand out.
+- **It is noon unless you ask for sunset.** The time of day is a setting. It does not change by itself, so
+  a throw never has a different light from the one before.
 - **The machine has a face, a ribbon and a bow.** It was a gift, and the pins stand in its mouth.
 - **Only the bowler's frames are on screen.** Everyone else is a name and a score, which is what fits
   above the pins on a phone with eight players. All the frames come out at the end of the game.
