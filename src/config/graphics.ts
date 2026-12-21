@@ -24,5 +24,9 @@ export const graphics = {
     behind: 3.2,
     /** Degrees it looks down. */
     tilt: 8,
+    /** How far in front of the head pin it stops following the ball. */
+    pinGap: 4.2,
+    /** How quickly it catches up. Higher is snappier. */
+    ease: 5,
   },
 };

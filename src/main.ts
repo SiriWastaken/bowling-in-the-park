@@ -1,5 +1,4 @@
-import { graphics } from './config/graphics';
-import { physics } from './config/physics';
+import { followBall } from './render/camera';
 import { createPark } from './render/park';
 import { createStage } from './render/stage';
 import { createView } from './render/view';
@@ -15,16 +14,17 @@ const bowling = new Bowling();
 const view = createView(bowling);
 stage.add(view.group);
 stage.add(createPark());
-stage.camera.position.set(0, graphics.camera.height, physics.ball.start + graphics.camera.behind);
-stage.camera.rotation.x = (-graphics.camera.tilt * Math.PI) / 180;
+const moveCamera = followBall(stage.camera, bowling);
 
 const stepsFor = createClock();
 let last = performance.now();
 
 function frame(now: number) {
-  for (let i = stepsFor((now - last) / 1000); i > 0; i--) bowling.step();
+  const seconds = (now - last) / 1000;
   last = now;
+  for (let i = stepsFor(seconds); i > 0; i--) bowling.step();
   view.update();
+  moveCamera(seconds);
   stage.render();
   requestAnimationFrame(frame);
 }
