@@ -13,6 +13,18 @@ export const gameplay = {
     fullSpin: 0.25,
   },
 
+  /** Lining up with keys or a controller, at normal sensitivity. */
+  launch: {
+    /** Meters per second. */
+    slideSpeed: 0.6,
+    /** Degrees per second. */
+    aimSpeed: 2.5,
+    /** Share of full spin per second. */
+    spinSpeed: 1.2,
+    /** Seconds of holding from no power to full. */
+    chargeTime: 1.6,
+  },
+
   players: {
     most: 8,
     nameLength: 12,
