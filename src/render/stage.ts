@@ -3,7 +3,6 @@ import {
   LatheGeometry,
   SphereGeometry,
   TorusGeometry,
-  Color,
   DirectionalLight,
   HemisphereLight,
   Mesh,
@@ -52,7 +51,6 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
   const renderer = new WebGLRenderer({ canvas, antialias: true });
   renderer.shadowMap.enabled = true;
   const scene = new Scene();
-  scene.background = new Color(graphics.sky);
 
   const sunlight = new DirectionalLight();
   // The shadow area covers the lane, the machine and the nearest trees.

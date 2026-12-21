@@ -68,7 +68,8 @@ for (const press of ['pointerup', 'click', 'keydown']) addEventListener(press, s
 document.addEventListener('visibilitychange', () => sound.rest(document.hidden));
 
 const stage = createStage(canvas);
-stage.add(createPark());
+const park = createPark();
+stage.add(park.group);
 await loadPhysics();
 
 /** What is being played, or null in the menus. */
@@ -337,6 +338,7 @@ function showHint() {
 settings.watch(({ quality, reducedMotion, time }) => {
   stage.setQuality(quality);
   stage.setTime(time);
+  park.setTime(time);
   document.documentElement.classList.toggle('still', reducedMotion);
 });
 let palette = colors();

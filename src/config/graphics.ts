@@ -48,11 +48,6 @@ export const graphics = {
   times: { noon, sunset },
   /** Shading from shadow to light, in flat steps. */
   ramp: ['#83789c', '#d9cbd2', '#ffffff', '#ffffff'],
-  sky: '#8fd6d2',
-  grass: '#9ac653',
-  hills: ['#7fb552', '#6aa650'],
-  tree: { trunk: '#9a5b3c', leaves: ['#5fa04e', '#77b255', '#e9a23b'] },
-  cloud: '#fff9ec',
   /** The darkest color, for the smallest things. */
   ink: '#3a2352',
   /** The pale edge where the scissors went. The width is a share of the distance to the camera. */
