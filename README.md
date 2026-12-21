@@ -27,8 +27,8 @@ Then open the address it prints. A short tutorial shows you how to bowl.
 Let go to throw. Escape pauses. A controller's buttons can be changed in the settings, which also have
 a one-handed way to throw, colorblind-safe colors, less motion and three levels of graphics.
 
-Strikes and splits play in slow motion and are shown again. A click, a tap or the space bar skips that,
-and the settings turn it off.
+Strikes and splits play in slow motion and are then shown again. A click, a tap or the space bar skips
+the replay, and the settings turn replays off.
 
 Add `?dev` to the address to open a panel for tuning the physics. [docs/TUNING.md](docs/TUNING.md)
 explains it.

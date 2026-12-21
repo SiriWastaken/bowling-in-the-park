@@ -2,8 +2,8 @@
 
 Every sound in the game is a stand-in, worked out by `src/audio/placeholders.ts`. To replace one:
 
-1. Put the recording in this folder. MP3, WAV and M4A play in every browser. OGG and FLAC do not play
-   in some of them.
+1. Put the recording in this folder. MP3, WAV, M4A and FLAC play in every current browser. OGG does
+   not play in older versions of Safari.
 2. Add a line to `manifest.json` with the event and the file name:
 
    ```json
@@ -39,5 +39,5 @@ wrong.
 | `ambience-park`   | All the time. A loop                                                   |
 | `music-loop`      | All the time, quieter while a ball is on its way. A loop               |
 
-A loop starts over the moment it ends, so its end has to run into its start. MP3 adds a short silence
-that can be heard there, so use WAV or M4A for loops.
+A loop starts over the moment it ends, so its end has to run into its start. MP3 can add a
+short silence there, so WAV is safer for loops.
