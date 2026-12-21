@@ -13,3 +13,9 @@ test('no throw is accepted after the game is over', () => {
   expect(isGameOver(finished)).toBe(true);
   expect(() => addRoll(finished, 0)).toThrow('over');
 });
+
+test('a foul or a missing pin count is rejected', () => {
+  for (const wrong of [undefined, null, NaN, 'F', 3.5]) {
+    expect(() => addRoll([], wrong as number)).toThrow(TypeError);
+  }
+});
