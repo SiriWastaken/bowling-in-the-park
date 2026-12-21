@@ -47,3 +47,71 @@ test('the keyboard is enough to practice, pause and leave', async ({ page }) => 
   await page.getByRole('button', { name: 'Leave this game' }).press('Enter');
   await expect(page.getByRole('button', { name: 'Play' })).toBeFocused();
 });
+
+/** Plugs in a made-up controller and returns a way to use it. */
+async function plugIn(page: Page, mapping = 'standard') {
+  await page.addInitScript((layout) => {
+    const buttons = Array.from({ length: 17 }, () => ({ value: 0, pressed: false }));
+    const pad = { id: 'Made-up pad', mapping: layout, axes: [0, 0, 0, 0], buttons };
+    Object.assign(window, { pad });
+    navigator.getGamepads = () => [pad] as unknown as Gamepad[];
+  }, mapping);
+  const set = async (kind: 'axes' | 'buttons', index: number, value: number, time = 100) => {
+    await page.evaluate(
+      ([kind, index, value]) => {
+        const { pad } = window as unknown as { pad: Record<string, unknown[]> };
+        const list = pad[kind] ?? [];
+        list[index] = kind === 'axes' ? value : { value, pressed: value > 0 };
+      },
+      [kind, index, value] as const,
+    );
+    await page.clock.runFor(time);
+  };
+  return {
+    set,
+    press: async (button: number) => {
+      await set('buttons', button, 1);
+      await set('buttons', button, 0);
+    },
+  };
+}
+
+test('a controller can open practice, throw and pause', async ({ page }) => {
+  await skipDrawing(page);
+  const pad = await plugIn(page);
+  await page.goto('/');
+  await page.clock.runFor(100);
+  await pad.set('axes', 1, 1);
+  await pad.set('axes', 1, 0);
+  await expect(page.getByRole('button', { name: 'Practice' })).toBeFocused();
+  await pad.press(0);
+  await pad.set('axes', 0, 1, 300);
+  await expect(hint(page)).toHaveText('Hold the right trigger for power, then let go');
+  await pad.set('axes', 0, 0);
+  await pad.set('buttons', 7, 1, 800);
+  await pad.set('buttons', 7, 0);
+  await waitForCall(page);
+  await pad.press(9);
+  await expect(page.locator('#paused')).toBeVisible();
+  await pad.press(1);
+  await expect(page.locator('#paused')).toBeHidden();
+});
+
+test('a controller with an unknown layout has to be set up first', async ({ page }) => {
+  await skipDrawing(page);
+  const pad = await plugIn(page, '');
+  await page.goto('/');
+  await page.clock.runFor(100);
+  await pad.press(0);
+  await expect(page.locator('#menu')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await expect(page.locator('#settings')).toContainText('unusual layout');
+  await page.locator('[data-action="throw"]').click();
+  await page.clock.runFor(100);
+  await pad.press(4);
+  await expect(page.locator('[data-action="throw"]')).toHaveText('button 5');
+  await page.reload();
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await expect(page.locator('[data-action="throw"]')).toHaveText('button 5');
+});
