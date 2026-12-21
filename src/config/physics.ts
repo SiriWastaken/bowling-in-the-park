@@ -19,7 +19,6 @@ export const physics = {
     approach: 3,
     /** Lane left behind the last row of pins. */
     tail: 0.12,
-    thickness: 0.12,
     friction: 0.12,
     restitution: 0.1,
   },

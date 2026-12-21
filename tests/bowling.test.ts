@@ -3,7 +3,7 @@ import { physics } from '../src/config/physics';
 import type { Throw } from '../src/sim/ball';
 import { Bowling, loadPhysics } from '../src/sim/bowling';
 import { tiltOf } from '../src/sim/fallen';
-import { pinSpots } from '../src/sim/layout';
+import { laneEnd, pinSpots } from '../src/sim/layout';
 
 beforeAll(loadPhysics);
 
@@ -46,6 +46,13 @@ test('a throw into the gutter knocks over nothing', () => {
   const { bowling } = bowl({ x: 0.3, power: 0.5, angle: 4 });
   expect(bowling.phase).toBe('settled');
   expect(bowling.fallen).toBe(0);
+});
+
+test('the ball stays in the pit once it falls in', () => {
+  const { bowling, seconds } = bowl({ x: -0.3, power: 0.6, angle: -0.5 });
+  expect(seconds).toBeLessThan(physics.settle.timeLimit);
+  run(bowling, 5);
+  expect(bowling.ball.translation().z).toBeLessThan(laneEnd());
 });
 
 test('a second throw has to wait for the first', () => {
