@@ -30,6 +30,15 @@ const colored = ShaderChunk.gradientmap_pars_fragment.replace(
   'texture2D( gradientMap, coord ).rgb',
 );
 
+type Shader = Parameters<MeshToonMaterial['onBeforeCompile']>[0];
+
+let finish: (shader: Shader) => void = () => {};
+
+/** Changes how every surface made from now on is drawn, for a look that needs more than colors. */
+export const setFinish = (change: typeof finish) => {
+  finish = change;
+};
+
 export function toon(color: string) {
   const material = new MeshToonMaterial({ color, gradientMap: (ramp ??= makeRamp()) });
   material.onBeforeCompile = (shader) => {
@@ -37,6 +46,7 @@ export function toon(color: string) {
       '#include <gradientmap_pars_fragment>',
       colored,
     );
+    finish(shader);
   };
   return material;
 }
