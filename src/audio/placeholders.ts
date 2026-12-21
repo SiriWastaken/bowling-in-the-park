@@ -158,7 +158,7 @@ const RECIPES: Record<SoundEvent, [loudness: number, make: () => Samples]> = {
       ),
   ],
   split: [
-    0.4,
+    0.28,
     () => {
       const uh = horn('d4', 'd4', 0, 0.24);
       const oh = horn('bb3', 'a3', 0.34, 0.55);
@@ -166,7 +166,7 @@ const RECIPES: Record<SoundEvent, [loudness: number, make: () => Samples]> = {
     },
   ],
   miss: [
-    0.35,
+    0.25,
     () => {
       const slides = [horn('f4', 'e4', 0, 0.26), horn('e4', 'eb4', 0.3, 0.26)];
       slides.push(horn('d4', 'a3', 0.6, 0.75));
@@ -237,7 +237,7 @@ const RECIPES: Record<SoundEvent, [loudness: number, make: () => Samples]> = {
         draw(17, (t) => {
           const gust = 0.6 + 0.4 * sine(t, 1 / 7.5) * sine(t, 1 / 5);
           const air = wind() * gust + leaves() * 0.16 * gust ** 2;
-          return air + birds.reduce((sum, bird) => sum + bird(t), 0) * 0.045;
+          return air + birds.reduce((sum, bird) => sum + bird(t), 0) * 0.13;
         }),
         2,
       );
@@ -247,8 +247,12 @@ const RECIPES: Record<SoundEvent, [loudness: number, make: () => Samples]> = {
 };
 
 /** A little bubble. Up means yes and down means back. */
-const pop = (t: number, from: number, to: number) =>
-  sine(t, from + (to - from) * Math.min(1, t / 0.06)) * fade(t, 0.09);
+function pop(t: number, from: number, to: number) {
+  // Counts the waves so far. Changing the pitch directly would overshoot it by as much again.
+  const sliding = Math.min(t, 0.06);
+  const waves = to * t + (from - to) * (sliding - sliding ** 2 / 0.12);
+  return sine(waves, 1) * fade(t, 0.09);
+}
 
 /** Makes the stand-in for a sound that has no recording. */
 export function makePlaceholder(event: SoundEvent): Samples {
