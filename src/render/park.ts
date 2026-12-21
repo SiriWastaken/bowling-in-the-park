@@ -65,16 +65,33 @@ function createPath(): BufferGeometry {
   return laid(edge, graphics.park.path, 0.04, 0.022);
 }
 
-/** Water in three sheets, darker towards the middle. */
+/** Water in three sheets, darker towards the middle, with lilies on it. */
 function createPond(): BufferGeometry {
-  const { water } = graphics.park;
+  const { water, lily, bright } = graphics.park;
   const layers = water.toReversed().map((color, i) => {
     const size = 2.7 - i * 0.62;
     const edge = (grow: number) =>
       around(90, (a) => size * (1 + 0.05 * Math.sin(a * 6 + i * 2)) + grow, 1.25);
     return laid(edge, color, 0.06, 0.024 + i * 0.02);
   });
-  return join(...layers).translate(POND.x, 0, POND.z);
+  const lilies = [
+    [-1.9, 1.5],
+    [-1.35, 1.9],
+    [2.2, 0.9],
+    [1.6, -1.5],
+    [-2.2, -0.6],
+  ].flatMap(([x = 0, z = 0], i) => {
+    // A leaf with a slice missing.
+    const leaf = (grow: number): Outline => [[0, 0], ...around(30, () => 0.24 + grow).slice(2, -1)];
+    const pad = laid(leaf, lily, 0.02, 0.1).rotateY(i * 1.9);
+    const flower = createFlower(bright[(i + 3) % bright.length] ?? '', 0.09, 0.02).translate(
+      0,
+      0.12,
+      0,
+    );
+    return i % 2 ? [pad.translate(x, 0, z)] : [join(pad, flower).translate(x, 0, z)];
+  });
+  return join(...layers, ...lilies).translate(POND.x, 0, POND.z);
 }
 
 /** A flower on a stem, `size` from its middle to the tip of a petal. */
