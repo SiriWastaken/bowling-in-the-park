@@ -32,7 +32,10 @@ const settings = openSettings(() => localStorage, {
 });
 
 const stage = createStage(canvas);
-settings.watch(({ quality }) => stage.setQuality(quality));
+settings.watch(({ quality, reducedMotion }) => {
+  stage.setQuality(quality);
+  document.documentElement.classList.toggle('still', reducedMotion);
+});
 await loadPhysics();
 
 /** The game being played, or null while the players are being chosen. */

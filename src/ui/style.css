@@ -260,10 +260,9 @@ button:active {
   rotate: -45deg;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  button {
-    transition: none;
-  }
+/* Follows the reduced motion setting, which starts out as whatever the computer asks for. */
+.still button {
+  transition: none;
 }
 
 header {
