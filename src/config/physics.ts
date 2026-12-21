@@ -25,8 +25,12 @@ export const physics = {
     approach: 3,
     /** Last row of pins to the pit. USBC: 3 inches. */
     tail: 3 * inch,
-    friction: 0.12,
-    restitution: 0.1,
+    /** Bare lane. USBC: at most 0.29. Studies of ball motion use about 0.2. */
+    friction: 0.2,
+    /** An estimate. */
+    restitution: 0.3,
+    /** The oiled front of the lane, where a ball slides more than it rolls. */
+    oil: { length: 480 * inch, friction: 0.04 },
   },
   gutter: {
     /** USBC: 9 1/4 inches. */

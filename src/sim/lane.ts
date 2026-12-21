@@ -20,7 +20,11 @@ export function addLane(world: World) {
   const { lane, gutter, pit, ground } = physics;
   const half = lane.width / 2;
   const outer = half + gutter.width;
-  addBox(world, lane, [-half, half], [-pit.depth, 0], [laneEnd(), lane.approach]);
+  const middle: Range = [-half, half];
+  const deep: Range = [-pit.depth, 0];
+  addBox(world, lane, middle, deep, [0, lane.approach]);
+  addBox(world, { ...lane, ...lane.oil }, middle, deep, [-lane.oil.length, 0]);
+  addBox(world, lane, middle, deep, [laneEnd(), -lane.oil.length]);
 
   for (const side of [-1, 1]) {
     const across = (a: number, b: number) => [a * side, b * side].sort((p, q) => p - q) as Range;
