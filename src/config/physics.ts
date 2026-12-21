@@ -74,8 +74,10 @@ export const physics = {
     neck: 10 * inch,
     /** The flat part it stands on. Matches the first rows of the outline. */
     foot: { radius: (2.031 / 2) * inch, height: 0.156 * inch },
-    friction: 0.4,
-    restitution: 0.45,
+    /** An estimate. USBC does not publish one. */
+    friction: 0.3,
+    /** USBC: 0.67, give or take 0.065. */
+    restitution: 0.67,
     /** Points around each ring of the collision shape. More is rounder and slower. */
     sides: 16,
     /** Slows the endless rolling a perfectly round pin would do. */
