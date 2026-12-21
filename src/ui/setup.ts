@@ -28,6 +28,8 @@ export function createSetup(form: HTMLFormElement, { start, back, colors }: Setu
     draw();
     list.querySelector<HTMLElement>('li:last-child input')?.focus();
   });
+  const leave = menuButton('Back', back);
+  leave.dataset.leads = 'back';
   form.append(
     element(
       'div',
@@ -36,7 +38,7 @@ export function createSetup(form: HTMLFormElement, { start, back, colors }: Setu
       list,
       add,
       element('button', 'go', 'Start bowling'),
-      menuButton('Back', back),
+      leave,
     ),
   );
 
@@ -95,5 +97,5 @@ export function createSetup(form: HTMLFormElement, { start, back, colors }: Setu
     );
   };
   draw();
-  return { draw };
+  return { draw, goBack: () => leave.click() };
 }

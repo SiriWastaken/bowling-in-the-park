@@ -53,8 +53,8 @@ test('sound starts with the first click, plays a throw, and follows the sliders'
   expect(await count(page, true)).toBe(0);
 
   await startGame(page);
-  // The rolling loop, the park and the music. Nothing asks for grass yet.
-  await expect.poll(() => count(page, true), { timeout: 15_000 }).toBe(3);
+  // The park and the music.
+  await expect.poll(() => count(page, true), { timeout: 15_000 }).toBe(2);
   await expect.poll(() => loudest(page)).toBeGreaterThan(0.005);
 
   const before = Number(await count(page, false));
@@ -71,6 +71,8 @@ test('sound starts with the first click, plays a throw, and follows the sliders'
     most = Math.max(most, await loudest(page));
   }
   expect(Number(await count(page, false)) - before).toBeGreaterThan(5);
+  // The rolling ball is the third loop.
+  expect(await count(page, true)).toBe(3);
   expect(most).toBeGreaterThan(0.05);
   expect(most).toBeLessThan(1);
 
@@ -81,4 +83,38 @@ test('sound starts with the first click, plays a throw, and follows the sliders'
   }
   await expect.poll(() => loudest(page)).toBeLessThan(0.0005);
   expect(warnings).toEqual([]);
+});
+
+test('menus click, and going back sounds different', async ({ page }) => {
+  await wiretap(page);
+  await page.addInitScript(() =>
+    localStorage.setItem('bowling-in-the-park', '{"version":1,"tutorialSeen":true}'),
+  );
+  await skipDrawing(page);
+  await page.goto('/');
+  await expect(page.getByRole('button', { name: 'Play' })).toBeFocused();
+  // The first press only wakes the sound up.
+  await page.mouse.click(5, 5);
+  await expect.poll(() => count(page, true), { timeout: 15_000 }).toBe(2);
+  const heard = () =>
+    page.evaluate(
+      'started.splice(0).filter((sound) => !sound.loop).map(({ seconds }) => seconds.toFixed(2))',
+    );
+  const [click, back] = [['0.09'], ['0.11']];
+  await heard();
+
+  await page.getByRole('button', { name: 'Play' }).click();
+  await expect.poll(heard).toEqual(click);
+  await page.getByRole('button', { name: 'Back' }).click();
+  await expect.poll(heard).toEqual(back);
+  await page.getByRole('button', { name: 'Play' }).click();
+  await expect.poll(heard).toEqual(click);
+  await page.keyboard.press('Escape');
+  await expect.poll(heard).toEqual(back);
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await expect.poll(heard).toEqual(click);
+  await page.getByLabel('Less motion').click();
+  await expect.poll(heard).toEqual(click);
+  await page.getByRole('button', { name: 'Done' }).click();
+  await expect.poll(heard).toEqual(back);
 });

@@ -16,6 +16,7 @@ import { createPlayer, type Match } from './rules/match';
 import { defaultSettings, openSettings } from './settings';
 import { Bowling, loadPhysics, type Phase } from './sim/bowling';
 import { Director } from './sim/director';
+import { listenForPresses } from './ui/clicks';
 import { createControllerSettings } from './ui/controller';
 import { createFinish } from './ui/finish';
 import { hintFor } from './ui/hints';
@@ -212,7 +213,7 @@ addEventListener('keydown', (event) => {
   if (isPlaying()) {
     event.preventDefault();
     pause();
-  } else if (openMenu() === setupScreen) show(menuScreen);
+  } else if (openMenu() === setupScreen) setup.goBack();
 });
 // Any of the usual ways to go on skips a replay.
 canvas.addEventListener('pointerdown', () => lane.director.stopReplay());
@@ -227,6 +228,7 @@ addEventListener('gamepaddisconnected', () => {
 });
 addEventListener('gamepadconnected', controller.draw);
 listenForArrows();
+listenForPresses((isBack) => sound.play(isBack ? 'ui-back' : 'ui-click'));
 
 /** Whose line is marked on the scoreboard. Moves on once the pins are being set again. */
 let marked: number | null = null;
@@ -330,7 +332,7 @@ function usePad(seconds: number) {
   if (news.confirm) pressFocused(menu);
   if (news.back || (news.pause && menu === pausePanel)) {
     if (menu instanceof HTMLDialogElement) menu.close();
-    else if (menu === setupScreen) show(menuScreen);
+    else if (menu === setupScreen) setup.goBack();
   }
   return null;
 }
