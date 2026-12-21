@@ -1,21 +1,13 @@
 import { expect, test } from '@playwright/test';
-import { startGame } from './start';
+import { skipDrawing, startGame } from './start';
 
 test('two players bowl a whole game and can play again', async ({ page }) => {
   test.setTimeout(120_000);
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await page.clock.install();
+  await skipDrawing(page);
   await startGame(page, ['Ada', '<b>Bo</b>']);
   await expect(page.locator('#hint')).toHaveText('Ada, pull back and let go');
-
-  // Drawing a whole game on the CPU takes minutes, so nothing is drawn until the end.
-  await page.evaluate(() => {
-    const gl = WebGL2RenderingContext.prototype;
-    const { drawElements, drawArrays } = gl;
-    gl.drawElements = gl.drawArrays = () => {};
-    Object.assign(window, { drawAgain: () => Object.assign(gl, { drawElements, drawArrays }) });
-  });
 
   const finish = page.locator('#finish');
   const hint = page.locator('#hint');
