@@ -15,7 +15,7 @@ sources:
   - code: src/config/audio.ts
   - code: src/ui/clicks.ts
   - code: tests/smoke/sound.spec.ts
-verified_at: a84854f
+verified_at: e11fabd
 ---
 
 # Sound
@@ -30,7 +30,8 @@ about the code.
   that return numbers, so unit tests can check that nothing is silent, too loud or clicks when it loops.
 
 A name can have several takes, and `play` picks one at random. What an obstacle does has the same name in
-`src/sim/obstacles.ts` and in the list of sounds, so a new one needs only a recipe or a recording.
+`src/sim/obstacles.ts` and in the list of sounds, so a new one goes into
+`src/audio/events.ts` and needs a recipe in `src/audio/placeholders.ts`.
 
 > ⚠️ Pick recordings of knocks by where their energy is. In a real strike nine tenths of it is between 500
 > and 2000 Hz, and anything with much below 200 Hz sounds like a door.

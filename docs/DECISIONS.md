@@ -13,7 +13,7 @@ sources:
   - code: src/obstacles/solve.ts
   - code: src/modes/park-rules.ts
   - code: scripts/check.mjs
-verified_at: a84854f
+verified_at: e11fabd
 ---
 
 # Decisions
@@ -97,9 +97,10 @@ through the lint tools. Neither ends up in the game.
   ball gets the same one too, without what the first ball broke or picked up.
 - **Difficulty is a budget.** Every obstacle has a price, and a frame spends exactly what it is given:
   1 in the first frame and 6 in the last, never more than one step up at a time.
-- **A lane is only used after balls have been rolled on it.** The game tries up to 196 throws that a
-  person could make. They have to reach the middle, the left and the right of the pins, or the lane is made
-  again. More than half of the hardest ones are. Rules about gaps would have missed what a fan or a duck does.
+- **A lane is only used after balls have been rolled on it.** The game tries up to 84 nearly straight
+  throws. They have to reach the middle, the left and the right of the pins, or the lane is made again. About
+  half of the hardest ones are. Rules about gaps would have missed what a fan or a duck does. After 20 bad
+  lanes in a row a frame would get nothing but its bonus, which has never been seen to happen.
 - **Obstacles that break or are collected are disabled bodies, like fallen pins.** Nothing else is kept
   about them, so the look ahead for slow motion can copy them with the rest of the lane.
 - **Bumpers end where the pins start.** Pins still have to fly off the side walls.

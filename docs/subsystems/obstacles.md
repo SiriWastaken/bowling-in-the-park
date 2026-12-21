@@ -17,7 +17,7 @@ sources:
   - code: src/render/burst.ts
   - code: tests/obstacles.test.ts
   - code: tests/solve.test.ts
-verified_at: a84854f
+verified_at: e11fabd
 ---
 
 # Obstacles
@@ -63,6 +63,13 @@ compiler then asks for a drawing. It does not ask for the solid parts in `shapes
 
 > ⚠️ `checkCourse` owns two physics worlds while it works. Leaving it halfway has to go through `return()`,
 > which `dispose` of the plan does. Dropping it would leak them.
+
+> ⚠️ A lane that is needed before it is ready is finished on the spot, and the game stands still meanwhile.
+> That happened for up to a second while a blocked lane still took 196 throws. After a change to the budget or
+> the trial throws, check that somebody who strikes every six seconds never has to wait.
+
+> ⚠️ `live` in a drawing is only for looks and is skipped with less motion. Whatever matters for the throw has
+> to come from the poses.
 
 > ⚠️ A change to any number about obstacles or the ball also changes which courses pass. The same seed can
 > then bring other courses.
