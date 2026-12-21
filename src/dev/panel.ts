@@ -1,5 +1,8 @@
 import GUI from 'lil-gui';
+import { audio } from '../config/audio';
+import { feel } from '../config/feel';
 import { gameplay } from '../config/gameplay';
+import { graphics } from '../config/graphics';
 import { physics } from '../config/physics';
 
 /** Adds a control for every number in a config object, with a folder for each group. */
@@ -19,6 +22,9 @@ export function openPanel(rebuild: () => void) {
   const gui = new GUI({ title: 'Tuning' });
   addControls(gui.addFolder('physics'), physics);
   addControls(gui.addFolder('pull').close(), gameplay.pull);
+  addControls(gui.addFolder('feel').close(), feel);
+  addControls(gui.addFolder('shake').close(), graphics.shake);
+  addControls(gui.addFolder('audio').close(), audio);
   gui.onFinishChange(rebuild);
   // The panel forgets on reload. Paste what you copy back into `src/config`.
   gui.add(
