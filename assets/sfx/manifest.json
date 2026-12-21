@@ -1,1 +1,4 @@
-{}
+{
+  "pin-hit-light": ["pin-light-1.wav", "pin-light-2.wav"],
+  "pin-hit-heavy": ["pin-heavy-1.wav", "pin-heavy-2.wav"]
+}
