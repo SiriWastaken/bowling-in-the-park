@@ -23,3 +23,9 @@ Every package needs a reason to be here and a license that works with the GPL.
 - **`npm run check` runs its three parts at once.** `scripts/check.mjs` exists only for that. It
   keeps the wait before each commit to about a second.
   | `@dimforge/rapier3d-compat` | Apache-2.0 | Physics. This build carries its WebAssembly inside the JavaScript, so nothing extra is fetched. |
+- **Drawing and physics share one set of measurements.** The pin you see is made from the same
+  outline as the pin the ball hits, and both read `src/config/physics.ts`.
+- **A pin is down when it leans more than 20 degrees or drops below the lane.** One that slides but
+  stays up is still standing, as in real bowling.
+- **A throw is over when everything still in play has been quiet for 0.6 seconds.** Pins in the pit or
+  the gutter are ignored, and there is a 15 second limit so a wobbling pin cannot hold up the game.
