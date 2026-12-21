@@ -1,5 +1,12 @@
 import { expect, test } from 'vitest';
-import { bindingsFor, type Pad, readPad, standardBindings } from '../src/input/gamepad';
+import {
+  bindingsFor,
+  findInput,
+  type Pad,
+  readPad,
+  rebind,
+  standardBindings,
+} from '../src/input/gamepad';
 
 /** A made-up controller. */
 function pad(axes: number[], pressed: Record<number, number> = {}, mapping = 'standard'): Pad {
@@ -30,4 +37,20 @@ test('an unknown layout does nothing until it is set up', () => {
   expect(bindingsFor(odd, {})).toBeNull();
   expect(bindingsFor(odd, { 'Test pad': standardBindings })).toBe(standardBindings);
   expect(bindingsFor(pad([]), {})).toBe(standardBindings);
+});
+
+test('binding picks up the button or stick that moved', () => {
+  const rest = pad([0, 0, 0, 0]);
+  expect(findInput('throw', rest, rest)).toBeNull();
+  expect(findInput('throw', rest, pad([0, 0, 0, 0], { 5: 1 }))).toBe(5);
+  // A button that was already down is the one that opened the menu.
+  expect(findInput('throw', pad([], { 0: 1 }), pad([], { 0: 1 }))).toBeNull();
+  expect(findInput('spin', rest, pad([0, 0, 0, -1]))).toEqual({ axis: 3, flip: true });
+});
+
+test('taking an input from another action swaps the two', () => {
+  const swapped = rebind(standardBindings, 'throw', standardBindings.confirm);
+  expect(swapped).toMatchObject({ throw: 0, confirm: 7 });
+  const sticks = rebind(standardBindings, 'move', { axis: 2, flip: false });
+  expect(sticks).toMatchObject({ move: { axis: 2 }, spin: { axis: 0 } });
 });
