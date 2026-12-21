@@ -12,15 +12,15 @@ import { graphics } from '../config/graphics';
 import { physics } from '../config/physics';
 import type { Throw } from '../sim/ball';
 
-const SHAFT = 0.05;
-const HEAD = 0.12;
-const BORDER = 0.014;
+const SHAFT = 0.075;
+const HEAD = 0.11;
+const BORDER = 0.016;
 
 /** One arrow lying on the lane. `grow` makes a bigger one to use as the border. */
 function flatArrow(material: MeshBasicMaterial, grow: number, height: number) {
   const shaft = new Mesh(new PlaneGeometry(SHAFT + grow * 2, 1), material);
   const width = HEAD + grow * 2;
-  const tip = HEAD * 1.5 + grow * 2;
+  const tip = HEAD * 3.2 + grow * 2;
   const head = new Mesh(
     new ShapeGeometry(
       new Shape([new Vector2(-width, -grow), new Vector2(0, tip), new Vector2(width, -grow)]),
