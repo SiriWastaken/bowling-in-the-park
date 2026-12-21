@@ -482,8 +482,9 @@ header {
     position: absolute;
     top: 4.2rem;
     right: 0;
-    max-width: 14rem;
+    max-width: 16rem;
     text-align: right;
+    text-wrap: balance;
   }
 }
 
