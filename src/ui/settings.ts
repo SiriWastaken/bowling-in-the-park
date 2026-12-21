@@ -60,7 +60,6 @@ export function createSettingsPanel(dialog: HTMLDialogElement, settings: Setting
     slider('Music', 'music', volume),
     slider('Effects', 'effects', volume),
     slider('Park sounds', 'ambience', volume),
-    element('p', 'note', 'The game has no sound yet. These are ready for when it does.'),
   );
   return body;
 }
