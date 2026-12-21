@@ -56,3 +56,7 @@ test('a strike counts the next two throws', () => {
 test('two strikes then an open frame', () => {
   expect(totals([10, 10, 3, 4])).toEqual([23, 40, 47]);
 });
+
+test('a spare followed by a strike', () => {
+  expect(totals([6, 4, 10])).toEqual([20, null]);
+});
