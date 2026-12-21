@@ -50,7 +50,7 @@ The smoke test needs a browser the first time: `npx playwright install chromium 
 | `src/dev`       | The tuning panel and debug views                                 |
 | `assets`        | The font, and the license of anything that is not code           |
 | `tests`         | Unit tests, and the browser test in `tests/smoke`                |
-| `docs`          | Decisions, tuning notes and art                                  |
+| `docs`          | How it works, starting at [the index](docs/index.md)             |
 
 Two rules hold it together. `rules` never imports from `sim`, `render` or `ui`, and the linter
 enforces that. `render` reads the state of the game and never changes it.
