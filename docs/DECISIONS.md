@@ -22,3 +22,4 @@ Every package needs a reason to be here and a license that works with the GPL.
   ball without a browser.
 - **`npm run check` runs its three parts at once.** `scripts/check.mjs` exists only for that. It
   keeps the wait before each commit to about a second.
+  | `@dimforge/rapier3d-compat` | Apache-2.0 | Physics. This build carries its WebAssembly inside the JavaScript, so nothing extra is fetched. |
