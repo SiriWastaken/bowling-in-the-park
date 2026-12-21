@@ -14,3 +14,4 @@ What changed in these pages. Newest entries at the bottom.
 - Added [[obstacles]], and brought every other page up to date with the modes, the replay button, gentler
   spin and the recorded pins.
 - Added [[looks]], with pictures of the three proposals.
+- Rewrote [[looks]] for the look that was chosen, cut paper with two times of day.

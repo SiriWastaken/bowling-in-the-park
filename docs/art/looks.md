@@ -1,30 +1,65 @@
 ---
-title: Three looks to choose from
-type: decision
+title: How the game looks
+type: architecture
 created: 2026-12-21
 updated: 2026-12-21
 sources:
-  - code: src/dev/looks/look.ts
-  - code: src/dev/looks/view.ts
-  - code: src/dev/looks/board.ts
-  - code: src/dev/looks/comic.ts
-  - code: src/dev/looks/clay.ts
-  - code: src/dev/looks/paper.ts
+  - code: src/config/graphics.ts
   - code: src/render/toon.ts
   - code: src/render/outline.ts
-  - code: src/config/graphics.ts
-verified_at: 78ea825
+  - code: src/render/sheet.ts
+  - code: src/render/sky.ts
+  - code: src/render/park.ts
+  - code: src/render/trees.ts
+  - code: src/render/drifters.ts
+  - code: src/render/stage.ts
+verified_at: HEADSHA
 ---
 
-# Three looks to choose from
+# How the game looks
 
-Nothing is chosen yet, and the game still has its first look. Every picture shows the real lane, machine,
-ball and pins. The time of day belongs to the picture and not to the look.
+Everything is cut from colored paper: flat sheets in layers, pale edges where the scissors went, a little
+grain, and as many colors as fit.
 
-To see them live, run `npm run dev` and add `board.html` to the address. The finished game does not
-contain that page.
+![The park at noon](noon.jpg)
+![The park at sunset](sunset.jpg)
 
-## 1. Sunday Comic
+## How it is made
+
+- `toon` in `src/render/toon.ts` is the paper. It shades in flat steps and adds the grain. Low graphics
+  leave the grain out, because it is worked out for every pixel.
+- `outlined` gives round things their pale edge. Flat things get theirs from `rimmed` in
+  `src/render/sheet.ts`, which puts a slightly bigger pale sheet behind them.
+- `src/render/park.ts` has everything that stands still. It is joined into one shape and drawn in one go.
+- `src/render/drifters.ts` has what moves: clouds, flags, a balloon, a kite, a boat and butterflies. With less
+  motion they all hold still.
+- `src/render/sky.ts` is one big sheet far behind the machine, and its rings are drawn by a shader.
+
+## Times of day
+
+Noon and sunset are two entries in `times` in `src/config/graphics.ts`. Each has its light, its sky, its hills
+and its clouds. For another one, add an entry with as many sky colors as the others, then its name in
+`src/settings.ts` and `src/ui/settings.ts`.
+
+## Traps
+
+> ⚠️ Things take their colors when they are made, and the edge and the shading steps are made once and
+> then shared. Only what `setTime` changes can change while the game runs.
+
+> ⚠️ Things far away need more room between two sheets. At 100 m, 4 mm apart is the same place to the
+> graphics card, and they flicker.
+
+> ⚠️ `outlined` draws an inside-out copy, which splits open at sharp corners. Use `rimmed` for anything with
+> corners.
+
+> ⚠️ Nothing in the park may reach over the lane. It has no body there, so the ball would roll through it.
+> `tests/park.test.ts` looks for that while everything moves.
+
+## The three proposals
+
+This look was chosen from three, with the wish for more color. The others are only here as pictures.
+
+### Sunday Comic
 
 Loud, quick and funny. Thick ink around everything, shadows that break up into printed dots, puffy trees and
 a sunburst.
@@ -33,7 +68,7 @@ a sunburst.
 ![The machine in the comic look](comic-machine.jpg)
 ![The ball and pins in the comic look](comic-pieces.jpg)
 
-## 2. Modelling Clay
+### Modelling Clay
 
 Soft, cozy and handmade. No lines, a warm glow at the edge of the shadows, and shapes that were rolled and
 pressed.
@@ -42,7 +77,7 @@ pressed.
 ![The machine in the clay look](clay-machine.jpg)
 ![The ball and pins in the clay look](clay-pieces.jpg)
 
-## 3. Cut Paper
+### Cut Paper, as it was proposed
 
 Calm and a bit magical. Flat sheets in layers with pale cut edges, the grain of paper, and a sky made of
 rings.
@@ -51,19 +86,4 @@ rings.
 ![The machine in the paper look](paper-machine.jpg)
 ![The ball and pins in the paper look](paper-pieces.jpg)
 
-## How a look works
-
-A look is one file in `src/dev/looks`. It replaces some of the settings in `src/config/graphics.ts`, can change
-the shader of every surface, builds its own park and adds details to the machine.
-
-> ⚠️ Things take their colors when they are made, and the outline and the shading steps are made once and
-> then shared. So a look has to be set before anything else, and one page can only show one. The board
-> uses a frame for each picture.
-
-> ⚠️ Things far away need more room between two sheets. At 100 m, 4 mm apart is the same place to the
-> graphics card, and they flicker.
-
-> ⚠️ An outline is an inside-out copy, which splits open at sharp corners. The paper look puts a slightly
-> bigger pale sheet behind each piece instead.
-
-What was decided about the look so far is in [[DECISIONS]].
+What was decided about the look is in [[DECISIONS]].
