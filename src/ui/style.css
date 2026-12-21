@@ -13,17 +13,14 @@ body {
   touch-action: none;
 }
 
-body {
+#result,
+#hint {
   color: #fff6e3;
   font-family: 'Arial Rounded MT Bold', ui-rounded, 'Varela Round', 'Trebuchet MS', sans-serif;
   /* An ink outline drawn behind the letters, to match the outlines in the scene. */
   -webkit-text-stroke: 0.22em #43233a;
   paint-order: stroke fill;
   user-select: none;
-}
-
-#result,
-#hint {
   position: fixed;
   right: 0;
   left: 0;
