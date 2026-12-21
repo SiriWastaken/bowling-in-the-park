@@ -23,3 +23,6 @@ export function pinSpots(): Spot[] {
   }
   return spots;
 }
+
+/** The z where the lane stops and the pit begins. */
+export const laneEnd = () => -(physics.lane.length + (ROWS - 1) * rowDepth() + physics.lane.tail);
