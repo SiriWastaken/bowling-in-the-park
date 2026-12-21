@@ -40,3 +40,7 @@ test('twelve strikes is 300', () => {
   expect(score(...repeat(12, 10))).toBe(300);
   expect(isGameOver(play(...repeat(12, 10)))).toBe(true);
 });
+
+test('a spare then 5 in every frame is 150', () => {
+  expect(score(...repeat(21, 5))).toBe(150);
+});
