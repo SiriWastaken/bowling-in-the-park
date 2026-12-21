@@ -1,8 +1,10 @@
 import { beforeAll, expect, test } from 'vitest';
 import { feel } from '../src/config/feel';
 import { physics } from '../src/config/physics';
+import type { Course } from '../src/obstacles/course';
 import { Bowling, loadPhysics } from '../src/sim/bowling';
 import { Director } from '../src/sim/director';
+import { isPresent } from '../src/sim/recording';
 
 beforeAll(loadPhysics);
 
@@ -151,4 +153,25 @@ test('a strike that was asked for does not come back by itself', () => {
   }
   eager.dispose();
   lane.dispose();
+});
+
+test('a replay belongs to the course the ball was thrown on', () => {
+  const star = (z: number): Course => [{ kind: 'star', x: 0.06, z, side: 1, phase: 0 }];
+  const courses = [star(-5), star(-9)];
+  const bowling = new Bowling({ course: () => courses.shift() ?? [] });
+  const director = new Director(bowling, { deserves: () => false, wantsReplay: () => false });
+  const first = bowling.course;
+  director.throwBall(STRIKE);
+  while (bowling.phase !== 'ready') director.advance(1 / 60);
+  expect(director.moment.course[0]?.z).toBe(-9);
+  director.replay();
+  expect(director.moment.course).toBe(first);
+  // It is back where it was, and gone again once the ball has been there.
+  expect(isPresent(director.moment.to, 11)).toBe(true);
+  while (director.scene === 'ride') director.advance(1 / 60);
+  expect(isPresent(director.moment.to, 11)).toBe(false);
+  director.stopReplay();
+  expect(isPresent(director.moment.to, 11)).toBe(true);
+  director.dispose();
+  bowling.dispose();
 });

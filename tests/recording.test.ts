@@ -10,7 +10,7 @@ test('plays back what happened, and the moments in between', () => {
   const recording = new Recording();
   expect(recording.at(0)).toBeNull();
   bowling.throwBall({ x: 0, power: 0.5, angle: 0 });
-  recording.start(readPoses(bowling));
+  recording.start(bowling);
   for (let i = 0; i < 100; i++) {
     bowling.step();
     recording.add(readPoses(bowling));

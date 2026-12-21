@@ -46,6 +46,6 @@ export function createView(bowling: Bowling) {
     return ball.group.position.z;
   };
   const now = readPoses(bowling);
-  update({ from: now, to: now, mix: 0 });
+  update({ from: now, to: now, mix: 0, course: bowling.course });
   return { group, update, setBallColor: ball.setColor };
 }

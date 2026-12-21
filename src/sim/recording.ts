@@ -1,4 +1,5 @@
 import { physics } from '../config/physics';
+import type { Course } from '../obstacles/course';
 import type { Bowling } from './bowling';
 
 /** Numbers kept for each body: three for its place and four for its rotation. */
@@ -31,15 +32,19 @@ export interface Moment {
   from: Poses;
   to: Poses;
   mix: number;
+  /** The obstacles these places belong to. After the throw the lane may have others. */
+  course: Course;
 }
 
 /** Everything that moved during one throw, step by step. */
 export class Recording {
   private steps: Poses[] = [];
+  private course: Course = [];
 
   /** Starts over with where things are when the ball is let go. */
-  start(poses: Poses) {
-    this.steps = [poses];
+  start(bowling: Bowling) {
+    this.steps = [readPoses(bowling)];
+    this.course = bowling.course;
   }
 
   add(poses: Poses) {
@@ -56,6 +61,6 @@ export class Recording {
     const place = Math.min(Math.max(0, seconds / physics.timestep), this.steps.length - 1);
     const from = this.steps[Math.floor(place)];
     const to = this.steps[Math.ceil(place)];
-    return from && to ? { from, to, mix: place % 1 } : null;
+    return from && to ? { from, to, mix: place % 1, course: this.course } : null;
   }
 }

@@ -45,7 +45,7 @@ export class Director {
   ) {
     this.impactsOf = createImpacts(bowling);
     const now = readPoses(bowling);
-    this.live = { from: now, to: now, mix: 0 };
+    this.live = { from: now, to: now, mix: 0, course: bowling.course };
   }
 
   /** What to draw. */
@@ -82,7 +82,7 @@ export class Director {
     this.isSpecial = null;
     this.hits = [];
     this.forecast = new Forecast(this.bowling);
-    this.recording.start(readPoses(this.bowling));
+    this.recording.start(this.bowling);
   }
 
   /** Moves the lane forward by this much real time. */
@@ -106,6 +106,11 @@ export class Director {
       this.lookAhead();
       live.from = live.to;
       live.to = readPoses(bowling);
+      if (live.course !== bowling.course) {
+        // These are other things, so there is nothing to glide from.
+        live.course = bowling.course;
+        live.from = live.to;
+      }
       if (bowling.phase === 'rolling') this.recording.add(live.to);
     }
     live.mix = clock.part;
