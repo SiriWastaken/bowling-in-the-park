@@ -173,6 +173,119 @@ const RECIPES: Record<SoundEvent, [loudness: number, make: () => Samples]> = {
       return draw(1.4, (t) => slides.reduce((sum, slide) => sum + slide(t), 0));
     },
   ],
+  bump: [
+    0.6,
+    () => {
+      const rub = createHiss(200, 1400, 21);
+      return draw(0.3, (t) => {
+        const thud = knock(t, [
+          [105, 1, 0.25],
+          [230, 0.6, 0.16],
+          [410, 0.3, 0.08],
+        ]);
+        return Math.min(1, t * 1500) * (thud + rub() * 1.5 * fade(t, 0.06));
+      });
+    },
+  ],
+  quack: [
+    0.4,
+    () => {
+      // Two short honks through a nose, and the second is lower.
+      const nose = createLowPass(2600);
+      const quacks = [horn('g4', 'd4', 0, 0.15), horn('e4', 'b3', 0.19, 0.17)];
+      return draw(0.4, (t) => {
+        const throat = quacks.reduce((sum, quack) => sum + quack(t), 0);
+        return nose(Math.tanh(throat * 4) * (0.65 + 0.35 * sine(t, 1150))) * fade(t, 1.4);
+      });
+    },
+  ],
+  smash: [
+    0.75,
+    () => {
+      const noise = createNoise(22);
+      const crack = createHiss(500, 5200, 23);
+      // One big crack, and then the planks come down.
+      const planks = Array.from({ length: 6 }, (_, i) => ({
+        start: i === 0 ? 0 : 0.05 + i * 0.075 + noise() * 0.02,
+        pitch: 1 + noise() * 0.35,
+        loud: i === 0 ? 1.3 : 0.55 - i * 0.06,
+      }));
+      return draw(0.85, (t) => {
+        const wood = planks.reduce((sum, { start, pitch, loud }) => {
+          const at = t - start;
+          if (at < 0) return sum;
+          const tap = knock(at, [
+            [280 * pitch, 1, 0.12],
+            [720 * pitch, 0.7, 0.08],
+            [1610 * pitch, 0.4, 0.05],
+          ]);
+          return sum + loud * Math.min(1, at * 2500) * tap;
+        }, 0);
+        return wood + Math.min(1, t * 2500) * crack() * 3 * fade(t, 0.16);
+      });
+    },
+  ],
+  squelch: [
+    0.5,
+    () => {
+      const wet = createHiss(150, 1100, 24);
+      return draw(0.55, (t) => {
+        const bubbles = Math.max(0, sine(t, 11 + 14 * t)) ** 2;
+        const suck = sine(t, 95 + 120 * t) * 0.7;
+        return Math.min(1, t * 60) * (wet() * 2.4 * bubbles + suck * bubbles) * fade(t, 0.75);
+      });
+    },
+  ],
+  boing: [
+    0.55,
+    () => {
+      let phase = 0;
+      let before = 0;
+      return draw(0.75, (t) => {
+        // A spring that wobbles up and down around a rising note.
+        phase += (t - before) * (165 + 150 * t + 55 * sine(t, 13) * fade(t, 1.2));
+        before = t;
+        const spring = sine(phase, 1) + 0.5 * sine(phase, 2) + 0.25 * sine(phase, 3);
+        return Math.min(1, t * 300) * spring * fade(t, 0.75);
+      });
+    },
+  ],
+  boost: [
+    0.4,
+    () => {
+      const air = createHiss(500, 3800, 25);
+      let phase = 0;
+      let before = 0;
+      return draw(0.6, (t) => {
+        phase += (t - before) * 240 * 4 ** (t / 0.5);
+        before = t;
+        const swell = Math.sin((Math.PI * t) / 0.6) ** 2;
+        return swell * (sine(phase, 1) * 0.6 + sine(phase, 2) * 0.2 + air() * 1.2);
+      });
+    },
+  ],
+  gust: [
+    0.45,
+    () => {
+      const air = createHiss(200, 1500, 26);
+      const leaves = createHiss(2500, 6000, 27);
+      return draw(1.2, (t) => {
+        const swell = Math.sin(Math.PI * (t / 1.2) ** 0.7) ** 2;
+        return swell * (air() + leaves() * 0.35 * swell);
+      });
+    },
+  ],
+  bonus: [
+    0.5,
+    () =>
+      draw(0.9, (t) =>
+        chimes(t, [
+          ['c6', 0, 0.25],
+          ['f6', 0.07, 0.3],
+          ['a6', 0.14, 0.7],
+        ]),
+      ),
+  ],
   'pinsetter-sweep': [
     0.4,
     () => {
