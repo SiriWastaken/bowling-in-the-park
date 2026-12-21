@@ -12,6 +12,7 @@ import { Practice } from './modes/practice';
 import { Tutorial } from './modes/tutorial';
 import { createAimArrow } from './render/aim';
 import { createCameraman, laneXAt } from './render/camera';
+import { createPark } from './render/park';
 import { createStage } from './render/stage';
 import { createView } from './render/view';
 import { mixSeeds } from './obstacles/random';
@@ -67,6 +68,7 @@ for (const press of ['pointerup', 'click', 'keydown']) addEventListener(press, s
 document.addEventListener('visibilitychange', () => sound.rest(document.hidden));
 
 const stage = createStage(canvas);
+stage.add(createPark());
 await loadPhysics();
 
 /** What is being played, or null in the menus. */

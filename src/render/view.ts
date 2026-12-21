@@ -5,7 +5,6 @@ import { createBall } from './ball';
 import { createCourseView } from './course';
 import { createLane } from './lane';
 import { createMachine } from './machine';
-import { createPark } from './park';
 import { createPin } from './pin';
 
 /** Nothing moves this many meters in one step. It was put somewhere else, so it must not glide. */
@@ -33,7 +32,6 @@ export function createView(bowling: Bowling) {
   const machine = createMachine();
   const course = createCourseView(follow);
   const group = new Group().add(
-    createPark(),
     createLane(bowling.hasBumpers),
     machine.group,
     ball.group,
