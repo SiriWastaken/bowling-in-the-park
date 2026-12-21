@@ -4,6 +4,7 @@ import type { Bowling } from './bowling';
 import { createClock } from './clock';
 import { Forecast } from './forecast';
 import { createImpacts, type Impact } from './impacts';
+import type { News } from './obstacles';
 import { paceAt } from './pace';
 import { type Moment, readPoses, Recording } from './recording';
 
@@ -28,6 +29,8 @@ interface Wishes {
 export class Director {
   /** Pins hit since the last frame, in a replay as well. */
   impacts: Impact[] = [];
+  /** What obstacles did to the ball since the last frame, in a replay as well. */
+  news: News[] = [];
   private readonly live: Moment;
   private readonly impactsOf: ReturnType<typeof createImpacts>;
   private readonly clock = createClock();
@@ -36,6 +39,8 @@ export class Director {
   private readonly recording = new Recording();
   /** Every hit of this throw, with the seconds since it was let go. */
   private hits: (Impact & { time: number })[] = [];
+  /** The same for the obstacles. */
+  private deeds: (News & { time: number })[] = [];
   /** Seconds into the throw that the replay has reached, or null when there is none. */
   private replayAt: number | null = null;
 
@@ -81,6 +86,7 @@ export class Director {
     this.dispose();
     this.isSpecial = null;
     this.hits = [];
+    this.deeds = [];
     this.forecast = new Forecast(this.bowling);
     this.recording.start(this.bowling);
   }
@@ -88,11 +94,14 @@ export class Director {
   /** Moves the lane forward by this much real time. */
   advance(seconds: number) {
     this.impacts = [];
+    this.news = [];
     if (this.replayAt !== null) {
       const before = this.replayAt;
       this.replayAt += seconds * this.pace;
       const now = this.replayAt;
-      this.impacts = this.hits.filter(({ time }) => time > before && time <= now);
+      const isNow = ({ time }: { time: number }) => time > before && time <= now;
+      this.impacts = this.hits.filter(isNow);
+      this.news = this.deeds.filter(isNow);
       if (this.replayAt >= this.replayEnd) this.stopReplay();
       return;
     }
@@ -102,6 +111,10 @@ export class Director {
       for (const hit of this.impactsOf(bowling.phase === 'rolling')) {
         this.impacts.push(hit);
         this.hits.push({ ...hit, time: bowling.time });
+      }
+      for (const deed of bowling.news) {
+        this.news.push(deed);
+        this.deeds.push({ ...deed, time: bowling.time });
       }
       this.lookAhead();
       live.from = live.to;
