@@ -3,11 +3,12 @@ body {
   height: 100%;
   margin: 0;
   overflow: hidden;
-  background: #9adcf0;
+  background: #8fd6d2;
 }
 
 #game {
   display: block;
   width: 100%;
   height: 100%;
+  touch-action: none;
 }
