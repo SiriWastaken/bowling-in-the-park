@@ -1,5 +1,51 @@
-/** Colors and camera numbers. Provisional until the art direction is chosen. */
+/** How the park is lit and what is behind it. */
+interface Hour {
+  /** Where the light comes from: right, up and towards the player. */
+  from: [number, number, number];
+  light: string;
+  power: number;
+  /** What fills the shadows, from above and from below. */
+  above: string;
+  below: string;
+  fill: number;
+  /** The sheets of the sky, from the outermost to the sun. */
+  sky: string[];
+  /** Where the sun is, in meters from the horizon behind the machine: right and up. */
+  sunAt: [number, number];
+  /** From the nearest to the farthest. */
+  hills: string[];
+  clouds: string;
+}
+
+const noon: Hour = {
+  from: [-8, 15, 9],
+  light: '#fff4dc',
+  power: 2.55,
+  above: '#dff1ff',
+  below: '#e6d3a4',
+  fill: 1.5,
+  sky: ['#2f86d8', '#3f9fe6', '#5fbcf0', '#86d6f2', '#b4ebe6', '#ffe9a0', '#ffc93c'],
+  sunAt: [-40, 27],
+  hills: ['#2fae7a', '#23a3a8', '#5b8fe0', '#a58be6'],
+  clouds: '#fffaf0',
+};
+
+const sunset: Hour = {
+  from: [-13, 10, 9],
+  light: '#ffd3a0',
+  power: 2.5,
+  above: '#ffc9d8',
+  below: '#d08a8a',
+  fill: 1.45,
+  sky: ['#4b3fa0', '#8a43b0', '#d6488f', '#f5605f', '#ff9143', '#ffc64a', '#fff3b8'],
+  sunAt: [0, 19],
+  hills: ['#1f8a7a', '#5a4db0', '#b0429a', '#f0577a'],
+  clouds: '#ffd9c0',
+};
+
+/** Colors and camera numbers. Everything looks as if it were cut from colored paper. */
 export const graphics = {
+  times: { noon, sunset },
   /** Shading from shadow to light, in flat steps. */
   ramp: ['#83789c', '#d9cbd2', '#ffffff', '#ffffff'],
   sky: '#8fd6d2',
@@ -91,3 +137,5 @@ export const graphics = {
     narrow: { aspect: 0.8, farthest: 1.75 },
   },
 };
+
+export type TimeOfDay = keyof typeof graphics.times;
