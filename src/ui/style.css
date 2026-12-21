@@ -4,9 +4,9 @@
 }
 
 :root {
-  --ink: #43233a;
-  --cream: #fff6e3;
-  --sun: #f7c548;
+  --ink: #3a2352;
+  --cream: #fff4de;
+  --sun: #ffc22e;
   --red: #e2483d;
 }
 
@@ -17,7 +17,7 @@ body {
   overflow: hidden;
   color: var(--ink);
   font-family: 'Titan One', ui-rounded, 'Trebuchet MS', sans-serif;
-  background: #8fd6d2;
+  background: #5fbcf0;
 }
 
 [hidden] {
@@ -731,7 +731,7 @@ select {
 [type='checkbox']:checked {
   /* A tick with the same thick ends as the lettering. */
   background: var(--sun)
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%2343233a' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%233a2352' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
     center / 90% no-repeat;
 }
 
