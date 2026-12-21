@@ -1,27 +1,17 @@
 import RAPIER, { type World } from '@dimforge/rapier3d-compat';
 import { physics } from '../config/physics';
 import { laneEnd } from './layout';
-
-interface Surface {
-  friction: number;
-  restitution: number;
-}
+import { withSurface, type Surface } from './surface';
 
 type Range = [number, number];
 
 /** Adds a fixed box given the two ends of each side, which is easier to line up than centers. */
-function addBox(
-  world: World,
-  { friction, restitution }: Surface,
-  [x0, x1]: Range,
-  [y0, y1]: Range,
-  [z0, z1]: Range,
-) {
+function addBox(world: World, surface: Surface, [x0, x1]: Range, [y0, y1]: Range, [z0, z1]: Range) {
   world.createCollider(
-    RAPIER.ColliderDesc.cuboid((x1 - x0) / 2, (y1 - y0) / 2, (z1 - z0) / 2)
-      .setTranslation((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2)
-      .setFriction(friction)
-      .setRestitution(restitution),
+    withSurface(
+      RAPIER.ColliderDesc.cuboid((x1 - x0) / 2, (y1 - y0) / 2, (z1 - z0) / 2),
+      surface,
+    ).setTranslation((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2),
   );
 }
 

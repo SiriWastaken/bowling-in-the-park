@@ -1,6 +1,7 @@
 import RAPIER, { type RigidBody, type World } from '@dimforge/rapier3d-compat';
 import { physics } from '../config/physics';
 import { pinSpots, type Spot } from './layout';
+import { withSurface } from './surface';
 
 const UPRIGHT = { x: 0, y: 0, z: 0, w: 1 };
 
@@ -19,8 +20,7 @@ function hull(rings: typeof physics.pins.profile) {
 
 /** Sets up ten pins. Each body's origin is the middle of its base. */
 export function addPins(world: World): RigidBody[] {
-  const { profile, neck, mass, balance, gyration, friction, restitution, spinDamping, foot } =
-    physics.pins;
+  const { profile, neck, mass, balance, gyration, spinDamping, foot } = physics.pins;
   // A hull cannot curve inwards, so a pin is one hull below the neck and one above.
   // It stands on a small cylinder because a many-sided hull base slowly rocks until the pin falls.
   const parts = [
@@ -32,7 +32,7 @@ export function addPins(world: World): RigidBody[] {
       0,
     ),
     // The shapes weigh nothing. The real weight and balance are set on the body instead.
-  ].map((part) => part.setDensity(0).setFriction(friction).setRestitution(restitution));
+  ].map((part) => withSurface(part, physics.pins).setDensity(0));
   const tip = mass * gyration.tip;
   const inertia = { x: tip, y: mass * gyration.twirl, z: tip };
 
