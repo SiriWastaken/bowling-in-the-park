@@ -83,7 +83,10 @@ export const isStick = (action: Action): action is 'move' | 'spin' | 'menu' =>
 export function findInput(action: Action, before: Pad, now: Pad): Stick | number | null {
   if (isStick(action)) {
     // Sticks are bound by pushing them right, or down for menus.
-    const axis = now.axes.findIndex((value, i) => Math.abs(value - (before.axes[i] ?? 0)) > 0.6);
+    // It has to be pushed now, too. A stick going back to the middle also moves a long way.
+    const axis = now.axes.findIndex(
+      (value, i) => Math.abs(value) > 0.6 && Math.abs(value - (before.axes[i] ?? 0)) > 0.6,
+    );
     return axis < 0 ? null : { axis, flip: (now.axes[axis] ?? 0) < 0 };
   }
   const button = now.buttons.findIndex((_, i) => isPressed(now, i) && !isPressed(before, i));

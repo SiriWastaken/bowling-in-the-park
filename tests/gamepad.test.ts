@@ -46,6 +46,8 @@ test('binding picks up the button or stick that moved', () => {
   // A button that was already down is the one that opened the menu.
   expect(findInput('throw', pad([], { 0: 1 }), pad([], { 0: 1 }))).toBeNull();
   expect(findInput('spin', rest, pad([0, 0, 0, -1]))).toEqual({ axis: 3, flip: true });
+  // Letting go of the stick that was bound last is not a push.
+  expect(findInput('spin', pad([1, 0, 0, 0]), rest)).toBeNull();
 });
 
 test('taking an input from another action swaps the two', () => {
