@@ -7,13 +7,15 @@ interface Surface {
   restitution: number;
 }
 
+type Range = [number, number];
+
 /** Adds a fixed box given the two ends of each side, which is easier to line up than centers. */
 function addBox(
   world: World,
   { friction, restitution }: Surface,
-  [x0, x1]: [number, number],
-  [y0, y1]: [number, number],
-  [z0, z1]: [number, number],
+  [x0, x1]: Range,
+  [y0, y1]: Range,
+  [z0, z1]: Range,
 ) {
   world.createCollider(
     RAPIER.ColliderDesc.cuboid((x1 - x0) / 2, (y1 - y0) / 2, (z1 - z0) / 2)
@@ -23,9 +25,16 @@ function addBox(
   );
 }
 
-/** Builds the lane surface, from the approach to the edge of the pit. */
+/** Builds everything that never moves. */
 export function addLane(world: World) {
-  const { lane } = physics;
+  const { lane, gutter, pit } = physics;
   const half = lane.width / 2;
+  const outer = half + gutter.width;
   addBox(world, lane, [-half, half], [-lane.thickness, 0], [laneEnd(), lane.approach]);
+
+  for (const side of [-1, 1]) {
+    const across = (a: number, b: number) => [a * side, b * side].sort((p, q) => p - q) as Range;
+    addBox(world, lane, across(half, outer), [-pit.depth, -gutter.depth], [laneEnd(), 0]);
+    addBox(world, lane, across(outer, outer + pit.wall), [-pit.depth, 0], [laneEnd(), 0]);
+  }
 }
