@@ -12,3 +12,4 @@ Every package needs a reason to be here and a license that works with the GPL.
 | `eslint`, `@eslint/js`, `typescript-eslint` | MIT        | Lint rules, including the one that keeps the scoring code away from graphics and physics. |
 | `prettier`                                  | MIT        | One code style, no arguments about it.                                                    |
 | `vite`                                      | MIT        | Dev server and production build.                                                          |
+| `vitest`                                    | MIT        | Unit tests that share the Vite setup.                                                     |
