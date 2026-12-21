@@ -24,7 +24,7 @@
     "typecheck": "tsc",
     "format": "prettier --write .",
     "lint": "eslint --cache --cache-location node_modules/.cache/eslint/ . && prettier --check --log-level warn .",
-    "test": "vitest run --passWithNoTests",
+    "test": "vitest run",
     "check": "node scripts/check.mjs",
     "dev": "vite",
     "build": "tsc && vite build",
