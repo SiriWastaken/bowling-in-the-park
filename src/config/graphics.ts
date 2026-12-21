@@ -57,6 +57,27 @@ export const graphics = {
   ink: '#3a2352',
   /** The pale edge where the scissors went. The width is a share of the distance to the camera. */
   outline: { color: '#fff4de', width: 0.0014 },
+  park: {
+    grass: '#6ccb5f',
+    /** Bigger patches lying on the grass. */
+    meadow: ['#86d966', '#57bd68', '#a3e06a'],
+    path: '#ffd98f',
+    water: ['#1f8fc4', '#36b3dc', '#78d8ea'],
+    lily: '#3fb56b',
+    trunk: '#8a4a5c',
+    /** The three sheets of a tree, from the back to the front. */
+    trees: {
+      green: ['#178a62', '#2fb068', '#8bdc62'],
+      teal: ['#0f7f8c', '#1fa9a5', '#6fdcc0'],
+      pink: ['#c63a82', '#f0639f', '#ffa6c4'],
+      orange: ['#d8432f', '#f8743a', '#ffb347'],
+      yellow: ['#e08a1e', '#f9b52e', '#ffe067'],
+      violet: ['#5e3fae', '#8a62d8', '#bd9bf2'],
+    },
+    /** Flags, flowers, butterflies and whatever else can be any color. */
+    bright: ['#f2443c', '#ffc22e', '#1fa9a5', '#f0639f', '#8a62d8', '#f8743a', '#3a8ee6'],
+    bench: { seat: '#f2443c', legs: '#3a2f8c' },
+  },
   lane: { boards: ['#ffc870', '#f9b458'], body: '#17999c', gutter: '#4a3190', marks: '#c0357a' },
   ball: { body: '#2f7fb8', band: '#fff4de' },
   pin: { body: '#fffaf0', stripe: '#f2443c' },
