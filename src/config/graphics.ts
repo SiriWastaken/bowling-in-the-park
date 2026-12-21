@@ -6,6 +6,7 @@ export const graphics = {
   ink: '#43233a',
   /** Outline width as a share of the distance to the camera, so it looks even near and far. */
   inkWidth: 0.0016,
+  lane: { boards: ['#f0b566', '#e8a956'], body: '#b9693a', gutter: '#7c4a4a', marks: '#8c4630' },
   ball: { body: '#2f6f9f', band: '#f4b93e' },
   pin: { body: '#fff6e3', stripe: '#e2483d' },
   maxPixelRatio: 2,
