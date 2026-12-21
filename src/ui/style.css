@@ -506,6 +506,17 @@ header {
   flex: 1;
 }
 
+.over .score {
+  flex: none;
+  width: 3ch;
+  padding: 0.2rem 0.6rem;
+  text-align: right;
+}
+
+.over .table {
+  align-items: center;
+}
+
 @media (max-width: 48rem) {
   .over .row {
     flex-wrap: wrap;
