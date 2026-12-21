@@ -28,4 +28,13 @@ export const physics = {
     /** Center to center. */
     spacing: 0.305,
   },
+
+  /** A throw is over once nothing that matters has moved for `quietTime`. */
+  settle: {
+    speed: 0.03,
+    spin: 0.3,
+    quietTime: 0.6,
+    /** Stop waiting after this long, even if a pin is still wobbling. */
+    timeLimit: 15,
+  },
 };
