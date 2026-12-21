@@ -693,3 +693,23 @@ select {
 .bindings button {
   font-size: 1rem;
 }
+
+/* The machine stands in the middle, so the main menu makes room for its face. */
+@media (min-width: 60rem) {
+  #menu {
+    align-items: flex-start;
+    padding-left: 9vw;
+  }
+
+  #menu h1 {
+    max-width: 24rem;
+    text-align: left;
+  }
+}
+
+@media (max-width: 40rem) and (min-height: 40rem) {
+  #menu {
+    justify-content: space-between;
+    padding-block: 3.5rem 2rem;
+  }
+}
