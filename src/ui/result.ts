@@ -43,6 +43,11 @@ export function createResult(element: HTMLElement) {
       const words = document.createElement('div');
       words.textContent = wordsFor(outcome);
       element.replaceChildren(words, drawPins(standing));
+      if (outcome.points === 0) return;
+      const bonus = document.createElement('div');
+      bonus.className = 'extra';
+      bonus.textContent = `+${outcome.points}`;
+      element.append(bonus);
     },
     clear: () => element.replaceChildren(),
   };

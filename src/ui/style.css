@@ -77,6 +77,10 @@ h1 {
   -webkit-text-stroke-width: 0.16em;
 }
 
+#result .extra {
+  color: var(--sun);
+}
+
 #result svg {
   width: 1.4em;
 }
@@ -336,6 +340,16 @@ header {
 .score {
   padding: 0.2rem 0.5rem 0.2rem 0;
   font-variant-numeric: tabular-nums;
+}
+
+.bonus {
+  flex: none;
+  padding: 0 0.4rem;
+  font-weight: 400;
+  font-size: 0.9rem;
+  background: var(--sun);
+  border: 2px solid var(--ink);
+  border-radius: 1rem;
 }
 
 .dot {

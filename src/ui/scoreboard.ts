@@ -31,8 +31,16 @@ function frameCell(player: Player, index: number) {
   );
 }
 
+/** What was picked up on the way, which is why the total is more than the frames add up to. */
+function bonusTag({ bonus }: Player) {
+  const tag = element('b', 'bonus', `+${bonus}`);
+  tag.title = 'Bonus points';
+  return tag;
+}
+
 function row(player: Player, isTurn: boolean) {
   const name = part('rowheader', 'name', dot(player), element('span', '', player.name));
+  if (player.bonus > 0) name.append(bonusTag(player));
   const frames = Array.from({ length: FRAMES }, (_, i) => frameCell(player, i));
   return part(
     'row',
