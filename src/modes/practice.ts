@@ -11,12 +11,17 @@ export class Practice {
     return this.match[0] ?? null;
   }
 
-  /** Names the throw as if it were the first of a game, and always asks for new pins. */
-  judge(standing: boolean[]): boolean {
-    this.last = recordThrow(
+  /** Names a throw as if it were the first of a game. */
+  preview(standing: boolean[]): Outcome {
+    return recordThrow(
       this.match.map(({ name, color }) => createPlayer(name, color)),
       standing,
     );
+  }
+
+  /** Always asks for new pins. */
+  judge(standing: boolean[]): boolean {
+    this.last = this.preview(standing);
     return true;
   }
 }

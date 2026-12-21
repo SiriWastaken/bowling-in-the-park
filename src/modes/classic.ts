@@ -16,9 +16,14 @@ export class Classic {
     return this.turn === null ? null : (this.match[this.turn] ?? null);
   }
 
+  /** What a throw that leaves these pins would count as. Nothing is scored. */
+  preview(standing: boolean[]): Outcome {
+    return recordThrow(this.match, standing);
+  }
+
   /** Scores what a throw left standing, and says whether to set new pins. */
   judge(standing: boolean[]): boolean {
-    this.last = recordThrow(this.match, standing);
+    this.last = this.preview(standing);
     this.match = this.last.match;
     return this.last.newPins;
   }
