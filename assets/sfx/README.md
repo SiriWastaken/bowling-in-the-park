@@ -27,7 +27,7 @@ wrong.
 | ----------------- | ---------------------------------------------------------------------- |
 | `ball-release`    | The ball leaves the hand                                               |
 | `ball-roll-lane`  | All the time the ball rolls, louder and higher when it is fast. A loop |
-| `ball-roll-grass` | Not used yet, since the ball cannot reach the grass. A loop            |
+| `ball-roll-grass` | The same when something threw the ball off the lane. A loop            |
 | `ball-gutter`     | The ball drops into a gutter                                           |
 | `pin-hit-light`   | A pin is knocked. Many can play at once, so keep it short              |
 | `pin-hit-heavy`   | A pin is hit hard. The same goes for this one                          |
@@ -35,6 +35,14 @@ wrong.
 | `spare`           | The result is a spare                                                  |
 | `split`           | The result is a split                                                  |
 | `miss`            | The ball hit nothing                                                   |
+| `bump`            | The ball runs into something that does not break                       |
+| `quack`           | The ball runs into the duck                                            |
+| `smash`           | A crate or a fence breaks                                              |
+| `squelch`         | The ball rolls into mud                                                |
+| `boing`           | The ball lands on a trampoline                                         |
+| `boost`           | The ball rolls onto a speed pad                                        |
+| `gust`            | The ball rolls into the wind of a fan                                  |
+| `bonus`           | The ball picks up a star or goes through a hoop                        |
 | `pinsetter-sweep` | The pinsetter starts                                                   |
 | `ball-return`     | Half a second after that                                               |
 | `pinsetter-rack`  | The pins are set down                                                  |
