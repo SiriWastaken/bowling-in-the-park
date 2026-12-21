@@ -16,7 +16,7 @@ worked on, so some areas have none yet.
 
 - [[DECISIONS]]: [why the project is the way it is](DECISIONS.md)
 - [[TUNING]]: [changing the numbers, and how they compare with real bowling](TUNING.md)
-- [Screenshots](art/)
+- [[looks]]: [three ways the game could look, with pictures](art/looks.md)
 - [Log](log.md): what was added to these pages, and when
 
 Every page names the commit it was last checked against in `verified_at`.
