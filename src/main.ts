@@ -150,7 +150,11 @@ const setup = createSetup(setupScreen, {
   back: () => show(menuScreen),
   colors,
 });
-createPause(pausePanel, {
+const pauseMenu = createPause(pausePanel, {
+  skip: () => {
+    pausePanel.close();
+    endTutorial();
+  },
   settings: openSettingsPanel,
   quit: () => {
     pausePanel.close();
@@ -166,6 +170,7 @@ const controller = createControllerSettings(createSettingsPanel(settingsPanel, s
 function pause() {
   if (!isPlaying()) return;
   thrower.reset();
+  pauseMenu.showSkip(game instanceof Tutorial);
   pausePanel.showModal();
 }
 pauseButton.onclick = pause;

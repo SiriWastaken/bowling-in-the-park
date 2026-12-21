@@ -24,6 +24,7 @@ export function createMenu(screen: HTMLElement, actions: MenuActions) {
 }
 
 interface PauseActions {
+  skip(): void;
   settings(): void;
   quit(): void;
 }
@@ -32,10 +33,13 @@ interface PauseActions {
 export function createPause(dialog: HTMLDialogElement, actions: PauseActions) {
   const { body, done } = createDialog(dialog, 'Paused', 'Keep bowling');
   done.autofocus = true;
+  const skip = menuButton('Skip the tutorial', actions.skip);
   body.append(
+    skip,
     menuButton('Settings', actions.settings),
     menuButton('Leave this game', actions.quit),
   );
+  return { showSkip: (isShown: boolean) => (skip.hidden = !isShown) };
 }
 
 const SOURCE = 'https://github.com/SiriWastaken/bowling-in-the-park';
