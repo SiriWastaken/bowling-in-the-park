@@ -2,11 +2,12 @@
 title: Tuning
 type: reference
 created: 2026-12-20
-updated: 2026-12-20
+updated: 2026-12-21
 sources:
   - code: src/config/physics.ts
+  - code: src/config/obstacles.ts
   - code: src/dev/panel.ts
-verified_at: 2eb19b4
+verified_at: a84854f
 ---
 
 # Tuning
@@ -14,7 +15,9 @@ verified_at: 2eb19b4
 Every number the physics uses is in [`src/config/physics.ts`](../src/config/physics.ts). Slow motion and
 replays are in [`feel.ts`](../src/config/feel.ts), cameras and shaking in
 [`graphics.ts`](../src/config/graphics.ts) and the mix of the sounds in
-[`audio.ts`](../src/config/audio.ts), all in the same folder. To change most of them while playing, run `npm run dev` and add `?dev` to the address. Changing a number rebuilds the
+[`audio.ts`](../src/config/audio.ts), all in the same folder. The things on the lane in
+Park Rules are in [`obstacles.ts`](../src/config/obstacles.ts), with the price of each and how fast the
+frames get harder. To change most of them while playing, run `npm run dev` and add `?dev` to the address. Changing a number rebuilds the
 lane. Reloading the page forgets your changes, so press **copy** and move the ones you like into the
 config file.
 
@@ -70,6 +73,8 @@ Nothing was adjusted to get this. It follows from the official numbers.
 - Friction between pins, and between a pin and the ball.
 - How lively the side walls are.
 - The oil. Real lanes have a pattern that varies across the boards, and this one is even.
+- The bumpers and everything about the obstacles. They are set to be fun, and soft enough that the ball
+  keeps going.
 - How much a ball can be spun. Bowlers do far more. In the game that was no fun: a pull that was not
   quite straight ended in the gutter.
 
