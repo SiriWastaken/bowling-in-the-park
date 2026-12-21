@@ -38,7 +38,9 @@ const isRound = (shape: BufferGeometry) =>
 /** Lets everything in a thing cast shadows, and catch them where that looks right. */
 export function shade(thing: Object3D) {
   thing.traverse((part) => {
-    const drawn = part instanceof Mesh && part.material instanceof MeshToonMaterial;
+    const drawn =
+      part instanceof Mesh &&
+      [part.material].flat().some((paint) => paint instanceof MeshToonMaterial);
     part.castShadow = drawn;
     part.receiveShadow = drawn && !isRound(part.geometry);
   });
