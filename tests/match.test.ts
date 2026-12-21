@@ -1,5 +1,13 @@
 import { expect, test } from 'vitest';
-import { createPlayer, recordThrow, whoseTurn, type Match } from '../src/rules/match';
+import {
+  createPlayer,
+  leaders,
+  recordThrow,
+  scoreOf,
+  whoseTurn,
+  type Match,
+  type Player,
+} from '../src/rules/match';
 
 const start = (...names: string[]): Match => names.map((name) => createPlayer(name, '#fff'));
 
@@ -60,4 +68,12 @@ test('eight players finish a whole game', () => {
   let match = start('A', 'B', 'C', 'D', 'E', 'F', 'G', 'H');
   for (let i = 0; i < 8 * 12; i++) match = bowl(match, leave());
   expect(whoseTurn(match)).toBeNull();
+});
+
+test('the highest score leads, and a tie has two leaders', () => {
+  const tied = start('Ada', 'Bo');
+  expect(leaders(tied)).toHaveLength(2);
+  const match = bowl(tied, leave(1, 2, 3), leave(1), ALL, ALL);
+  expect(scoreOf(match[0] as Player)).toBe(9);
+  expect(leaders(match).map(({ name }) => name)).toEqual(['Ada']);
 });
