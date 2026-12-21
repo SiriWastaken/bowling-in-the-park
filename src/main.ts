@@ -71,10 +71,14 @@ const finish = createFinish(find('#finish'), rematch, () => {
 
 createSetup(setup, start);
 
+/** Whose line is marked on the scoreboard. Moves on once the pins are being set again. */
+let marked: number | null = null;
+
 /** Hands the ball to whoever is up. */
 function nextBowler() {
   if (!game) return;
-  drawScoreboard(board, game.match, game.turn);
+  marked = game.turn;
+  drawScoreboard(board, game.match, marked);
   if (game.bowler) lane.view.setBallColor(game.bowler.color);
 }
 
@@ -83,8 +87,12 @@ function showPhase(phase: Phase) {
   board.dataset.phase = phase;
   hint.hidden = phase !== 'ready' || !game?.bowler;
   if (!game) return;
-  if (phase === 'settled' && game.last) result.show(game.last, lane.bowling.standing);
-  else result.clear();
+  if (phase === 'settled' && game.last) {
+    result.show(game.last, lane.bowling.standing);
+    drawScoreboard(board, game.match, marked);
+  } else {
+    result.clear();
+  }
   if (phase === 'racking') nextBowler();
   if (phase !== 'ready') return;
   if (!game.bowler) finish.show(game.match);

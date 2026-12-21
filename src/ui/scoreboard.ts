@@ -1,4 +1,4 @@
-import type { Match, Player } from '../rules/match';
+import { type Match, type Player, scoreOf } from '../rules/match';
 import { marksFor, toFrames, totals } from '../rules/scoring';
 import { element, part } from './element';
 
@@ -9,10 +9,6 @@ const dot = ({ color }: Player) => {
   made.style.background = color;
   return made;
 };
-
-/** The score so far, counting only frames whose total is known. */
-export const scoreOf = ({ rolls }: Player): number =>
-  totals(rolls).findLast((n) => n !== null) ?? 0;
 
 function frameCell(player: Player, index: number) {
   const frames = toFrames(player.rolls);
@@ -38,7 +34,13 @@ function frameCell(player: Player, index: number) {
 function row(player: Player, isTurn: boolean) {
   const name = part('rowheader', 'name', dot(player), element('span', '', player.name));
   const frames = Array.from({ length: FRAMES }, (_, i) => frameCell(player, i));
-  return part('row', isTurn ? 'row turn' : 'row', name, ...frames);
+  return part(
+    'row',
+    isTurn ? 'row turn' : 'row',
+    name,
+    ...frames,
+    part('cell', 'score', String(scoreOf(player))),
+  );
 }
 
 /** Fills the scoreboard and marks whose turn it is. */
@@ -49,7 +51,13 @@ export function drawScoreboard(board: HTMLElement, match: Match, turn: number | 
   const table = part(
     'table',
     'table',
-    part('row', 'row head', part('columnheader', 'name', 'Name'), ...numbers),
+    part(
+      'row',
+      'row head',
+      part('columnheader', 'name', 'Name'),
+      ...numbers,
+      part('columnheader', 'score', 'Total'),
+    ),
     ...match.map((player, i) => row(player, i === turn)),
   );
   table.setAttribute('aria-label', 'Scores');
