@@ -38,15 +38,18 @@ body {
 }
 
 #result {
-  top: 5vh;
+  bottom: 4vh;
+  display: flex;
+  gap: 0.35em;
+  align-items: center;
+  justify-content: center;
   font-size: clamp(2.5rem, 9vw, 5.5rem);
   line-height: 1;
+  -webkit-text-stroke-width: 0.16em;
 }
 
 #result svg {
-  display: block;
-  width: 1.6em;
-  margin: 0.15em auto 0;
+  width: 1.4em;
 }
 
 #result circle {
