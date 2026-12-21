@@ -158,9 +158,9 @@ export function createSound() {
       if (context) void (isHidden ? context.suspend() : context.resume());
     },
 
-    /** Whether the browser is still waiting for the player to press something. */
-    get isBlocked(): boolean {
-      return context !== null && context.state !== 'running';
+    /** False until the player has pressed something that the browser accepts. */
+    get isPlaying(): boolean {
+      return context?.state === 'running';
     },
 
     setVolumes: ({ music, effects, ambience }: Pick<Settings, Channel>) => {

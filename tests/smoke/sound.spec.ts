@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import { skipDrawing, startGame } from './start';
+import { plugIn, skipDrawing, startGame } from './start';
 
 /** Keeps a list of what starts playing, and a meter on what goes to the speakers. */
 async function wiretap(page: Page) {
@@ -117,4 +117,28 @@ test('menus click, and going back sounds different', async ({ page }) => {
   await expect.poll(heard).toEqual(click);
   await page.getByRole('button', { name: 'Done' }).click();
   await expect.poll(heard).toEqual(back);
+});
+
+test('someone with only a controller is told how to get the sound', async ({ page }) => {
+  // The scripts that work the made-up controller count as the player pressing something. This stands in
+  // for a browser that waits for a real key.
+  await page.addInitScript(() => {
+    let state = 'suspended';
+    addEventListener('keydown', () => (state = 'running'), { capture: true });
+    Object.defineProperty(AudioContext.prototype, 'state', { get: () => state });
+  });
+  await skipDrawing(page);
+  const pad = await plugIn(page);
+  await page.goto('/');
+  await expect(page.getByRole('button', { name: 'Play' })).toBeFocused();
+  await page.clock.runFor(100);
+  const note = page.locator('#quiet');
+  await expect(note).toBeHidden();
+  await pad.press(0);
+  await expect(note).toBeVisible();
+  await page.keyboard.press('q');
+  await expect(async () => {
+    await page.clock.runFor(100);
+    await expect(note).toBeHidden({ timeout: 100 });
+  }).toPass();
 });

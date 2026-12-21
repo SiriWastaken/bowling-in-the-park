@@ -39,6 +39,7 @@ const hint = find('#hint');
 const pauseButton = find('#pause');
 const skipButton = find('#skip');
 const replayTag = find('#replay');
+const quietNote = find('#quiet');
 const menuScreen = find('#menu');
 const setupScreen = find<HTMLFormElement>('#setup');
 const pausePanel = find<HTMLDialogElement>('#paused');
@@ -321,6 +322,11 @@ function usePad(seconds: number) {
   controller.update(seconds);
   const news = readPads(settings.current.pads, seconds);
   if (!news || controller.isListening) return null;
+  // Not every browser counts a controller button as pressing something. If this one does not, say so.
+  if (news.confirm && !sound.isPlaying) {
+    sound.wake();
+    quietNote.hidden = false;
+  }
   const menu = openMenu();
   if (!menu) {
     if (news.pause) pause();
@@ -367,6 +373,7 @@ function frame(now: number) {
     cues.phase(shown);
     if (shown === 'settled' && game?.last) cues.result(game.last.call);
   }
+  if (sound.isPlaying) quietNote.hidden = true;
   showReplay();
   showHint();
   lane.view.update(lane.director.moment);

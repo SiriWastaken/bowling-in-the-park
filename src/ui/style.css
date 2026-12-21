@@ -34,6 +34,7 @@ body {
 #result,
 #hint,
 #replay,
+#quiet,
 h1 {
   color: var(--cream);
   /* An ink outline drawn behind the letters, to match the outlines in the scene. */
@@ -50,7 +51,8 @@ h1 {
 }
 
 #hint,
-#replay {
+#replay,
+#quiet {
   margin: 0;
   font-size: clamp(1.1rem, 4vmin, 1.5rem);
   text-align: center;
@@ -91,6 +93,17 @@ h1 {
 
 #result > * {
   animation: pop 0.35s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+
+/* Where the browser does allow the sound, this is gone again before it can be seen. */
+#quiet {
+  animation: appear 0.2s 0.6s backwards;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
 }
 
 @keyframes pop {
