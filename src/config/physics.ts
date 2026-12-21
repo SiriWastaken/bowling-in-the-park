@@ -63,9 +63,9 @@ export const physics = {
     spacing: 12 * inch,
     mass: 1.5,
     /** Height of the narrowest point. Has to match a row in the outline. */
-    neck: 0.254,
+    neck: 10 * inch,
     /** The flat part it stands on. Matches the first rows of the outline. */
-    foot: { radius: 0.026, height: 0.02 },
+    foot: { radius: (2.031 / 2) * inch, height: 0.156 * inch },
     /** Share of the mass above the neck. More makes pins tip more easily. */
     headShare: 0.16,
     friction: 0.4,
@@ -76,21 +76,30 @@ export const physics = {
     spinDamping: 0.4,
     /**
      * The outline of a pin from its base up. The drawing and the collision shape both use it, so
-     * what you see is what the ball hits.
+     * what you see is what the ball hits. USBC: heights and diameters in inches, and the top is an
+     * arc with a radius of 1.273.
      */
     profile: [
-      { y: 0, r: 0.026 },
-      { y: 0.02, r: 0.036 },
-      { y: 0.06, r: 0.05 },
-      { y: 0.114, r: 0.0605 },
-      { y: 0.16, r: 0.055 },
-      { y: 0.21, r: 0.035 },
-      { y: 0.254, r: 0.023 },
-      { y: 0.3, r: 0.027 },
-      { y: 0.343, r: 0.0325 },
-      { y: 0.37, r: 0.023 },
-      { y: 0.381, r: 0.008 },
-    ],
+      [0, 2.031],
+      [0.156, 2.25],
+      [0.75, 2.828],
+      [2.25, 3.906],
+      [3.375, 4.51],
+      [4.5, 4.766],
+      [5.875, 4.563],
+      [7.25, 3.703],
+      [8.625, 2.472],
+      [9.375, 1.965],
+      [10, 1.797],
+      [10.875, 1.87],
+      [11.75, 2.094],
+      [12.625, 2.406],
+      [13.5, 2.547],
+      [14.3, 2.273],
+      [14.7, 1.642],
+      [14.9, 0.989],
+      [15, 0],
+    ].map(([height = 0, diameter = 0]) => ({ y: height * inch, r: (diameter / 2) * inch })),
   },
 
   throw: {
