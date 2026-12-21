@@ -38,7 +38,7 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
 
   const { sun, sunPower, sky, ground, fill } = graphics.light;
   const sunlight = new DirectionalLight(sun, sunPower);
-  sunlight.position.set(-14, 18, -1);
+  sunlight.position.set(-10, 14, 8);
   // The shadow area covers the lane, the machine and the nearest trees.
   sunlight.target.position.set(0, 0, -9);
   sunlight.castShadow = true;
