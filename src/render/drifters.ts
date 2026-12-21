@@ -128,10 +128,31 @@ function createKite(): Mesh {
   );
 }
 
+/** A folded boat. */
+function createBoat(): Mesh {
+  const hull = (grow: number): Outline => [
+    [-0.52 - grow, 0.26 + grow],
+    [0.52 + grow, 0.26 + grow],
+    [0.3 + grow, -0.02],
+    [-0.3 - grow, -0.02],
+  ];
+  const sail = (grow: number): Outline => [
+    [-0.24 - grow, 0.24],
+    [0, 0.66 + grow * 2],
+    [0.24 + grow, 0.24],
+  ];
+  return paperwork(
+    rimmed(sail, bright(1), 0.02).translate(0, 0, -0.05),
+    rimmed(hull, bright(0), 0.02).translate(0, 0, 0.02),
+  );
+}
+
 /**
  * Everything in the park that moves a little. None of it is ever near the ball.
+ *
+ * @param pond The middle of the pond, for the boat.
  */
-export function createDrifters() {
+export function createDrifters(pond: { x: number; z: number }) {
   const cloudPaint = toon('#ffffff');
   const clouds = CLOUDS.map(([x, y, z, size]) => {
     const edge = paperwork(sheet(puffy(size)(0.35), graphics.outline.color));
@@ -143,7 +164,7 @@ export function createDrifters() {
   const spans = [-1, 1].flatMap((side) =>
     Array.from({ length: FLAGS.spans }, (_, i) => createSpan(side, i)),
   );
-  const [balloon, kite] = [createBalloon(), createKite()];
+  const [balloon, kite, boat] = [createBalloon(), createKite(), createBoat()];
   let time = 0;
 
   const update = (seconds: number) => {
@@ -158,11 +179,14 @@ export function createDrifters() {
     balloon.position.set(34 + 5 * Math.sin(time * 0.05), 25 + 1.5 * Math.sin(time * 0.3), -135);
     kite.position.set(-9.5 + 0.8 * Math.sin(time * 0.5), 7.6 + 0.5 * Math.sin(time * 0.9), -26);
     kite.rotation.z = 0.35 + 0.2 * Math.sin(time * 0.7);
+    const sail = time * 0.12;
+    boat.position.set(pond.x + 1.7 * Math.sin(sail), 0.1, pond.z + 0.2 + 1.1 * Math.cos(sail));
+    boat.rotation.set(0, 0.3 * Math.sin(sail), 0.05 * Math.sin(time * 1.4));
   };
   update(0);
 
   return {
-    group: new Group().add(paperwork(createPoles()), ...clouds, ...spans, balloon, kite),
+    group: new Group().add(paperwork(createPoles()), ...clouds, ...spans, balloon, kite, boat),
     setTime: (time: TimeOfDay) => cloudPaint.color.set(graphics.times[time].clouds),
     update,
   };

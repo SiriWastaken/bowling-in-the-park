@@ -201,7 +201,7 @@ export function createPark() {
   const grass = painted(new CircleGeometry(238, 64).rotateX(-Math.PI / 2), graphics.park.grass);
   const hills = HILLS.map(createHill);
   const sky = createSky();
-  const drifters = createDrifters();
+  const drifters = createDrifters(POND);
   const still = paperwork(
     grass,
     ...createMeadow(),
