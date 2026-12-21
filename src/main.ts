@@ -5,11 +5,19 @@ import { createPark } from './render/park';
 import { createStage } from './render/stage';
 import { createView } from './render/view';
 import { limitThrow } from './sim/ball';
-import { Bowling, loadPhysics } from './sim/bowling';
+import { Bowling, loadPhysics, type Phase } from './sim/bowling';
 import { createClock } from './sim/clock';
+import { createResult } from './ui/result';
 
-const canvas = document.querySelector<HTMLCanvasElement>('#game');
-if (!canvas) throw new Error('The page has no #game canvas');
+function find<T extends HTMLElement>(selector: string): T {
+  const element = document.querySelector<T>(selector);
+  if (!element) throw new Error(`The page has no ${selector}`);
+  return element;
+}
+
+const canvas = find<HTMLCanvasElement>('#game');
+const hint = find('#hint');
+const result = createResult(find('#result'));
 
 const stage = createStage(canvas);
 await loadPhysics();
@@ -34,10 +42,20 @@ listenToPointer(canvas, {
 const stepsFor = createClock();
 let last = performance.now();
 
+/** Keeps the words on the page in step with the lane. */
+function showPhase(phase: Phase) {
+  hint.hidden = phase !== 'ready';
+  if (phase === 'settled') result.show(bowling.standing);
+  if (phase === 'racking') result.clear();
+}
+
+let shown: Phase = bowling.phase;
+
 function frame(now: number) {
   const seconds = (now - last) / 1000;
   last = now;
   for (let i = stepsFor(seconds); i > 0; i--) bowling.step();
+  if (bowling.phase !== shown) showPhase((shown = bowling.phase));
   view.update();
   moveCamera(seconds);
   stage.render();
