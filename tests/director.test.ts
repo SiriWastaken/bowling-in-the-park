@@ -92,3 +92,63 @@ test('a replay can be skipped, or never start', () => {
   while (bowling.phase !== 'ready') director.advance(1 / 60);
   expect(settle(false).bowling.phase).toBe('racking');
 });
+
+/** Watches a replay to its end. */
+function watchReplay(director: Director) {
+  const scenes: (string | null)[] = [];
+  let seconds = 0;
+  for (; director.isReplaying && seconds < 60; seconds += 1 / 60) {
+    if (director.scene !== scenes.at(-1)) scenes.push(director.scene);
+    director.advance(1 / 60);
+  }
+  return { scenes, seconds };
+}
+
+test('any throw can be shown again from the start, even after the pins were cleared', () => {
+  const bowling = new Bowling();
+  const director = new Director(bowling, { deserves: () => false, wantsReplay: () => true });
+  expect(director.canReplay).toBe(false);
+  director.throwBall(STRIKE);
+  expect(director.canReplay).toBe(false);
+  while (bowling.phase !== 'ready') director.advance(1 / 60);
+
+  for (let again = 0; again < 2; again++) {
+    director.replay();
+    expect(director.moment.from[2]).toBeCloseTo(physics.ball.start);
+    expect(director.canReplay).toBe(false);
+    expect(watchReplay(director).scenes).toEqual(['ride', 'pins']);
+  }
+  expect(bowling.phase).toBe('ready');
+  director.dispose();
+  bowling.dispose();
+});
+
+test('a throw that hit nothing is shown at normal speed, to the end', () => {
+  const bowling = new Bowling();
+  const director = new Director(bowling, { deserves: () => false, wantsReplay: () => true });
+  director.throwBall({ x: 0.4, power: 0.5, angle: 4 });
+  while (bowling.phase === 'rolling') director.advance(1 / 60);
+  const { time } = bowling;
+  director.replay();
+  const { scenes, seconds } = watchReplay(director);
+  expect(scenes).toEqual(['ride']);
+  expect(seconds).toBeGreaterThan(2);
+  expect(bowling.time).toBe(time);
+  director.dispose();
+  bowling.dispose();
+});
+
+test('a strike that was asked for does not come back by itself', () => {
+  const lane = new Bowling();
+  const eager = new Director(lane, { deserves: () => true, wantsReplay: () => true });
+  eager.throwBall(STRIKE);
+  while (lane.phase === 'rolling') eager.advance(1 / 60);
+  eager.replay();
+  watchReplay(eager);
+  while (lane.phase !== 'ready') {
+    eager.advance(1 / 60);
+    expect(eager.isReplaying).toBe(false);
+  }
+  eager.dispose();
+  lane.dispose();
+});

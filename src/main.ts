@@ -376,11 +376,10 @@ function frame(now: number) {
   if (sound.isPlaying) quietNote.hidden = true;
   showReplay();
   showHint();
-  lane.view.update(lane.director.moment);
+  const { moment, impacts, scene } = lane.director;
   lane.moveCamera(
-    lane.bowling,
-    lane.director.impacts,
-    lane.director.isReplaying,
+    { phase: lane.bowling.phase, ballZ: lane.view.update(moment), replay: scene },
+    impacts,
     seconds,
     settings.current.reducedMotion,
   );

@@ -10,6 +10,8 @@ import { type Moment, readPoses, Recording } from './recording';
 /** The copy runs this many steps for each real one. Enough to be done before the pins are hit. */
 const AHEAD = 8;
 
+export type Scene = 'ride' | 'pins';
+
 /** Answers the director needs from the game. */
 interface Wishes {
   /** Whether a throw that leaves these pins deserves slow motion. Asked before it is scored. */
@@ -55,6 +57,25 @@ export class Director {
     return this.replayAt !== null;
   }
 
+  /** Whether there is a finished throw to look at. */
+  get canReplay(): boolean {
+    return !this.isReplaying && this.bowling.phase !== 'rolling' && this.recording.length > 0;
+  }
+
+  /** Shows the last throw again, from letting go of the ball. */
+  replay() {
+    if (!this.canReplay) return;
+    this.replayAt = 0;
+    // It has been seen now, so it does not come by itself as well.
+    this.isSpecial = false;
+  }
+
+  /** What a replay is showing: the ball on its way, or the pins from up close. */
+  get scene(): Scene | null {
+    if (this.replayAt === null) return null;
+    return this.replayAt < this.closeUp ? 'ride' : 'pins';
+  }
+
   throwBall(wanted: Throw) {
     if (!this.bowling.throwBall(wanted)) return;
     this.dispose();
@@ -69,7 +90,7 @@ export class Director {
     this.impacts = [];
     if (this.replayAt !== null) {
       const before = this.replayAt;
-      this.replayAt += seconds * feel.replay.speed;
+      this.replayAt += seconds * this.pace;
       const now = this.replayAt;
       this.impacts = this.hits.filter(({ time }) => time > before && time <= now);
       if (this.replayAt >= this.replayEnd) this.stopReplay();
@@ -99,7 +120,7 @@ export class Director {
   /** How fast time runs now. 1 is normal. */
   get pace(): number {
     const hitAt = this.forecast?.hitAt ?? null;
-    if (this.isReplaying) return feel.replay.speed;
+    if (this.isReplaying) return this.scene === 'ride' ? 1 : feel.replay.speed;
     if (!this.isSpecial || hitAt === null || this.bowling.phase !== 'rolling') return 1;
     return paceAt(this.bowling.time - hitAt);
   }
@@ -108,8 +129,14 @@ export class Director {
     this.forecast?.dispose();
   }
 
+  /** Seconds into the throw that a replay slows down for the pins. Never, if none were hit. */
+  private get closeUp(): number {
+    return Math.max(0, (this.forecast?.hitAt ?? Infinity) - feel.replay.before);
+  }
+
   private get replayEnd(): number {
-    return Math.min(this.recording.length, (this.forecast?.hitAt ?? 0) + feel.replay.after);
+    const { hitAt = null } = this.forecast ?? {};
+    return Math.min(this.recording.length, (hitAt ?? Infinity) + feel.replay.after);
   }
 
   private startReplay() {
@@ -117,7 +144,7 @@ export class Director {
     if (!isSpecial || !forecast?.hitAt) return;
     // Once is enough.
     this.isSpecial = false;
-    if (wishes.wantsReplay()) this.replayAt = Math.max(0, forecast.hitAt - feel.replay.before);
+    if (wishes.wantsReplay()) this.replayAt = this.closeUp;
   }
 
   private lookAhead() {

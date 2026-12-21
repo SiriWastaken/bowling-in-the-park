@@ -2,22 +2,33 @@ import { MathUtils, type PerspectiveCamera, Vector3 } from 'three';
 import { feel } from '../config/feel';
 import { graphics } from '../config/graphics';
 import { physics } from '../config/physics';
-import type { Bowling } from '../sim/bowling';
+import type { Phase } from '../sim/bowling';
+import type { Scene } from '../sim/director';
 import type { Impact } from '../sim/impacts';
 
 /** `aim` waits behind the ball, `follow` rides along, `deck` watches the pins. */
 export type Shot = 'aim' | 'follow' | 'deck' | 'replay';
 
+/** What there is to film. */
+export interface Action {
+  phase: Phase;
+  /** How far along the lane the ball is drawn. */
+  ballZ: number;
+  /** What a replay is showing, or null when there is none. */
+  replay: Scene | null;
+}
+
 /**
  * Picks the camera for this moment. When it should hold still there is no riding along: it stays at
  * the foul line until the ball is halfway.
  */
-export function shotFor({ phase, ball }: Bowling, isReplaying: boolean, still: boolean): Shot {
-  if (isReplaying) return 'replay';
-  if (phase !== 'rolling' && phase !== 'settled') return 'aim';
-  const left = ball.translation().z + physics.lane.length;
+export function shotFor({ phase, ballZ, replay }: Action, still: boolean): Shot {
+  if (replay === 'pins') return 'replay';
+  if (!replay && phase !== 'rolling' && phase !== 'settled') return 'aim';
+  const left = ballZ + physics.lane.length;
   if (still) return left < physics.lane.length / 2 ? 'deck' : 'aim';
-  return left < graphics.camera.leave ? 'deck' : 'follow';
+  // A replay cuts to the pins by itself.
+  return !replay && left < graphics.camera.leave ? 'deck' : 'follow';
 }
 
 /** Where a camera stands and what it looks at. */
@@ -51,6 +62,7 @@ function viewOf(shot: Shot, ballZ: number, aspect: number): View {
 export function createCameraman(camera: PerspectiveCamera) {
   const now = viewOf('aim', 0, 1);
   let last: Shot | null = null;
+  let wasReplay = false;
   /** How much it shakes, 0 to 1, and for how long it has. */
   let shaking = 0;
   let time = 0;
@@ -67,16 +79,15 @@ export function createCameraman(camera: PerspectiveCamera) {
   };
 
   /** @param impacts Pins hit since the last frame. */
-  return (
-    bowling: Bowling,
-    impacts: Impact[],
-    isReplaying: boolean,
-    seconds: number,
-    still: boolean,
-  ) => {
-    const shot = shotFor(bowling, isReplaying, still);
-    const next = viewOf(shot, bowling.ball.translation().z, camera.aspect);
-    const isCut = still || last === null || (shot !== last && [shot, last].includes('replay'));
+  return (action: Action, impacts: Impact[], seconds: number, still: boolean) => {
+    const shot = shotFor(action, still);
+    const next = viewOf(shot, action.ballZ, camera.aspect);
+    const isCut =
+      still ||
+      last === null ||
+      (shot !== last && [shot, last].includes('replay')) ||
+      wasReplay !== Boolean(action.replay);
+    wasReplay = Boolean(action.replay);
     const share = isCut ? 1 : 1 - Math.exp(-graphics.camera.ease * seconds);
     now.from.lerp(next.from, share);
     now.to.lerp(next.to, share);

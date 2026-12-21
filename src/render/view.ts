@@ -32,7 +32,10 @@ export function createView(bowling: Bowling) {
   const machine = createMachine();
   const group = new Group().add(createPark(), createLane(), machine.group, ball.group, ...pins);
 
-  /** Draws a moment. Steps are further apart than frames in slow motion, so it can be between two. */
+  /**
+   * Draws a moment and says how far along the lane the ball is in it. Steps are further apart than
+   * frames in slow motion, so it can be between two.
+   */
   const update = (moment: Moment) => {
     follow(ball.group, moment, 0);
     machine.lookAt(ball.group.position);
@@ -40,6 +43,7 @@ export function createView(bowling: Bowling) {
       pin.visible = isPresent(moment.to, i + 1);
       follow(pin, moment, i + 1);
     });
+    return ball.group.position.z;
   };
   const now = readPoses(bowling);
   update({ from: now, to: now, mix: 0 });
