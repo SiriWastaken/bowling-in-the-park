@@ -11,11 +11,11 @@ import { physics } from '../config/physics';
 import { outlined } from './outline';
 import { toon } from './toon';
 
-/** Two fingers and a thumb, as angles away from the top of the ball. */
+/** Two fingers and a thumb, as distances from the top of the ball toward the player. */
 const HOLES = [
-  { across: -0.16, along: -0.2 },
-  { across: 0.16, along: -0.2 },
-  { across: 0, along: 0.25 },
+  { across: -0.16, along: 0.45 },
+  { across: 0.16, along: 0.45 },
+  { across: 0, along: 0.95 },
 ];
 
 export function createBall(): Group {
