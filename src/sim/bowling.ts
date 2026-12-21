@@ -4,14 +4,14 @@ import { addBall, placeBall, release, type Throw } from './ball';
 import { isDown, isOffLane } from './fallen';
 import { addLane } from './lane';
 import { laneEnd } from './layout';
-import { addPins } from './pins';
+import { addPins, dropPins, holdPins } from './pins';
 import { hasSettled, startSettle, trackSettle } from './settle';
 
 /** Loads the physics engine. Await this once before making a `Bowling`. */
 export const loadPhysics = () => RAPIER.init();
 
-/** `ready` takes a throw, `rolling` is watching one, `settled` has a result to show. */
-export type Phase = 'ready' | 'rolling' | 'settled';
+/** `ready` takes a throw, `rolling` is watching one, `settled` has a result to show, `racking` sets new pins. */
+export type Phase = 'ready' | 'rolling' | 'settled' | 'racking';
 
 const size = ({ x, y, z }: Vector) => Math.hypot(x, y, z);
 
@@ -25,6 +25,7 @@ export class Bowling {
   phase: Phase = 'ready';
   private readonly world: World;
   private settle = startSettle();
+  private phaseTime = 0;
 
   constructor() {
     this.world = new RAPIER.World({ x: 0, y: -physics.gravity, z: 0 });
@@ -44,7 +45,7 @@ export class Bowling {
     if (this.phase !== 'ready') return false;
     release(this.ball, wanted);
     this.settle = startSettle();
-    this.phase = 'rolling';
+    this.enter('rolling');
     return true;
   }
 
@@ -63,8 +64,28 @@ export class Bowling {
     this.world.step();
     if (this.phase === 'rolling') {
       this.settle = trackSettle(this.settle, this.isBusy(), physics.timestep);
-      if (hasSettled(this.settle)) this.phase = 'settled';
+      if (hasSettled(this.settle)) this.enter('settled');
     }
+    this.phaseTime += physics.timestep;
+    if (this.phase === 'settled' && this.phaseTime >= physics.rack.pause) {
+      placeBall(this.ball, 0);
+      this.enter('racking');
+    }
+    if (this.phase === 'racking') this.lowerPins();
+  }
+
+  private enter(phase: Phase) {
+    this.phase = phase;
+    this.phaseTime = 0;
+  }
+
+  private lowerPins() {
+    const left = 1 - this.phaseTime / physics.rack.lowerTime;
+    // Squaring makes the pins slow down as they reach the lane.
+    holdPins(this.pins, Math.max(0, left) ** 2);
+    if (left > 0) return;
+    dropPins(this.pins);
+    this.enter('ready');
   }
 
   /** Whether anything that could still change the result is moving. */

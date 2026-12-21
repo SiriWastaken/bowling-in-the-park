@@ -51,7 +51,7 @@ test('a throw into the gutter knocks over nothing', () => {
 test('the ball stays in the pit once it falls in', () => {
   const { bowling, seconds } = bowl({ x: -0.3, power: 0.6, angle: -0.5 });
   expect(seconds).toBeLessThan(physics.settle.timeLimit);
-  run(bowling, 5);
+  run(bowling, physics.rack.pause * 0.9);
   expect(bowling.ball.translation().z).toBeLessThan(laneEnd());
 });
 
