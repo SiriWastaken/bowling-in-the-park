@@ -1,0 +1,43 @@
+---
+title: Traps in the physics
+type: subsystem
+created: 2026-12-20
+updated: 2026-12-20
+sources:
+  - code: src/sim/ball.ts
+  - code: src/sim/lane.ts
+  - code: src/sim/pins.ts
+  - code: src/sim/surface.ts
+  - code: tests/ball.test.ts
+  - code: tests/pin.test.ts
+  - code: tests/bowling.test.ts
+verified_at: 13acf08
+---
+
+# Traps in the physics
+
+Each of these went wrong once. The numbers, and how they compare with real bowling, are in
+[[TUNING]].
+
+> ⚠️ Keep the lane one box. Two boxes meeting where the oil ends made the ball trip on the seam and
+> jump up to 85 cm. `oilBall` changes the ball's own friction by position instead.
+
+> ⚠️ Give every collider its surface through `withSurface`. Rapier averages bounce and friction unless
+> it is told otherwise, and then a ball leaves a pin at less than half the right speed.
+
+> ⚠️ Pin colliders weigh nothing on purpose. Weight, balance and resistance to tipping are set on the
+> body from the official figures. Giving the colliders a density as well would count it twice.
+
+> ⚠️ A body weighs 0 until the first `step()`. Tests that read a weight have to step once first.
+
+> ⚠️ `principalInertia()` puts its axes in an order of its own. To compare tipping and spinning, read
+> `effectiveWorldInvInertia()`.
+
+> ⚠️ Pins need the small cylinder they stand on. Without it they rock until they fall over with nobody
+> touching them.
+
+> ⚠️ A ball in the gutter must not touch pins. The gutter is shallow enough for it to brush the corner
+> pin, and by the rules that pin would not count. `catchGutterBall` turns those collisions off and
+> `placeBall` turns them back on.
+
+What the results are used for is in [[a-throw]].
